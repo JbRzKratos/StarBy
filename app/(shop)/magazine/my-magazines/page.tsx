@@ -4,10 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { MagazineDocument } from '@/types/magazine';
-import {
-  downloadMagazinePdf,
-  generateMagazinePdf,
-} from '@/lib/magazine/pdf-generator';
+import { generateMagazinePdf } from '@/lib/magazine/pdf-generator';
 import { uploadMagazinePrintPdf } from '@/lib/magazine/upload-print-pdf';
 import { useCartStore } from '@/lib/stores/cart-store';
 
@@ -134,7 +131,7 @@ export default function MyMagazinesDashboard() {
               My Magazines & Drafts
             </h1>
             <p className="font-mono text-xs sm:text-sm text-[#F5F1EA]/70 mt-1">
-              Manage your saved publication drafts, download print-ready PDFs, or place print
+              Manage your saved publication drafts or place print
               orders.
             </p>
           </div>
@@ -201,20 +198,12 @@ export default function MyMagazinesDashboard() {
                 </div>
 
                 <div className="pt-3 border-t border-[#F5F1EA]/5 space-y-2">
-                  <div className="grid grid-cols-2 gap-2">
-                    <Link
-                      href={`/magazine/editor/${doc.id}`}
-                      className="py-2.5 rounded-lg bg-[#0057FF] hover:bg-[#0046CC] font-mono text-xs font-bold text-white uppercase text-center transition-colors"
-                    >
-                      Edit
-                    </Link>
-                    <button
-                      onClick={() => downloadMagazinePdf(doc)}
-                      className="py-2.5 rounded-lg bg-[#1A1A1E] hover:bg-[#25252E] font-mono text-xs font-bold text-[#F5F1EA] uppercase transition-colors"
-                    >
-                      PDF
-                    </button>
-                  </div>
+                  <Link
+                    href={`/magazine/editor/${doc.id}`}
+                    className="block py-2.5 rounded-lg bg-[#0057FF] hover:bg-[#0046CC] font-mono text-xs font-bold text-white uppercase text-center transition-colors"
+                  >
+                    Edit
+                  </Link>
 
                   <div className="flex items-center justify-between pt-1">
                     <button

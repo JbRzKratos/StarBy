@@ -3580,7 +3580,7 @@ export const FREGORO_ARTWORKS: PosterArtworkData[] = [
     "aspectRatio": "17:16"
   },
   {
-    "id": "art-gam-01",
+    "id": "art-gam-01-catalog",
     "slug": "iron-throne-blades-fire-01",
     "title": "Iron Throne Blades & Fire",
     "themeSlug": "game-of-thrones",
@@ -3650,7 +3650,7 @@ export const FREGORO_ARTWORKS: PosterArtworkData[] = [
     "aspectRatio": "5:7"
   },
   {
-    "id": "art-gam-02",
+    "id": "art-gam-02-catalog",
     "slug": "drogon-dragon-flame-flight-02",
     "title": "Drogon Dragon Flame Flight",
     "themeSlug": "game-of-thrones",
@@ -3931,7 +3931,7 @@ export const FREGORO_ARTWORKS: PosterArtworkData[] = [
     "aspectRatio": "17:8"
   },
   {
-    "id": "art-gam-03",
+    "id": "art-gam-03-catalog",
     "slug": "winterfell-snow-bastion-03",
     "title": "Winterfell Snow Bastion",
     "themeSlug": "game-of-thrones",
@@ -4911,7 +4911,7 @@ export const FREGORO_ARTWORKS: PosterArtworkData[] = [
     "aspectRatio": "5:7"
   },
   {
-    "id": "art-gam-04",
+    "id": "art-gam-04-catalog",
     "slug": "night-king-blue-ice-gaze-04",
     "title": "Night King Blue Ice Gaze",
     "themeSlug": "game-of-thrones",
@@ -5542,7 +5542,7 @@ export const FREGORO_ARTWORKS: PosterArtworkData[] = [
     "aspectRatio": "7:5"
   },
   {
-    "id": "art-gam-05",
+    "id": "art-gam-05-catalog",
     "slug": "house-stark-direwolf-vigil-05",
     "title": "House Stark Direwolf Vigil",
     "themeSlug": "game-of-thrones",
@@ -7191,7 +7191,7 @@ export const FREGORO_ARTWORKS: PosterArtworkData[] = [
     "aspectRatio": "19:11"
   },
   {
-    "id": "art-gam-06",
+    "id": "art-gam-06-catalog",
     "slug": "daenerys-mother-of-dragons-06",
     "title": "Daenerys Mother of Dragons",
     "themeSlug": "game-of-thrones",

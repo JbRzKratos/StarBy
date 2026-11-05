@@ -1,11 +1,11 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { WallStudioEditor } from '@/components/wall-studio/wall-studio-editor';
+import { WallStudioClient } from '@/components/wall-studio/wall-studio-client';
 
 export const metadata: Metadata = {
-  title: 'Fregoro Wall Studio — Physical Wall Art Composition Engine',
+  title: 'Fregoro Wall Studio — Build Your Poster Wall',
   description:
-    'Physically design your wall composition before purchasing. Choose from 22 signature layouts, curated design placements, continuous multi-panel split posters, custom photo uploads, and smart curated themes.',
+    'Physically design your wall composition before purchasing. Choose from 47 fixed layouts, curated design placements, continuous multi-panel split posters, custom photo uploads, and smart curated themes.',
   keywords: [
     'wall studio',
     'wall composition',
@@ -26,7 +26,7 @@ export default function WallStudioPage() {
         </div>
       }
     >
-      <WallStudioEditor />
+      <WallStudioClient />
     </Suspense>
   );
 }

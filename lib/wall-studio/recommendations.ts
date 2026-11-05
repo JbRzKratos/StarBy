@@ -4,6 +4,7 @@ import {
   getSlotPosterRule,
   getArtworkAspectRatio,
   isArtworkCompatibleWithSlot,
+  sanitizeSelections,
 } from './ratio-rules';
 
 export type ShuffleScope = 'all' | 'hero' | 'supporting' | 'outer' | 'A4' | 'A5';
@@ -38,7 +39,7 @@ export function getSlotRecommendations(
   const scored = eligibleArtworks.map((art) => {
     let score = 0;
     const ratio = getArtworkAspectRatio(art);
-    const isPrimaryRatio = rule.primaryRatios.includes(ratio);
+    const isPrimaryRatio = !!ratio && rule.primaryRatios.includes(ratio);
 
     // Primary aspect ratio match receives the highest weighting
     if (isPrimaryRatio) {
@@ -98,7 +99,11 @@ export function oneTapThemeFill(
   currentSelections: Record<string, SlotSelection>,
   themeSlug: string,
 ): Record<string, SlotSelection> {
-  const newSelections: Record<string, SlotSelection> = { ...currentSelections };
+  const newSelections: Record<string, SlotSelection> = sanitizeSelections(
+    layout,
+    currentSelections,
+    FREGORO_ARTWORKS,
+  );
   const usedArtworkIds = new Set<string>();
 
   // Preserve locked slots
@@ -132,9 +137,10 @@ export function oneTapThemeFill(
       splitArt = splitCandidates.find((a) => !usedArtworkIds.has(a.id));
     }
     if (!splitArt) {
-      splitArt = splitCandidates[0] || FREGORO_ARTWORKS[0];
+      splitArt = splitCandidates[0];
     }
 
+    if (!splitArt) return; // No ratio match: leave empty instead of inserting an incompatible fallback.
     const selectedArt = splitArt;
     usedArtworkIds.add(selectedArt.id);
 
@@ -157,7 +163,7 @@ export function oneTapThemeFill(
 
   // 2. Fill Remaining Unlocked Slots
   layout.slots.forEach((slot) => {
-    if (slot.splitGroupId && newSelections[slot.id]?.artworkId) return;
+    if (slot.splitGroupId) return;
     if (newSelections[slot.id]?.isLocked) return;
 
     // Get recommendations for this slot (strictly filtered by ratio)
@@ -191,7 +197,11 @@ export function shuffleWall(
   scope: ShuffleScope = 'all',
   themeSlug?: string,
 ): Record<string, SlotSelection> {
-  const newSelections: Record<string, SlotSelection> = { ...currentSelections };
+  const newSelections: Record<string, SlotSelection> = sanitizeSelections(
+    layout,
+    currentSelections,
+    FREGORO_ARTWORKS,
+  );
   const usedArtworkIds = new Set<string>();
 
   // Determine eligible slots to shuffle
@@ -269,7 +279,7 @@ export function shuffleWall(
 
   // Shuffle remaining target slots
   targetSlots.forEach((slot) => {
-    if (slot.splitGroupId && newSelections[slot.id]?.artworkId) return;
+    if (slot.splitGroupId) return;
 
     const recommendations = getSlotRecommendations(slot, layout, newSelections, themeSlug);
     // Take from top 10 candidates with randomness

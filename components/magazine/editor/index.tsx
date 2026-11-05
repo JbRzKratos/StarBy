@@ -21,7 +21,6 @@ import {
   reorderElementAbsolute,
 } from '@/lib/magazine/editor-state';
 import { runPreflightCheck } from '@/lib/magazine/preflight';
-import { downloadMagazinePdf } from '@/lib/magazine/pdf-generator';
 import { uploadMagazinePrintPdf } from '@/lib/magazine/upload-print-pdf';
 import { TopToolbar } from './top-toolbar';
 import { LeftPanel } from './left-panel';
@@ -776,10 +775,6 @@ export function MagazineEditor({ initialDocument, templateId }: MagazineEditorPr
     setShowPreflightModal(true);
   };
 
-  const handleDownloadPdf = async () => {
-    await downloadMagazinePdf(doc);
-  };
-
   const handleOrder = async () => {
     const isFirstFashionMagazine =
       doc.templateId === 'tpl_fashion_1' ||
@@ -884,7 +879,6 @@ export function MagazineEditor({ initialDocument, templateId }: MagazineEditorPr
           isSaving={isSaving}
           onOpenPreflight={handleOpenPreflight}
           onOpenPreview={() => setShowPreviewModal(true)}
-          onDownloadPdf={handleDownloadPdf}
           onOrderPrint={handleOrder}
           preflightReport={preflightReport}
           showGrid={showGrid}
@@ -919,7 +913,6 @@ export function MagazineEditor({ initialDocument, templateId }: MagazineEditorPr
           isSaving={isSaving}
           onOpenPreflight={handleOpenPreflight}
           onOpenPreview={() => setShowPreviewModal(true)}
-          onDownloadPdf={handleDownloadPdf}
           onOrderPrint={handleOrder}
           preflightReport={preflightReport}
           leftPanelOpen={leftPanelOpen}
@@ -1254,7 +1247,6 @@ export function MagazineEditor({ initialDocument, templateId }: MagazineEditorPr
         <PublicationPreviewer
           document={doc}
           onClose={() => setShowPreviewModal(false)}
-          onDownloadPdf={handleDownloadPdf}
           onOrder={() => {
             setShowPreviewModal(false);
             handleOrder();

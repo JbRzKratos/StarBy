@@ -8,6 +8,8 @@ import type {
   WallConfigurationSnapshot,
 } from './types';
 import { FREGORO_LAYOUTS, getLayoutById } from './layouts-data';
+import { FREGORO_ARTWORKS } from './artworks-data';
+import { isArtworkCompatibleWithSlot, sanitizeSelections } from './ratio-rules';
 import { calculateWallPrice } from './pricing';
 import type { PriceBreakdown } from './pricing';
 import { oneTapThemeFill, shuffleWall } from './recommendations';
@@ -61,7 +63,7 @@ interface WallStudioActions {
   toggleLockSlot: (slotId: string) => void;
 
   // Smart actions & Placements
-  themeFill: (themeSlug: string) => void;
+  themeFill: (themeSlug: string, onlyEmpty?: boolean) => void;
   shuffle: (scope?: ShuffleScope) => void;
   resetWall: () => void;
   clearAllSlots: () => void;
@@ -96,7 +98,10 @@ export const useWallStudioStore = create<WallStudioState & WallStudioActions>()(
     persist(
       (set, get) => {
         const defaultPlacement = FREGORO_DESIGN_PLACEMENTS[0];
-        const initialSelections: Record<string, SlotSelection> = { ...defaultPlacement.selections };
+        const initialSelections = {
+          ...oneTapThemeFill(INITIAL_LAYOUT, {}, 'all'),
+          ...sanitizeSelections(INITIAL_LAYOUT, defaultPlacement.selections, FREGORO_ARTWORKS),
+        };
         const initialPricing = calculateWallPrice(INITIAL_LAYOUT, initialSelections);
 
         const pushHistory = (newSelections: Record<string, SlotSelection>) => {
@@ -151,6 +156,10 @@ export const useWallStudioStore = create<WallStudioState & WallStudioActions>()(
 
           setLayout: (layoutIdOrSlug, presetSelections) => {
             const rawLayout = getLayoutById(layoutIdOrSlug) || INITIAL_LAYOUT;
+            if (rawLayout.id === get().currentLayout.id && !presetSelections) {
+              set({ isLayoutSelectorOpen: false });
+              return;
+            }
             const { layoutPrices } = get();
             const livePrice = layoutPrices[rawLayout.slug] ?? layoutPrices[rawLayout.id];
             const nextLayout =
@@ -180,6 +189,10 @@ export const useWallStudioStore = create<WallStudioState & WallStudioActions>()(
               }
             }
 
+            newSelections = {
+              ...oneTapThemeFill(nextLayout, {}, 'all'),
+              ...sanitizeSelections(nextLayout, newSelections, FREGORO_ARTWORKS),
+            };
             const nextPricing = calculateWallPrice(nextLayout, newSelections);
 
             set({
@@ -188,7 +201,9 @@ export const useWallStudioStore = create<WallStudioState & WallStudioActions>()(
               activeSlotId: null,
               pricing: nextPricing,
               isLayoutSelectorOpen: false,
-              ...pushHistory(newSelections),
+              isPickerOpen: false,
+              history: [newSelections],
+              historyIndex: 0,
             });
           },
 
@@ -202,7 +217,7 @@ export const useWallStudioStore = create<WallStudioState & WallStudioActions>()(
           setSlotArtwork: (slotId, artwork, crop) => {
             const { selections, currentLayout } = get();
             const slot = currentLayout.slots.find((s) => s.id === slotId);
-            if (!slot) return;
+            if (!slot || !isArtworkCompatibleWithSlot(artwork, slot, currentLayout)) return;
 
             // If slot is part of a split group, assign to entire split group continuously
             if (slot.splitGroupId) {
@@ -231,7 +246,6 @@ export const useWallStudioStore = create<WallStudioState & WallStudioActions>()(
             set({
               selections: updatedSelections,
               pricing: updatedPricing,
-              isPickerOpen: false,
               ...pushHistory(updatedSelections),
             });
           },
@@ -240,6 +254,9 @@ export const useWallStudioStore = create<WallStudioState & WallStudioActions>()(
             const { selections, currentLayout } = get();
             const group = currentLayout.splitGroups.find((g) => g.splitGroupId === splitGroupId);
             if (!group) return;
+            const firstSlot = currentLayout.slots.find((slot) => slot.id === group.slotIds[0]);
+            if (!firstSlot || !isArtworkCompatibleWithSlot(artwork, firstSlot, currentLayout))
+              return;
 
             const updatedSelections = { ...selections };
             group.slotIds.forEach((slotId, pIndex) => {
@@ -265,7 +282,6 @@ export const useWallStudioStore = create<WallStudioState & WallStudioActions>()(
             set({
               selections: updatedSelections,
               pricing: updatedPricing,
-              isPickerOpen: false,
               ...pushHistory(updatedSelections),
             });
           },
@@ -363,9 +379,24 @@ export const useWallStudioStore = create<WallStudioState & WallStudioActions>()(
             });
           },
 
-          themeFill: (themeSlug) => {
+          themeFill: (themeSlug, onlyEmpty = false) => {
             const { currentLayout, selections } = get();
-            const filled = oneTapThemeFill(currentLayout, selections, themeSlug);
+            const filled = oneTapThemeFill(
+              currentLayout,
+              onlyEmpty
+                ? Object.fromEntries(
+                    Object.entries(selections).map(([id, selection]) => [
+                      id,
+                      { ...selection, isLocked: true },
+                    ]),
+                  )
+                : selections,
+              themeSlug,
+            );
+            if (onlyEmpty)
+              Object.entries(selections).forEach(([id, selection]) => {
+                filled[id] = selection;
+              });
             const nextPricing = calculateWallPrice(currentLayout, filled);
 
             set({
@@ -419,17 +450,27 @@ export const useWallStudioStore = create<WallStudioState & WallStudioActions>()(
               getLayoutById(placement.layoutId) ||
               getLayoutById(placement.layoutSlug) ||
               get().currentLayout;
-            const newSelections = { ...placement.selections };
-            const nextPricing = calculateWallPrice(targetLayout, newSelections);
+            const livePrice =
+              get().layoutPrices[targetLayout.slug] ?? get().layoutPrices[targetLayout.id];
+            const pricedLayout =
+              livePrice === undefined ? targetLayout : { ...targetLayout, basePrice: livePrice };
+            const newSelections = sanitizeSelections(
+              pricedLayout,
+              placement.selections,
+              FREGORO_ARTWORKS,
+            );
+            const nextPricing = calculateWallPrice(pricedLayout, newSelections);
 
             set({
-              currentLayout: targetLayout,
+              currentLayout: pricedLayout,
               selections: newSelections,
               activeThemeSlug: placement.themeSlug || 'all',
               pricing: nextPricing,
               activeSlotId: null,
               isPlacementsModalOpen: false,
-              ...pushHistory(newSelections),
+              isPickerOpen: false,
+              history: [newSelections],
+              historyIndex: 0,
             });
           },
 
@@ -498,6 +539,10 @@ export const useWallStudioStore = create<WallStudioState & WallStudioActions>()(
                 thumbnailUrl: sel?.thumbnailUrl || sel?.imageUrl || '',
                 isCustomUpload: sel?.isCustomUpload || false,
                 cropData: sel?.cropData,
+                x: s.x,
+                y: s.y,
+                width: s.width,
+                height: s.height,
                 panelNumber: index + 1,
               };
             });
@@ -525,6 +570,7 @@ export const useWallStudioStore = create<WallStudioState & WallStudioActions>()(
       },
       {
         name: 'fregoro-wall-studio-v7',
+        skipHydration: true,
         partialize: (state) => ({
           currentLayout: state.currentLayout,
           selections: state.selections,
@@ -532,6 +578,16 @@ export const useWallStudioStore = create<WallStudioState & WallStudioActions>()(
         }),
         onRehydrateStorage: () => (state) => {
           if (!state) return;
+          const canonicalLayout = getLayoutById(state.currentLayout?.id) || INITIAL_LAYOUT;
+          state.currentLayout = canonicalLayout;
+          state.selections = sanitizeSelections(
+            canonicalLayout,
+            state.selections || {},
+            FREGORO_ARTWORKS,
+          );
+          state.pricing = calculateWallPrice(canonicalLayout, state.selections);
+          state.history = [state.selections];
+          state.historyIndex = 0;
           const badGuids = ['013309f5', '0055e015', '015720d7', '26de273e', '0afe6ec5', '0bcd7e53'];
           const hasBadImages = Object.values(state.selections || {}).some((s) =>
             badGuids.some((bg) => s?.imageUrl?.includes(bg)),
@@ -540,7 +596,13 @@ export const useWallStudioStore = create<WallStudioState & WallStudioActions>()(
             const matching =
               FREGORO_DESIGN_PLACEMENTS.find((p) => p.layoutId === state.currentLayout?.id) ||
               FREGORO_DESIGN_PLACEMENTS[0];
-            state.selections = { ...matching.selections };
+            state.selections = sanitizeSelections(
+              state.currentLayout,
+              matching.selections,
+              FREGORO_ARTWORKS,
+            );
+            state.history = [state.selections];
+            state.historyIndex = 0;
             state.pricing = calculateWallPrice(state.currentLayout, state.selections);
           }
         },

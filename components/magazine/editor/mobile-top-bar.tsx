@@ -14,7 +14,6 @@ interface MobileTopBarProps {
   isSaving: boolean;
   onOpenPreflight: () => void;
   onOpenPreview: () => void;
-  onDownloadPdf: () => void;
   onOrderPrint: () => void;
   preflightReport?: PreflightReport | null;
   showGrid: boolean;
@@ -35,7 +34,6 @@ export function MobileTopBar({
   isSaving,
   onOpenPreflight,
   onOpenPreview,
-  onDownloadPdf,
   onOrderPrint,
   preflightReport,
   showGrid,
@@ -164,17 +162,6 @@ export function MobileTopBar({
                 <span className="text-[10px] text-[#F5F1EA]/50">
                   {isPrintReady ? 'Ready' : 'Warn'}
                 </span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setMenuOpen(false);
-                  onDownloadPdf();
-                }}
-                className="w-full px-3 py-2 text-left flex items-center gap-2 hover:bg-[#202028] text-[#F5F1EA]"
-              >
-                <span>↓</span>
-                <span>Download PDF</span>
               </button>
 
               <div className="h-[1px] bg-[#F5F1EA]/10 my-1" />

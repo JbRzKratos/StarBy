@@ -10,8 +10,9 @@ import {
   getArtworkAspectRatio,
   filterAndRankArtworksForSlot,
 } from '@/lib/wall-studio/ratio-rules';
+import { getArtworkChoices } from '@/lib/wall-studio/scene-geometry';
 import type { PosterArtworkData } from '@/lib/wall-studio/types';
-import { X, Search, Sparkles, Upload, Check, Layers, ArrowRight, ShieldCheck } from 'lucide-react';
+import { X, Search, Sparkles, Upload, Check, Layers, ArrowRight } from 'lucide-react';
 
 export const PosterPickerContent: React.FC = () => {
   const {
@@ -22,6 +23,8 @@ export const PosterPickerContent: React.FC = () => {
     closePicker,
     setSlotArtwork,
     setSplitArtwork,
+    removeSlotArtwork,
+    toggleLockSlot,
     openCustomUploadForSlot,
   } = useWallStudioStore();
 
@@ -52,8 +55,14 @@ export const PosterPickerContent: React.FC = () => {
   // Recommendations for this specific slot (strictly adheres to aspect ratio)
   const recommendedArtworks = useMemo(() => {
     if (!currentSlot) return [];
-    return getSlotRecommendations(currentSlot, currentLayout, selections, selectedTheme);
-  }, [currentSlot, currentLayout, selections, selectedTheme]);
+    return filterAndRankArtworksForSlot(
+      getSlotRecommendations(currentSlot, currentLayout, selections, selectedTheme),
+      currentSlot,
+      currentLayout,
+      selectedTheme,
+      searchQuery,
+    );
+  }, [currentSlot, currentLayout, selections, selectedTheme, searchQuery]);
 
   // General filtered catalog (strictly adheres to aspect ratio & prioritizes primary fits)
   const filteredArtworks = useMemo(() => {
@@ -78,6 +87,11 @@ export const PosterPickerContent: React.FC = () => {
     setVisibleCount(PAGE_SIZE);
   }, [activeTab, selectedTheme, searchQuery, currentSlot?.id]);
 
+  useEffect(() => {
+    setSelectedTheme('all');
+    setSearchQuery('');
+  }, [currentSlot?.id]);
+
   // Handle poster selection
   const handleSelectPoster = (artwork: PosterArtworkData) => {
     if (!currentSlot) return;
@@ -89,7 +103,17 @@ export const PosterPickerContent: React.FC = () => {
     }
 
     setJustSelectedTitle(artwork.title);
-    setTimeout(() => setJustSelectedTitle(null), 3500);
+    const state = useWallStudioStore.getState();
+    const options = getArtworkChoices(state.currentLayout);
+    const currentIndex = options.findIndex(
+      (slot) =>
+        slot.id === currentSlot.id ||
+        (!!slot.splitGroupId && slot.splitGroupId === currentSlot.splitGroupId),
+    );
+    const next = [...options.slice(currentIndex + 1), ...options.slice(0, currentIndex)].find(
+      (slot) => !state.selections[slot.id]?.imageUrl,
+    );
+    if (next) state.openPickerForSlot(next.id);
   };
 
   // Close on escape key
@@ -106,35 +130,28 @@ export const PosterPickerContent: React.FC = () => {
   return (
     <>
       {/* ─── BACKDROP OVERLAY (Click canvas to close) ─── */}
-      <div
-        className="absolute inset-0 z-30 bg-black/60 backdrop-blur-[2px] transition-opacity duration-200 cursor-pointer"
-        onClick={closePicker}
-        title="Click canvas to close poster picker"
-        aria-hidden="true"
-      />
 
       {/* ─── SIDEBAR DRAWER (Docked within canvas viewport, never overlaps topbar) ─── */}
       <aside
-        role="dialog"
-        aria-modal="true"
+        role="region"
         aria-label="Select Poster"
-        className="absolute inset-y-0 right-0 z-40 w-full max-w-full md:w-[500px] bg-[#0E0F12] border-l border-white/15 shadow-2xl flex flex-col transition-all duration-300 animate-in slide-in-from-right"
+        className="relative z-20 flex h-[68%] min-h-0 w-full shrink-0 flex-col border-t border-white/15 bg-[#0E0F12] md:h-full md:w-[400px] md:border-l md:border-t-0 lg:w-[440px]"
       >
         {/* Floating Quick Tab to Close on Left Edge (Desktop only) */}
         <button
           type="button"
           onClick={closePicker}
           title="Close sidebar (Esc)"
-          className="hidden md:flex absolute -left-9 top-4 w-9 h-9 items-center justify-center bg-[#0E0F12] border-y border-l border-white/20 rounded-l-xl text-white/70 hover:text-white hover:bg-red-500/25 hover:border-red-500/40 shadow-xl transition-all cursor-pointer z-50"
+          className="hidden absolute -left-9 top-4 w-9 h-9 items-center justify-center bg-[#0E0F12] border-y border-l border-white/20 rounded-l-xl text-white/70 hover:text-white hover:bg-red-500/25 hover:border-red-500/40 shadow-xl transition-all cursor-pointer z-50"
         >
           <X className="w-4 h-4 text-white" />
         </button>
 
         {/* ─── DRAWER HEADER ─── */}
-        <div className="p-3.5 sm:p-5 border-b border-white/10 flex flex-col gap-2.5 bg-black/75 shrink-0">
+        <div className="p-2.5 sm:p-3 border-b border-white/10 flex flex-col gap-1 bg-black/75 shrink-0">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 flex-wrap mb-1">
+              <div className="hidden sm:flex items-center gap-1.5 flex-wrap mb-1">
                 <span className="text-[10px] font-mono uppercase tracking-widest text-[#3B5EFF] font-bold">
                   {isSplitSlot
                     ? slotRule?.mode === 'vertical-split'
@@ -156,12 +173,30 @@ export const PosterPickerContent: React.FC = () => {
                 {currentSlot?.label || `Slot ${currentSlot?.size} (${currentSlot?.slotType})`}
               </h2>
               {isSplitSlot && splitGroup && (
-                <p className="text-[11px] text-white/50 font-mono mt-0.5 truncate">
+                <p className="hidden sm:block text-[11px] text-white/50 font-mono mt-0.5 truncate">
                   Continuous across {splitGroup.panelCount} panels ({splitGroup.name})
                 </p>
               )}
             </div>
 
+            {selections[currentSlot?.id] && (
+              <div className="flex shrink-0 gap-1">
+                <button
+                  type="button"
+                  onClick={() => toggleLockSlot(currentSlot.id)}
+                  className="min-h-9 rounded-lg border border-white/15 px-2 text-[10px] text-white/70"
+                >
+                  {selections[currentSlot.id]?.isLocked ? 'Unlock' : 'Keep'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeSlotArtwork(currentSlot.id)}
+                  className="min-h-9 rounded-lg border border-white/15 px-2 text-[10px] text-white/70"
+                >
+                  Remove
+                </button>
+              </div>
+            )}
             {/* Prominent High-Visibility Close Button */}
             <button
               type="button"
@@ -175,40 +210,15 @@ export const PosterPickerContent: React.FC = () => {
             </button>
           </div>
 
-          {/* Ratio & Fit Priority Indicator Banner */}
           {slotRule && (
-            <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex flex-col gap-1">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span
-                  className={`text-[10px] font-mono px-2 py-0.5 rounded-md font-bold uppercase tracking-wider flex items-center gap-1 ${
-                    slotRule.strict
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                      : 'bg-[#3B5EFF]/20 text-[#8EA5FF] border border-[#3B5EFF]/40'
-                  }`}
-                >
-                  <Sparkles className="w-2.5 h-2.5" />
-                  {slotRule.badgeLabel}
-                </span>
-                {slotRule.strict ? (
-                  <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1">
-                    <ShieldCheck className="w-2.5 h-2.5" />
-                    Strict Aspect Match
-                  </span>
-                ) : (
-                  <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-white/10 text-white/70">
-                    Ranked by Native Fit
-                  </span>
-                )}
-              </div>
-              <p className="text-[11px] text-white/70 leading-relaxed font-sans">
-                {slotRule.helperText}
-              </p>
-            </div>
+            <p className="text-[10px] text-[#a7b7ff]">
+              {slotRule.badgeLabel} only · placement stays fixed
+            </p>
           )}
         </div>
 
         {/* ─── SEARCH & FILTER TABS ─── */}
-        <div className="p-3 sm:p-4 border-b border-white/10 space-y-2.5 bg-black/20 shrink-0">
+        <div className="p-2 sm:p-3 border-b border-white/10 space-y-1.5 bg-black/20 shrink-0">
           {/* Search Bar */}
           <div className="relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
@@ -309,7 +319,7 @@ export const PosterPickerContent: React.FC = () => {
         </div>
 
         {/* ─── ARTWORK CARDS GRID ─── */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3">
+        <div className="min-h-0 flex-1 overflow-y-auto p-2 sm:p-4 space-y-2">
           {/* Quick confirmation notification banner */}
           {justSelectedTitle && (
             <div className="sticky top-0 z-30 mb-2 px-3.5 py-2.5 rounded-xl bg-[#3B5EFF] text-white shadow-xl shadow-[#3B5EFF]/30 flex items-center justify-between text-xs animate-in fade-in slide-in-from-top-2 duration-200">
@@ -331,116 +341,115 @@ export const PosterPickerContent: React.FC = () => {
           <div className="flex items-center justify-between text-[11px] font-mono text-white/50 px-0.5">
             <span>
               {activeTab === 'recommended'
-                ? `Optimized recommendations (${slotRule?.primaryRatios.join(', ')})`
+                ? `Matching recommendations (${slotRule?.primaryRatios.join(', ')})`
                 : `Filtered catalog (${slotRule?.badgeLabel})`}
             </span>
             <span>{artworkList.length} items</span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-3">
             {visibleArtworks.map((artwork) => {
-                const isCurrentlySelected = selections[currentSlot?.id]?.artworkId === artwork.id;
-                const artRatio = artwork.aspectRatio || getArtworkAspectRatio(artwork);
-                const isPrimaryRatio = slotRule?.primaryRatios.includes(artRatio);
+              const isCurrentlySelected = selections[currentSlot?.id]?.artworkId === artwork.id;
+              const artRatio = artwork.aspectRatio || getArtworkAspectRatio(artwork);
+              const isPrimaryRatio = !!artRatio && slotRule?.primaryRatios.includes(artRatio);
 
-                // Container aspect ratio styling for crisp thumbnails
-                let cardAspect = '3/4';
-                if (artRatio === '4:17') cardAspect = '9/16';
-                else if (artRatio === '17:8' || artRatio === '44:21' || artRatio === '19:11')
-                  cardAspect = '16/9';
-                else if (artRatio === '17:16') cardAspect = '1/1';
-                else if (artRatio === '7:5') cardAspect = '7/5';
-                else cardAspect = '5/7';
+              // Container aspect ratio styling for crisp thumbnails
+              let cardAspect = '3/4';
+              if (artRatio === '4:17') cardAspect = '9/16';
+              else if (artRatio === '17:8' || artRatio === '44:21' || artRatio === '19:11')
+                cardAspect = '16/9';
+              else if (artRatio === '17:16') cardAspect = '1/1';
+              else if (artRatio === '7:5') cardAspect = '7/5';
+              else cardAspect = '5/7';
 
-                return (
+              return (
+                <div
+                  key={artwork.id}
+                  onClick={() => handleSelectPoster(artwork)}
+                  className={`group relative rounded-xl overflow-hidden bg-[#121318] border transition-all duration-200 cursor-pointer flex flex-col ${
+                    isCurrentlySelected
+                      ? 'border-[#3B5EFF] ring-2 ring-[#3B5EFF]/60 shadow-lg shadow-[#3B5EFF]/25'
+                      : isPrimaryRatio && isSplitSlot
+                        ? 'border-[#3B5EFF]/40 hover:border-[#3B5EFF] hover:scale-[1.02]'
+                        : 'border-white/10 hover:border-white/40 hover:scale-[1.02]'
+                  }`}
+                >
+                  {/* Poster Thumbnail */}
                   <div
-                    key={artwork.id}
-                    onClick={() => handleSelectPoster(artwork)}
-                    className={`group relative rounded-xl overflow-hidden bg-[#121318] border transition-all duration-200 cursor-pointer flex flex-col ${
-                      isCurrentlySelected
-                        ? 'border-[#3B5EFF] ring-2 ring-[#3B5EFF]/60 shadow-lg shadow-[#3B5EFF]/25'
-                        : isPrimaryRatio && isSplitSlot
-                          ? 'border-[#3B5EFF]/40 hover:border-[#3B5EFF] hover:scale-[1.02]'
-                          : 'border-white/10 hover:border-white/40 hover:scale-[1.02]'
-                    }`}
+                    className="relative w-full overflow-hidden bg-[#181920] min-h-[140px] sm:min-h-[170px]"
+                    style={{
+                      aspectRatio: cardAspect,
+                    }}
                   >
-                    {/* Poster Thumbnail */}
-                    <div
-                      className="relative w-full overflow-hidden bg-[#181920] min-h-[140px] sm:min-h-[170px]"
-                      style={{
-                        aspectRatio: cardAspect,
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={artwork.thumbnailUrl || artwork.imageUrl}
+                      alt={artwork.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      onError={(e) => {
+                        const target = e.currentTarget;
+                        if (target.src !== artwork.imageUrl) {
+                          target.src = artwork.imageUrl;
+                        }
                       }}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={artwork.thumbnailUrl || artwork.imageUrl}
-                        alt={artwork.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        onError={(e) => {
-                          const target = e.currentTarget;
-                          if (target.src !== artwork.imageUrl) {
-                            target.src = artwork.imageUrl;
-                          }
-                        }}
-                      />
+                    />
 
-                      {/* Top Badges */}
-                      <div className="absolute top-2 left-2 flex flex-col gap-1 z-10 pointer-events-none">
-                        {/* Aspect Ratio Badge */}
-                        <span
-                          className={`text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded backdrop-blur-md border font-semibold ${
-                            isPrimaryRatio
-                              ? 'bg-[#3B5EFF]/90 text-white border-white/30 shadow'
-                              : 'bg-black/80 text-white/80 border-white/20'
-                          }`}
-                        >
-                          {artRatio}
+                    {/* Top Badges */}
+                    <div className="absolute top-2 left-2 flex flex-col gap-1 z-10 pointer-events-none">
+                      {/* Aspect Ratio Badge */}
+                      <span
+                        className={`text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded backdrop-blur-md border font-semibold ${
+                          isPrimaryRatio
+                            ? 'bg-[#3B5EFF]/90 text-white border-white/30 shadow'
+                            : 'bg-black/80 text-white/80 border-white/20'
+                        }`}
+                      >
+                        {artRatio}
+                      </span>
+
+                      {isPrimaryRatio && isSplitSlot && (
+                        <span className="text-[9px] font-mono uppercase tracking-wider bg-amber-500/90 backdrop-blur-md text-black px-1.5 py-0.5 rounded font-bold shadow">
+                          Native Split
                         </span>
-
-                        {isPrimaryRatio && isSplitSlot && (
-                          <span className="text-[9px] font-mono uppercase tracking-wider bg-amber-500/90 backdrop-blur-md text-black px-1.5 py-0.5 rounded font-bold shadow">
-                            Native Split
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Selection Checkmark */}
-                      {isCurrentlySelected && (
-                        <div className="absolute inset-0 bg-[#3B5EFF]/25 backdrop-blur-[1px] flex items-center justify-center">
-                          <div className="w-9 h-9 rounded-full bg-[#3B5EFF] text-white flex items-center justify-center shadow-xl ring-2 ring-white/50">
-                            <Check className="w-5 h-5" />
-                          </div>
-                        </div>
                       )}
-
-                      {/* Hover / Tap Quick Action */}
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
-                        <span className="text-xs font-semibold text-white bg-[#3B5EFF] px-3 py-1.5 rounded-full shadow-lg">
-                          {isCurrentlySelected ? 'Selected' : 'Select for Wall'}
-                        </span>
-                      </div>
                     </div>
 
-                    {/* Info Footer */}
-                    <div className="p-2.5 flex flex-col flex-1 justify-between bg-black/60 border-t border-white/5">
-                      <div>
-                        <h3 className="text-xs font-bold text-white line-clamp-1 group-hover:text-[#3B5EFF] transition-colors">
-                          {artwork.title}
-                        </h3>
-                        <div className="flex items-center gap-1.5 text-[10px] font-mono text-white/50 mt-0.5 flex-wrap">
-                          <span className="capitalize">{artwork.themeSlug}</span>
-                          <span>•</span>
-                          <span className="uppercase">{artwork.orientation}</span>
-                          <span>•</span>
-                          <span className="text-white/70 font-semibold">{artRatio}</span>
+                    {/* Selection Checkmark */}
+                    {isCurrentlySelected && (
+                      <div className="absolute inset-0 bg-[#3B5EFF]/25 backdrop-blur-[1px] flex items-center justify-center">
+                        <div className="w-9 h-9 rounded-full bg-[#3B5EFF] text-white flex items-center justify-center shadow-xl ring-2 ring-white/50">
+                          <Check className="w-5 h-5" />
                         </div>
+                      </div>
+                    )}
+
+                    {/* Hover / Tap Quick Action */}
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+                      <span className="text-xs font-semibold text-white bg-[#3B5EFF] px-3 py-1.5 rounded-full shadow-lg">
+                        {isCurrentlySelected ? 'Selected' : 'Select for Wall'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Info Footer */}
+                  <div className="p-2.5 flex flex-col flex-1 justify-between bg-black/60 border-t border-white/5">
+                    <div>
+                      <h3 className="text-xs font-bold text-white line-clamp-1 group-hover:text-[#3B5EFF] transition-colors">
+                        {artwork.title}
+                      </h3>
+                      <div className="flex items-center gap-1.5 text-[10px] font-mono text-white/50 mt-0.5 flex-wrap">
+                        <span className="capitalize">{artwork.themeSlug}</span>
+                        <span>•</span>
+                        <span className="uppercase">{artwork.orientation}</span>
+                        <span>•</span>
+                        <span className="text-white/70 font-semibold">{artRatio}</span>
                       </div>
                     </div>
                   </div>
-                );
-              },
-            )}
+                </div>
+              );
+            })}
           </div>
 
           {visibleCount < artworkList.length && (
@@ -457,7 +466,11 @@ export const PosterPickerContent: React.FC = () => {
           {artworkList.length === 0 && (
             <div className="text-center py-12 text-white/40 space-y-2">
               <Layers className="w-8 h-8 mx-auto text-white/20" />
-              <p className="text-xs">No matching artworks found for this aspect ratio.</p>
+              <p className="text-xs">
+                No matching artwork is available for{' '}
+                {slotRule?.primaryRatios.join(' / ') || 'this format'}. Try another theme or upload
+                a photo.
+              </p>
               <button
                 type="button"
                 onClick={() => {
@@ -473,7 +486,7 @@ export const PosterPickerContent: React.FC = () => {
         </div>
 
         {/* ─── DRAWER FOOTER ─── */}
-        <div className="p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] md:pb-4 bg-black/90 border-t border-white/10 flex items-center justify-between text-xs text-white/50 font-mono shrink-0">
+        <div className="hidden md:flex p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] md:pb-4 bg-black/90 border-t border-white/10 flex items-center justify-between text-xs text-white/50 font-mono shrink-0">
           <button
             type="button"
             onClick={() => {

@@ -2,6 +2,9 @@
 const nextConfig = {
   // Disable X-Powered-By header for security
   poweredByHeader: false,
+  // Never ship browser source maps in production. The minified bundle is still
+  // downloadable by design, but readable original source should not be.
+  productionBrowserSourceMaps: false,
   // `next build` and `next dev` must not share a build folder: a production
   // build overwrites the dev webpack cache, so the next `next dev` has to
   // recompile all ~3 000 modules from scratch (25 s+ on Windows). The dev
@@ -234,16 +237,18 @@ const nextConfig = {
       process.env.NEXT_PUBLIC_R2_PUBLIC_URL ||
       'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev';
 
-    return [
-      {
-        source: '/plain-mockups/:path*',
-        destination: `${r2Base}/plain-mockups/:path*`,
-      },
-      {
-        source: '/3d-assets/:path*',
-        destination: `${r2Base}/3d-assets/:path*`,
-      },
-    ];
+    return {
+      beforeFiles: [
+        {
+          source: '/plain-mockups/:path*',
+          destination: `${r2Base}/plain-mockups/:path*`,
+        },
+        {
+          source: '/3d-assets/:path*',
+          destination: `${r2Base}/3d-assets/:path*`,
+        },
+      ],
+    };
   },
 };
 

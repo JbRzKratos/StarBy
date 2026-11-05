@@ -5,6 +5,7 @@ import {
   getGarmentSizePrice,
   PLAIN_PRODUCT_TO_GARMENT,
 } from '@/lib/config/garment-pricing';
+import { WALL_CUSTOM_UPLOAD_FEE } from '@/lib/wall-studio/pricing-constants';
 
 /* ── Types ── */
 
@@ -57,6 +58,8 @@ export interface CartCustomization {
   layoutId?: string | undefined;
   physicalPrintCount?: number | undefined;
   coverageLabel?: string | undefined;
+  customUploadCount?: number | undefined;
+  customUploadSurcharge?: number | undefined;
   frameMaterial?: string | undefined;
   finishType?: string | undefined;
   slotsData?: unknown;
@@ -191,13 +194,29 @@ export const useCartStore = create<CartState & CartActions>()(
 
               // Also check wall layouts and prebuilt setups for live pricing
               if (item.customization?.isWallProduct || item.productId.startsWith('wall_') || item.productId.startsWith('prebuilt_')) {
-                const layoutSlug = (item.customization?.layoutSlug as string) || (item.customization?.layoutId as string);
+                const layoutSlug =
+                  (item.customization?.layoutSlug as string) ||
+                  (item.customization?.layoutId as string);
+                const selections = item.customization?.selections as
+                  | Record<string, { isCustomUpload?: boolean }>
+                  | undefined;
+                const customUploadCount =
+                  typeof item.customization?.customUploadCount === 'number'
+                    ? item.customization.customUploadCount
+                    : selections
+                      ? Object.values(selections).filter((selection) => selection?.isCustomUpload)
+                          .length
+                      : 0;
+                const customUploadSurcharge =
+                  typeof item.customization?.customUploadSurcharge === 'number'
+                    ? item.customization.customUploadSurcharge
+                    : customUploadCount * WALL_CUSTOM_UPLOAD_FEE;
                 if (layoutSlug && data.wallLayouts?.[layoutSlug] !== undefined) {
-                  livePrice = data.wallLayouts[layoutSlug];
+                  livePrice = data.wallLayouts[layoutSlug] + customUploadSurcharge;
                 } else if (item.productId && data.products?.[item.productId] !== undefined) {
-                  livePrice = data.products[item.productId];
+                  livePrice = data.products[item.productId] + customUploadSurcharge;
                 } else if (layoutSlug && data.prebuiltWalls?.[layoutSlug] !== undefined) {
-                  livePrice = data.prebuiltWalls[layoutSlug];
+                  livePrice = data.prebuiltWalls[layoutSlug] + customUploadSurcharge;
                 }
               }
 

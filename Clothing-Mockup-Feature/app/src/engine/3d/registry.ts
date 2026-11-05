@@ -95,7 +95,7 @@ export const GARMENT_3D_CATALOG: Garment3DConfig[] = [
     textures: {
       diffuse: '/3d-assets/Oversized_T-Shirt_diffuse.jpg',
       normal: '/3d-assets/Oversized_T-Shirt_normal.jpg',
-      roughness: '/3d-assets/Oversized_T-Shirt_diffuse.jpg',
+      // Uniform matte roughness: never reuse the color/fold map as roughness.
     },
     regions: [
       {

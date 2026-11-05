@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { bakeAcidWash } from './acidWash';
 import type {
   ArtworkLayer3D,
   Garment3DConfig,
@@ -14,6 +15,7 @@ export class TextureCompositor3D {
   private diffuseImage: HTMLImageElement | null = null;
   private imageCache: Map<string, HTMLImageElement> = new Map();
   private resolution: number;
+  private washCanvas: HTMLCanvasElement | null = null;
   private highlightPanel: GarmentPanel3D | null = null;
 
   // Offscreen scratch canvases for isolated artwork compositing & fold masking
@@ -43,7 +45,7 @@ export class TextureCompositor3D {
   private threeTextureCache: Map<string, THREE.CanvasTexture | THREE.Texture> = new Map();
   private pendingImagePromises: Map<string, Promise<HTMLImageElement>> = new Map();
 
-  // ── Drag preview cache ─────────────────────────────────────────────────────
+  // Drag preview cache
   // During live artwork dragging we composite background layers once into
   // dragCacheCanvas, then per-frame we only blit the cache + the one moving
   // layer. This reduces a 16 MB full-atlas redraw to a single drawImage call.
@@ -219,6 +221,7 @@ export class TextureCompositor3D {
 
   public setGarmentMesh(mesh: THREE.Mesh | THREE.SkinnedMesh | null): void {
     this.garmentMesh = mesh;
+    this.washCanvas = null;
     if (this.projScene && mesh && mesh.geometry) {
       if (this.projMesh) {
         this.projScene.remove(this.projMesh);
@@ -373,14 +376,16 @@ export class TextureCompositor3D {
     const { width, height } = this.canvas;
     const ctx = this.ctx;
 
-    // ── Step 1: Clear & fill garment base color ──────────────────────────────
+    // Step 1: Clear & fill garment base color
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1.0;
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = garmentColor;
     ctx.fillRect(0, 0, width, height);
 
-    // ── Step 2: Realistic Garment Shading Pass (Multiply) ────────────────────
+    this.drawAcidWash(ctx, garmentColor, garmentConfig);
+
+    // Step 2: Realistic Garment Shading Pass (Multiply)
     if (this.diffuseImage) {
       ctx.globalCompositeOperation = 'multiply';
       ctx.globalAlpha = 1.0;
@@ -388,12 +393,12 @@ export class TextureCompositor3D {
       ctx.globalCompositeOperation = 'source-over';
     }
 
-    // ── Step 2b: Snapshot clean base fabric for inner garment surfaces (NO artwork)
+    // Step 2b: Snapshot clean base fabric for inner garment surfaces (NO artwork)
     this.baseCtx.clearRect(0, 0, width, height);
     this.baseCtx.drawImage(this.canvas, 0, 0, width, height);
     this.baseTexture.needsUpdate = true;
 
-    // ── Step 3: Isolated Artwork Pass ────────────────────────────────────────
+    // Step 3: Isolated Artwork Pass
     const activeLayers = artworkLayers.filter((l) => l.opacity > 0 && !l.hidden);
 
     if (activeLayers.length > 0) {
@@ -412,18 +417,18 @@ export class TextureCompositor3D {
         const placementMode = layer.placementMode || 'atlas';
 
         if (placementMode === 'surface') {
-          // ── Mode A: 3D Surface Projection across adjoining panels ──────────
+          // Mode A: 3D Surface Projection across adjoining panels
           this.renderSurfaceProjection(layer, img, artCtx);
         } else if (placementMode === 'atlas') {
-          // ── Mode B: Full UV Atlas Editing (unrestricted) ───────────────────
+          // Mode B: Full UV Atlas Editing (unrestricted)
           this.renderAtlasLayer(layer, img, artCtx, width, height);
         } else {
-          // ── Mode C: Region-Safe Placement ──────────────────────────────────
+          // Mode C: Region-Safe Placement
           this.renderRegionLayer(layer, img, artCtx, garmentConfig, regionsMap, width, height);
         }
       }
 
-      // ── Step 3b: Modulate ink by fabric folds (Photometric Screen-Print) ─────
+      // Step 3b: Modulate ink by fabric folds (Photometric Screen-Print)
       // Diffuse map fold creases darken ink subtly while preserving source PNG alpha
       if (this.diffuseImage) {
         const maskCtx = this.diffuseMaskCtx;
@@ -444,13 +449,13 @@ export class TextureCompositor3D {
         artCtx.restore();
       }
 
-      // ── Step 3c: Stamp finished artwork onto garment surface ───────────────
+      // Step 3c: Stamp finished artwork onto garment surface
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1.0;
       ctx.drawImage(this.artworkCanvas, 0, 0, width, height);
     }
 
-    // ── Step 4: Temporary 3D Panel Selection Highlight ────────────────────────
+    // Step 4: Temporary 3D Panel Selection Highlight
     // If a UV panel or 3D surface is selected, draw a subtle translucent highlight
     // and pulsing outline so the user can verify the exact 3D surface correspondence.
     if (includeHighlight && this.highlightPanel) {
@@ -458,6 +463,20 @@ export class TextureCompositor3D {
     }
 
     this.texture.needsUpdate = true;
+  }
+
+  private drawAcidWash(ctx: CanvasRenderingContext2D, color: string, config: Garment3DConfig): void {
+    if (config.id !== 'acid-wash-t-shirt' || !this.renderer || !this.garmentMesh) return;
+    // Bake once per model, reuse on color changes, artwork edits, drag and export.
+    this.washCanvas ??= bakeAcidWash(this.renderer, this.garmentMesh.geometry, this.resolution);
+    const tint = new THREE.Color(color);
+    const luminance = 0.2126*tint.r + 0.7152*tint.g + 0.0722*tint.b;
+    ctx.save();
+    // Lift pigment on dark cotton; white cotton needs subtle grey mineral variation.
+    ctx.globalCompositeOperation = luminance > 0.65 ? 'multiply' : 'screen';
+    ctx.globalAlpha = luminance > 0.65 ? 0.14 : 0.34;
+    ctx.drawImage(this.washCanvas, 0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.restore();
   }
 
   public setHighlightPanel(panel: GarmentPanel3D | null): void {
@@ -825,7 +844,7 @@ export class TextureCompositor3D {
     }
   }
 
-  // ── Drag Preview API ────────────────────────────────────────────────────────
+  // Drag Preview API
 
   /**
    * Begin a drag preview for the given layer ID.
@@ -851,6 +870,8 @@ export class TextureCompositor3D {
     cCtx.globalAlpha = 1.0;
     cCtx.fillStyle = garmentColor;
     cCtx.fillRect(0, 0, width, height);
+
+    this.drawAcidWash(cCtx, garmentColor, garmentConfig);
 
     if (this.diffuseImage) {
       cCtx.globalCompositeOperation = 'multiply';
@@ -908,7 +929,7 @@ export class TextureCompositor3D {
   /**
    * Update drag preview with the current layer state.
    * Blits the cached background then draws only the moving layer.
-   * Very cheap — called every frame during dragging.
+   * Very cheap - called every frame during dragging.
    */
   public updateDragPreview(layer: ArtworkLayer3D): void {
     if (!this.dragCacheCanvas || !this.dragCacheCtx) return;
@@ -934,12 +955,12 @@ export class TextureCompositor3D {
     if (mode === 'atlas') {
       this.renderAtlasLayer(layer, img, artCtx, width, height);
     } else if (mode === 'region') {
-      // For region mode, we need the garment config — re-use the full composite
+      // For region mode, we need the garment config re-use the full composite
       // path as a fallback rather than staling it.
       artCtx.drawImage(this.dragCacheCanvas, 0, 0);
     }
 
-    // 3. Light fold-modulation on just this layer (optional — costs one extra drawImage)
+    // 3. Light fold-modulation on just this layer (optional costs one extra drawImage)
     if (this.diffuseImage) {
       const maskCtx = this.diffuseMaskCtx;
       maskCtx.clearRect(0, 0, width, height);

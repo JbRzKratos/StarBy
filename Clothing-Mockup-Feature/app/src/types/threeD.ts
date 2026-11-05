@@ -22,7 +22,7 @@ export interface Garment3DConfig {
   textures: {
     diffuse: string;
     normal: string;
-    roughness: string;
+    roughness?: string; // Omit for uniformly matte fabrics.
   };
   regions: PrintableRegion3D[];
   cameraDefaults: {

@@ -188,6 +188,10 @@ export class MaterialManager3D {
       }
     }
 
+    // Clear the previous garment's map when this fabric has no roughness asset.
+    this.garmentMaterial.roughnessMap = null;
+    this.garmentMaterial.roughness = 0.85;
+
     // 3. Load Roughness Map
     //    glTF roughness maps are single-channel (G channel in PBR metallic-roughness).
     //    These are non-color data maps → NoColorSpace.

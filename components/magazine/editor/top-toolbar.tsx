@@ -27,7 +27,6 @@ interface TopToolbarProps {
   isSaving: boolean;
   onOpenPreflight: () => void;
   onOpenPreview: () => void;
-  onDownloadPdf: () => void;
   onOrderPrint: () => void;
   preflightReport?: PreflightReport | null;
   leftPanelOpen?: boolean;
@@ -58,7 +57,6 @@ export function TopToolbar({
   isSaving,
   onOpenPreflight,
   onOpenPreview,
-  onDownloadPdf,
   onOrderPrint,
   preflightReport,
   leftPanelOpen = true,
@@ -248,7 +246,7 @@ export function TopToolbar({
         </div>
       </div>
 
-      {/* ── RIGHT: Inspector Toggle, Preflight, Preview, PDF & Order ── */}
+      {/* ── RIGHT: Inspector Toggle, Preflight, Preview & Order ── */}
       <div className="flex items-center gap-1 shrink-0">
         {/* Right Inspector Toggle (desktop only, mobile has bottom dock) */}
         {onToggleRightPanel && (
@@ -287,16 +285,6 @@ export function TopToolbar({
         >
           <span>◈</span>
           <span className="hidden sm:inline">Preview</span>
-        </button>
-
-        {/* Vector PDF Export */}
-        <button
-          onClick={onDownloadPdf}
-          title="Export 300 DPI Print-Ready Vector PDF"
-          className="flex items-center gap-1.5 p-1.5 sm:px-3.5 sm:py-1.5 rounded-lg bg-[#1F1F24] hover:bg-[#2A2A32] border border-[#F5F1EA]/15 font-mono text-xs font-bold text-white transition-all shadow-sm"
-        >
-          <span>↓</span>
-          <span className="hidden md:inline">PDF</span>
         </button>
 
         {/* Order Print CTA */}

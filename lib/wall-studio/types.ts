@@ -150,7 +150,12 @@ export type PosterAspectRatio =
   | '44:21'
   | '17:8'
   | '4:17'
-  | '17:16';
+  | '17:16'
+  | '17:6'
+  | '7:2'
+  | '3:17'
+  | '1:7'
+  | '1:1';
 
 /**
  * Poster Artwork Metadata
@@ -251,6 +256,10 @@ export interface WallConfigurationSnapshot {
     thumbnailUrl?: string;
     isCustomUpload?: boolean;
     cropData?: CropData;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
     panelNumber: number; // 1-indexed physical piece sequence
   }>;
   splitGroups: WallSplitGroup[];

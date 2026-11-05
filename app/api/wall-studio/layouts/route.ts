@@ -15,7 +15,15 @@ export async function GET() {
 
     if (dbLayouts && dbLayouts.length > 0) {
       return NextResponse.json(
-        { success: true, layouts: dbLayouts },
+        {
+          success: true,
+          layouts: [
+            ...dbLayouts,
+            ...FREGORO_LAYOUTS.filter(
+              (layout) => !dbLayouts.some((saved) => saved.slug === layout.slug),
+            ),
+          ],
+        },
         { headers: { 'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600' } },
       );
     }

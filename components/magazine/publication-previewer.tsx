@@ -10,14 +10,12 @@ interface PublicationPreviewerProps {
   document: MagazineDocument;
   onClose: () => void;
   onOrder: () => void;
-  onDownloadPdf: () => void;
 }
 
 export function PublicationPreviewer({
   document: doc,
   onClose,
   onOrder,
-  onDownloadPdf,
 }: PublicationPreviewerProps) {
   const [currentSpreadIndex, setCurrentSpreadIndex] = useState(0);
   const [zoomLevel, setZoomLevel] = useState<1 | 1.25 | 1.5>(1);
@@ -315,17 +313,11 @@ export function PublicationPreviewer({
           </div>
         </div>
 
-        {/* Action CTAs */}
+        {/* Action CTA */}
         <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
           <button
-            onClick={onDownloadPdf}
-            className="flex-1 sm:flex-none px-5 py-3 rounded-lg bg-[#1A1A1E] hover:bg-[#25252E] border border-[#F5F1EA]/20 text-[#F5F1EA] font-mono text-xs font-bold uppercase tracking-wider transition-colors"
-          >
-            Download PDF
-          </button>
-          <button
             onClick={onOrder}
-            className="flex-1 sm:flex-none px-6 py-3 rounded-lg bg-[#0057FF] hover:bg-[#0046CC] text-white font-mono text-xs font-bold uppercase tracking-widest transition-all shadow-lg shadow-[#0057FF]/30 hover:scale-105"
+            className="w-full sm:w-auto px-6 py-3 rounded-lg bg-[#0057FF] hover:bg-[#0046CC] text-white font-mono text-xs font-bold uppercase tracking-widest transition-all shadow-lg shadow-[#0057FF]/30 hover:scale-105"
           >
             Order Printed Magazine →
           </button>

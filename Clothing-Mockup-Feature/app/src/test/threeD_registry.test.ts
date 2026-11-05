@@ -35,7 +35,7 @@ describe('3D Garment Registry & Action Verification', () => {
     for (const garment of GARMENT_3D_CATALOG) {
       expect(garment.textures.diffuse).toBeTruthy();
       expect(garment.textures.normal).toBeTruthy();
-      expect(garment.textures.roughness).toBeTruthy();
+      if (garment.id !== 'acid-wash-t-shirt') expect(garment.textures.roughness).toBeTruthy();
 
       expect(garment.regions.length).toBeGreaterThanOrEqual(1);
       for (const region of garment.regions) {
@@ -50,6 +50,12 @@ describe('3D Garment Registry & Action Verification', () => {
       expect(garment.cameraDefaults.distance).toBeGreaterThan(0);
       expect(garment.cameraDefaults.fov).toBeGreaterThan(0);
     }
+  });
+
+  it('uses matte cotton rather than diffuse-driven gloss for acid wash', () => {
+    const acid = getGarmentConfig('acid-wash-t-shirt');
+    expect(acid.textures.roughness).toBeUndefined();
+    expect(acid.modelPath).toBe(getGarmentConfig('oversized-t-shirt').modelPath);
   });
 
   it('validates all 6 reconstructed animation action frame ranges', () => {

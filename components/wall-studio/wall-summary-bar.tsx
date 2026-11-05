@@ -2,15 +2,17 @@
 
 import React, { useMemo, useState } from 'react';
 import { useWallStudioStore } from '@/lib/wall-studio/store';
+import { captureWallPreview } from '@/lib/wall-studio/capture-preview';
 import { useCartStore } from '@/lib/stores/cart-store';
 import { ShoppingBag, AlertCircle, Sparkles } from 'lucide-react';
 
 export const WallSummaryBar: React.FC = () => {
-  const { currentLayout, selections, pricing, getSnapshot, themeFill } = useWallStudioStore();
+  const { currentLayout, selections, pricing, themeFill } = useWallStudioStore();
   const addItem = useCartStore((state) => state.addItem);
   const setCartOpen = useCartStore((state) => state.setCartOpen);
 
   const [isAdding, setIsAdding] = useState(false);
+  const [previewError, setPreviewError] = useState<string | null>(null);
   const [showIncompleteNotice, setShowIncompleteNotice] = useState(false);
 
   // Logical artwork filled count
@@ -47,53 +49,74 @@ export const WallSummaryBar: React.FC = () => {
     executeAddToCart();
   };
 
-  const executeAddToCart = () => {
+  const executeAddToCart = async () => {
+    if (isAdding) return;
+    const startState = useWallStudioStore.getState();
+    if (startState.currentLayout.slots.some((slot) => !startState.selections[slot.id]?.imageUrl)) {
+      setShowIncompleteNotice(true);
+      return;
+    }
     setIsAdding(true);
-    const snapshot = getSnapshot();
+    setPreviewError(null);
+    try {
+      const snapshot = startState.getSnapshot();
+      const previewUrl = await captureWallPreview(startState.selections);
+      if (
+        useWallStudioStore.getState().currentLayout !== startState.currentLayout ||
+        useWallStudioStore.getState().selections !== startState.selections
+      ) {
+        throw new Error('Your wall changed while preparing the preview. Please add it again.');
+      }
 
-    // Use a preview thumbnail from hero slot if available
-    const heroSlot = currentLayout.slots.find(
-      (s) => s.slotType === 'hero' || s.slotType === 'hero-panel',
-    );
-    const heroImage =
-      (heroSlot && selections[heroSlot.id]?.imageUrl) ||
-      Object.values(selections)[0]?.imageUrl ||
-      'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/3 Split Poster.webp';
+      addItem({
+        productId: `wall_${currentLayout.slug}`,
+        variantId: `v_${currentLayout.version}`,
+        name: `${currentLayout.name} Wall Setup`,
+        price: pricing.finalPrice,
+        quantity: 1,
+        size: currentLayout.coverageLabel,
+        image: previewUrl,
+        customization: {
+          isWallProduct: true,
+          wallConfigurationId: snapshot.wallConfigurationId,
+          layoutId: snapshot.layoutId,
+          layoutSlug: snapshot.layoutSlug,
+          layoutName: snapshot.layoutName,
+          layoutVersion: snapshot.layoutVersion,
+          wallWidthMm: snapshot.wallWidthMm,
+          wallHeightMm: snapshot.wallHeightMm,
+          coverageLabel: snapshot.coverageLabel,
+          physicalPrintCount: snapshot.physicalPrintCount,
+          logicalArtworkCount: snapshot.logicalArtworkCount,
+          customUploadCount: pricing.customUploadCount,
+          customUploadSurcharge: pricing.customUploadSurcharge,
+          sizeBreakdown: snapshot.sizeBreakdown,
+          slots: snapshot.slots,
+          selections: startState.selections,
+          splitGroups: snapshot.splitGroups,
+          previewFileUrl: previewUrl,
+          previewUrl,
+        },
+      });
 
-    addItem({
-      productId: `wall_${currentLayout.slug}`,
-      variantId: `v_${currentLayout.version}`,
-      name: `${currentLayout.name} Wall Setup`,
-      price: pricing.finalPrice,
-      quantity: 1,
-      size: currentLayout.coverageLabel,
-      image: heroImage,
-      customization: {
-        isWallProduct: true,
-        wallConfigurationId: snapshot.wallConfigurationId,
-        layoutId: snapshot.layoutId,
-        layoutSlug: snapshot.layoutSlug,
-        layoutName: snapshot.layoutName,
-        layoutVersion: snapshot.layoutVersion,
-        wallWidthMm: snapshot.wallWidthMm,
-        wallHeightMm: snapshot.wallHeightMm,
-        coverageLabel: snapshot.coverageLabel,
-        physicalPrintCount: snapshot.physicalPrintCount,
-        logicalArtworkCount: snapshot.logicalArtworkCount,
-        sizeBreakdown: snapshot.sizeBreakdown,
-        slots: snapshot.slots,
-        splitGroups: snapshot.splitGroups,
-        previewFileUrl: heroImage,
-      },
-    });
-
-    setIsAdding(false);
-    setShowIncompleteNotice(false);
-    setCartOpen(true);
+      setShowIncompleteNotice(false);
+      setCartOpen(true);
+    } catch (error) {
+      setPreviewError(
+        error instanceof Error ? error.message : 'Could not prepare your wall. Please try again.',
+      );
+    } finally {
+      setIsAdding(false);
+    }
   };
 
   return (
     <>
+      {previewError && (
+        <p role="alert" className="bg-red-950 px-4 py-2 text-xs text-red-100">
+          {previewError}
+        </p>
+      )}
       <div className="relative z-30 w-full bg-[#0A0B0E]/95 backdrop-blur-xl border-t border-white/10 px-3 sm:px-4 md:px-8 py-2.5 md:py-3.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] md:pb-3.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 md:gap-4 shrink-0 select-none">
         {/* ─── TIER 1 (mobile) / LEFT (desktop): SPEC & LAYOUT INFO ─── */}
         <div className="flex items-center justify-between md:justify-start gap-2 sm:gap-4 min-w-0">
@@ -174,8 +197,10 @@ export const WallSummaryBar: React.FC = () => {
             className="flex-1 md:flex-initial max-w-[210px] md:max-w-none min-h-[44px] flex items-center justify-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-[#3B5EFF] hover:bg-[#2B4EFF] active:scale-95 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-[#3B5EFF]/25 transition-all duration-150 whitespace-nowrap"
           >
             <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-            <span className="md:hidden">Add to Cart</span>
-            <span className="hidden md:inline">Add Wall to Cart</span>
+            <span className="md:hidden">{isAdding ? 'Preparing…' : 'Add to Cart'}</span>
+            <span className="hidden md:inline">
+              {isAdding ? 'Preparing your wall…' : 'Add Wall to Cart'}
+            </span>
           </button>
         </div>
       </div>
@@ -197,7 +222,8 @@ export const WallSummaryBar: React.FC = () => {
                 <h3 className="text-base font-bold text-white">Your Wall Has Empty Slots</h3>
                 <p className="text-xs text-white/60 font-mono mt-1">
                   You have {emptySlotsCount} empty slot{emptySlotsCount > 1 ? 's' : ''}. Would you
-                  like to fill them automatically with matching bestsellers, or proceed to cart?
+                  like to choose the missing designs? Only a complete wall can be added to your
+                  cart.
                 </p>
               </div>
             </div>
@@ -206,7 +232,7 @@ export const WallSummaryBar: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  themeFill('all');
+                  themeFill('all', true);
                   executeAddToCart();
                 }}
                 className="w-full py-2.5 rounded-xl bg-[#3B5EFF] text-white text-xs font-bold flex items-center justify-center gap-2 hover:bg-[#2B4EFF] transition-colors font-mono"
@@ -217,10 +243,17 @@ export const WallSummaryBar: React.FC = () => {
 
               <button
                 type="button"
-                onClick={executeAddToCart}
-                className="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/70 text-xs font-mono transition-colors"
+                onClick={() => {
+                  const state = useWallStudioStore.getState();
+                  const slot = state.currentLayout.slots.find(
+                    (slot) => !state.selections[slot.id]?.imageUrl,
+                  );
+                  setShowIncompleteNotice(false);
+                  if (slot) state.openPickerForSlot(slot.id);
+                }}
+                className="w-full rounded-xl bg-white/10 py-3 text-xs text-white"
               >
-                Add Incomplete Wall Anyway
+                Choose missing posters
               </button>
 
               <button

@@ -231,25 +231,4 @@ export async function generateMagazinePdf(
   return pdf.output('blob');
 }
 
-/**
- * Trigger immediate client-side download of the print-ready PDF
- */
-export async function downloadMagazinePdf(
-  doc: MagazineDocument,
-  filename?: string,
-  onProgress?: (current: number, total: number) => void,
-): Promise<void> {
-  const blob = await generateMagazinePdf(doc, {
-    includeBleed: true,
-    ...(onProgress ? { onProgress } : {}),
-  });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  const safeName = (doc.title || 'FREGORO_Magazine').replace(/[^a-zA-Z0-9_-]/g, '_');
-  a.download = filename || `FREGORO_Magazine_${safeName}_${doc.pages.length}p.pdf`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
+

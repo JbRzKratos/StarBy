@@ -322,7 +322,8 @@ export async function POST(request: Request) {
           : `${layout.name} Wall Setup (${layout.physicalPrintCount} Prints)`;
         const skuSnapshot = `${layout.slug}-v${layout.version}`;
 
-        // Clone and upload any custom photo uploads to R2 if needed
+        // Clone the customization so order persistence cannot mutate cart state.
+        // Custom wall photos were already uploaded to R2 by the studio.
         const processedCustomization = customData ? JSON.parse(JSON.stringify(customData)) : null;
 
         validatedItems.push({

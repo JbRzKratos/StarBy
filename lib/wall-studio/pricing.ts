@@ -1,5 +1,6 @@
 import type { WallLayoutData, SlotSelection, PosterSize } from './types';
 import { getLayoutById } from './layouts-data';
+import { WALL_CUSTOM_UPLOAD_FEE } from './pricing-constants';
 
 export interface PriceBreakdown {
   basePrice: number;
@@ -12,8 +13,6 @@ export interface PriceBreakdown {
   logicalArtworkCount: number;
   sizeCounts: Record<PosterSize, number>;
 }
-
-const CUSTOM_UPLOAD_FEE = 49; // ₹49 per custom customer upload for print proofing
 
 /**
  * Deterministic Price Calculator used by both client preview and server-side verification.
@@ -51,7 +50,7 @@ export function calculateWallPrice(
     }
   }
 
-  const customUploadSurcharge = customUploadCount * CUSTOM_UPLOAD_FEE;
+  const customUploadSurcharge = customUploadCount * WALL_CUSTOM_UPLOAD_FEE;
   const finalPrice = Math.round(basePrice + customUploadSurcharge);
   const totalSavings = Math.max(0, compareAtPrice - finalPrice);
 
