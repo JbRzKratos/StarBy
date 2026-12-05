@@ -1,4 +1,4 @@
-﻿import PDFDocument from 'pdfkit';
+import PDFDocument from 'pdfkit';
 import { BUSINESS_DETAILS, formatPaymentProvider, parseShippingAddress } from './business-details';
 import { drawBrandLogo, drawCode128B, drawRegistrationMarks, PRINT } from './pdf-branding';
 import { PDF_FONTS, registerPdfFonts } from './pdf-fonts';
