@@ -24,6 +24,19 @@
         var r2Base = 'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev';
         function rewriteUrl(u) {
           if (typeof u !== 'string') return u;
+          if (u === '/images/fregoro-logo.png' || u === '/images/fregoro-emblem.png') {
+            return '/tools/clothing-mockup' + u;
+          }
+          var m = u.match(/^\/api\/clothing-designs\/(design-\d+)\/preview(?:\?(.*))?$/);
+          if (m) {
+            var q = new URLSearchParams(m[2] || '');
+            var artId = q.get('artId') || 'art-1';
+            var type = q.get('type') === 'studio' ? 'studio' : 'thumb';
+            // Keep WebGL studio textures same-origin so Three.js TextureLoader avoids R2 CORS,
+            // while UI card thumbnails can load directly from R2 even on plain static servers.
+            var rel = '/clothing-designs/' + m[1] + '/previews/' + type + '_' + artId + '.webp';
+            return type === 'studio' ? rel : r2Base + rel;
+          }
           if (apiBase && u.startsWith('/api/')) return apiBase + u;
           if (u.startsWith('/plain-mockups/')) return r2Base + u;
           return u;

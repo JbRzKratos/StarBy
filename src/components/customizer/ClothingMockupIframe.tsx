@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { API_BASE, api, getAuthToken, openOverlay } from '@/lib/api';
+import { api, getAuthToken, getRuntimeApiBase, openOverlay } from '@/lib/api';
 import { getArtworkCharge } from '@/lib/garment-pricing';
 
 const STORAGE_KEYS = ['fregoro_curated_placements', 'fregoro_curated_placements_v2'] as const;
@@ -53,10 +53,11 @@ export function ClothingMockupIframe({
       sp.set('designId', sp.get('design') as string);
     }
 
-    // Pass REST API origin so the embedded 3D studio can reach Hono even when
-    // served statically (e.g. `astro preview` or decoupled static host)
-    if (API_BASE && API_BASE !== window.location.origin && !sp.has('apiBase')) {
-      sp.set('apiBase', API_BASE);
+    // Pass REST API origin when configured or running locally so the embedded
+    // 3D studio can reach Hono; otherwise stay same-origin so Pages Functions serve /api/* cleanly.
+    const runtimeApiBase = getRuntimeApiBase();
+    if (runtimeApiBase && runtimeApiBase !== window.location.origin && !sp.has('apiBase')) {
+      sp.set('apiBase', runtimeApiBase);
     }
 
     const qs = sp.toString();
@@ -66,8 +67,40 @@ export function ClothingMockupIframe({
     const activeDesignId = sp.get('designId');
     const activeGarmentId = sp.get('garment');
     const placementUrl = activeDesignId
-      ? `${API_BASE}/api/clothing-designs/save-placement?designId=${encodeURIComponent(activeDesignId)}&_t=${Date.now()}`
-      : `${API_BASE}/api/clothing-designs/save-placement?_t=${Date.now()}`;
+      ? `${runtimeApiBase}/api/clothing-designs/save-placement?designId=${encodeURIComponent(activeDesignId)}&_t=${Date.now()}`
+      : `${runtimeApiBase}/api/clothing-designs/save-placement?_t=${Date.now()}`;
+
+    const savePlacementsToLocal = (placements: Record<string, unknown>) => {
+      try {
+        for (const storageKey of STORAGE_KEYS) {
+          const raw = window.localStorage.getItem(storageKey) || '{}';
+          const existing = JSON.parse(raw);
+          window.localStorage.setItem(storageKey, JSON.stringify({ ...existing, ...placements }));
+        }
+        lastPlacementsRef.current = {
+          placements,
+          designId: activeDesignId,
+          garmentId: activeGarmentId,
+        };
+      } catch {}
+    };
+
+    const loadStaticFallback = async () => {
+      try {
+        const mod = await import('@/data/clothing-designs/custom-placements.json');
+        const all = (mod.default || mod) as Record<string, unknown>;
+        if (!activeDesignId) {
+          savePlacementsToLocal(all);
+          return;
+        }
+        const prefix = `${activeDesignId}__`;
+        const subset: Record<string, unknown> = {};
+        for (const [k, v] of Object.entries(all)) {
+          if (k.startsWith(prefix)) subset[k] = v;
+        }
+        savePlacementsToLocal(subset);
+      } catch {}
+    };
 
     let settled = false;
     const finish = () => {
@@ -80,26 +113,16 @@ export function ClothingMockupIframe({
 
     fetch(placementUrl, { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
+      .then(async (data) => {
         if (data?.success && data.placements) {
-          try {
-            for (const storageKey of STORAGE_KEYS) {
-              const raw = window.localStorage.getItem(storageKey) || '{}';
-              const existing = JSON.parse(raw);
-              window.localStorage.setItem(
-                storageKey,
-                JSON.stringify({ ...existing, ...data.placements }),
-              );
-            }
-            lastPlacementsRef.current = {
-              placements: data.placements,
-              designId: activeDesignId,
-              garmentId: activeGarmentId,
-            };
-          } catch {}
+          savePlacementsToLocal(data.placements);
+        } else {
+          await loadStaticFallback();
         }
       })
-      .catch(() => {})
+      .catch(async () => {
+        await loadStaticFallback();
+      })
       .finally(() => {
         window.clearTimeout(fallbackTimer);
         finish();
@@ -151,9 +174,10 @@ export function ClothingMockupIframe({
     const designId = sp.get('design') || sp.get('designId');
     const garmentId = sp.get('garment') || sp.get('garmentId');
 
+    const runtimeApiBase = getRuntimeApiBase();
     const url = designId
-      ? `${API_BASE}/api/clothing-designs/save-placement?designId=${encodeURIComponent(designId)}&_t=${Date.now()}`
-      : `${API_BASE}/api/clothing-designs/save-placement?_t=${Date.now()}`;
+      ? `${runtimeApiBase}/api/clothing-designs/save-placement?designId=${encodeURIComponent(designId)}&_t=${Date.now()}`
+      : `${runtimeApiBase}/api/clothing-designs/save-placement?_t=${Date.now()}`;
 
     fetch(url, { cache: 'no-store' })
       .then((res) => res.json())
@@ -327,7 +351,7 @@ export function ClothingMockupIframe({
                   }))
                 : undefined;
 
-              const res = await fetch(`${API_BASE}/api/clothing-designs/save-placement`, {
+              const res = await fetch(`${getRuntimeApiBase()}/api/clothing-designs/save-placement`, {
                 method: 'POST',
                 headers,
                 body: JSON.stringify({

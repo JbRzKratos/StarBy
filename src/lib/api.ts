@@ -6,21 +6,61 @@ export const R2_PUBLIC_URL =
   (import.meta.env.PUBLIC_R2_PUBLIC_URL as string | undefined)?.replace(/\/+$/, '') ||
   'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev';
 
+const R2_DIRECT_PREFIXES = [
+  '/plain-mockups/',
+  '/3d-assets/',
+  '/clothing-designs/',
+  '/templates/',
+  '/textures/',
+  '/posters/',
+  '/single-posters/',
+  '/plain-tees/',
+  '/images/hero/',
+  '/images/products/',
+  '/images/mockups/',
+  '/images/fregoro-',
+];
+
+/**
+ * Returns the runtime API origin: uses PUBLIC_API_URL when configured,
+ * keeps localhost:4000 during local development, and falls back to same-origin
+ * on deployed static origins so Pages Functions can answer /api/* without hitting localhost.
+ */
+export function getRuntimeApiBase(): string {
+  const configured = (import.meta.env.PUBLIC_API_URL as string | undefined)?.replace(/\/+$/, '');
+  if (configured) return configured;
+  if (typeof window !== 'undefined') {
+    const h = window.location.hostname;
+    if (h !== 'localhost' && h !== '127.0.0.1') {
+      return '';
+    }
+  }
+  return 'http://localhost:4000';
+}
+
 /**
  * Resolve product, mockup, and API media URLs consistently across SSR, dev,
- * and static export builds (forwarding `/plain-mockups` & `/3d-assets` to R2
- * and `/api/*` to the configured REST API backend).
+ * and static export builds (resolving design previews, gitignored R2 assets,
+ * and `/api/*` endpoints).
  */
 export function resolveMediaUrl(url?: string | null): string {
   if (!url) return '';
   if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:') || url.startsWith('blob:')) {
     return url;
   }
-  if (url.startsWith('/plain-mockups/') || url.startsWith('/3d-assets/')) {
+  const designPreviewMatch = url.match(/^\/api\/clothing-designs\/(design-\d+)\/preview(?:\?(.*))?$/);
+  if (designPreviewMatch) {
+    const designId = designPreviewMatch[1];
+    const params = new URLSearchParams(designPreviewMatch[2] || '');
+    const artId = params.get('artId') || 'art-1';
+    const type = params.get('type') === 'studio' ? 'studio' : 'thumb';
+    return `${R2_PUBLIC_URL}/clothing-designs/${designId}/previews/${type}_${artId}.webp`;
+  }
+  if (R2_DIRECT_PREFIXES.some((prefix) => url.startsWith(prefix))) {
     return `${R2_PUBLIC_URL}${url}`;
   }
   if (url.startsWith('/api/')) {
-    return `${API_BASE}${url}`;
+    return `${getRuntimeApiBase()}${url}`;
   }
   return url;
 }

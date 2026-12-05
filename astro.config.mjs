@@ -18,6 +18,18 @@ const proxyConfig = {
     target: R2_PUBLIC_URL,
     changeOrigin: true,
   },
+  '/clothing-designs': {
+    target: R2_PUBLIC_URL,
+    changeOrigin: true,
+  },
+  '/posters': {
+    target: R2_PUBLIC_URL,
+    changeOrigin: true,
+  },
+  '/single-posters': {
+    target: R2_PUBLIC_URL,
+    changeOrigin: true,
+  },
 };
 
 export default defineConfig({

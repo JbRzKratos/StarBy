@@ -338,50 +338,77 @@ export function useClothingProductModalState({
     artworkCalibratedCoordsRef.current = artworkCalibratedCoords;
   }, [artworkCalibratedCoords]);
 
-  // Fetch persisted server placements on mount / design load and merge into localStorage
+  // Fetch persisted server placements on mount / design load (with static JSON fallback) and merge into localStorage
   useEffect(() => {
     if (!design?.id) return;
     let isCancelled = false;
+
+    const applyPlacements = (placements: Record<string, SavedPlacementItem>) => {
+      if (isCancelled) return;
+      try {
+        const KEY1 = 'fregoro_curated_placements';
+        const KEY2 = 'fregoro_curated_placements_v2';
+
+        let existing1: Record<string, SavedPlacementItem> = {};
+        let existing2: Record<string, SavedPlacementItem> = {};
+        try { existing1 = JSON.parse(window.localStorage.getItem(KEY1) || '{}'); } catch {}
+        try { existing2 = JSON.parse(window.localStorage.getItem(KEY2) || '{}'); } catch {}
+
+        const merged = { ...existing1, ...existing2, ...placements };
+        const jsonStr = JSON.stringify(merged, null, 2);
+        window.localStorage.setItem(KEY1, jsonStr);
+        window.localStorage.setItem(KEY2, jsonStr);
+
+        const mappedByArtId: Record<string, SavedPlacementItem> = {};
+        if (design?.artworks) {
+          const normGarment = (selectedGarment?.garment3dId || 'regular-t-shirt').toLowerCase();
+          design.artworks.forEach((art) => {
+            const artKey = `${design.id}__${normGarment}__${art.id.toLowerCase()}`;
+            const targetKey = `${design.id}__${normGarment}__${art.suggestedPlacement}`;
+            if (merged[artKey]) mappedByArtId[art.id] = merged[artKey];
+            else if (merged[targetKey]) mappedByArtId[art.id] = merged[targetKey];
+          });
+        }
+
+        setArtworkCalibratedCoords((prev) => ({ ...prev, ...merged, ...mappedByArtId }));
+        setPlacementSaveVersion((v) => v + 1);
+      } catch {
+        /* ignore */
+      }
+    };
+
+    const loadFallbackPlacements = async () => {
+      try {
+        const mod = await import('@/data/clothing-designs/custom-placements.json');
+        const all = (mod.default || mod) as Record<string, SavedPlacementItem>;
+        const prefix = `${design.id}__`;
+        const subset: Record<string, SavedPlacementItem> = {};
+        for (const [k, v] of Object.entries(all)) {
+          if (k.startsWith(prefix)) subset[k] = v;
+        }
+        applyPlacements(subset);
+      } catch {
+        /* ignore */
+      }
+    };
+
     fetch(`/api/clothing-designs/save-placement?designId=${encodeURIComponent(design.id)}&_t=${Date.now()}`, {
       cache: 'no-store',
       headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' },
     })
-      .then((res) => res.json())
-      .then((data) => {
-        if (isCancelled || !data?.success || !data.placements) return;
-        try {
-          const placements = data.placements;
-          const KEY1 = 'fregoro_curated_placements';
-          const KEY2 = 'fregoro_curated_placements_v2';
-          
-          let existing1: Record<string, SavedPlacementItem> = {};
-          let existing2: Record<string, SavedPlacementItem> = {};
-          try { existing1 = JSON.parse(window.localStorage.getItem(KEY1) || '{}'); } catch {}
-          try { existing2 = JSON.parse(window.localStorage.getItem(KEY2) || '{}'); } catch {}
-
-          const merged = { ...existing1, ...existing2, ...placements };
-          const jsonStr = JSON.stringify(merged, null, 2);
-          window.localStorage.setItem(KEY1, jsonStr);
-          window.localStorage.setItem(KEY2, jsonStr);
-
-          const mappedByArtId: Record<string, SavedPlacementItem> = {};
-          if (design?.artworks) {
-            const normGarment = (selectedGarment?.garment3dId || 'regular-t-shirt').toLowerCase();
-            design.artworks.forEach((art) => {
-              const artKey = `${design.id}__${normGarment}__${art.id.toLowerCase()}`;
-              const targetKey = `${design.id}__${normGarment}__${art.suggestedPlacement}`;
-              if (merged[artKey]) mappedByArtId[art.id] = merged[artKey];
-              else if (merged[targetKey]) mappedByArtId[art.id] = merged[targetKey];
-            });
-          }
-
-          setArtworkCalibratedCoords((prev) => ({ ...prev, ...merged, ...mappedByArtId }));
-          setPlacementSaveVersion((v) => v + 1);
-        } catch {
-          /* ignore */
+      .then((res) => (res.ok ? res.json() : null))
+      .then(async (data) => {
+        if (isCancelled) return;
+        if (data?.success && data.placements) {
+          applyPlacements(data.placements);
+        } else {
+          await loadFallbackPlacements();
         }
       })
-      .catch(() => {});
+      .catch(async () => {
+        await loadFallbackPlacements();
+      });
+
     return () => {
       isCancelled = true;
     };
