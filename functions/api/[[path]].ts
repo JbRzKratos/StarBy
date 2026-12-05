@@ -10,7 +10,8 @@ import {
   proxyApiToBackend,
   type EdgePagesContext,
 } from '../../src/lib/edge-r2-proxy';
-import { handleEdgeSupabaseAuth } from '../../src/lib/edge-supabase-auth';
+import { handleEdgeSupabaseAuth, resolveEdgeAdminActor } from '../../src/lib/edge-supabase-auth';
+import { handleSupabaseAdminApi } from '../../src/lib/supabase-admin-api';
 
 export const onRequest = async (context: EdgePagesContext): Promise<Response> => {
   if (context.request.method === 'OPTIONS') {
@@ -28,13 +29,53 @@ export const onRequest = async (context: EdgePagesContext): Promise<Response> =>
   const proxied = await proxyApiToBackend(context);
   if (proxied) return proxied;
 
-  // Standalone Cloudflare Pages edge fallback for Supabase Auth and read-only storefront endpoints.
+  // Standalone Cloudflare Pages edge fallback for Supabase Auth, Admin Postgres, and read-only storefront endpoints.
   const url = new URL(context.request.url);
   const path = url.pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '');
   const method = context.request.method.toUpperCase();
 
   const authResponse = await handleEdgeSupabaseAuth(context, path, method);
   if (authResponse) return authResponse;
+
+  const dbUrl = (context.env.DATABASE_URL || context.env.DIRECT_URL || '').trim();
+  const isAdminPath = path.startsWith('admin/');
+  const isWallLayoutWrite = path === 'wall-studio/layouts' && method === 'POST';
+
+  if (isAdminPath || isWallLayoutWrite || (path === 'wall-studio/layouts' && method === 'GET' && dbUrl)) {
+    if (!dbUrl) {
+      return edgeJson(
+        {
+          ok: false,
+          error:
+            'Database is not configured for static edge deployment. Set DATABASE_URL in Cloudflare Pages environment variables.',
+        },
+        503,
+      );
+    }
+
+    try {
+      const actor =
+        isAdminPath || isWallLayoutWrite ? await resolveEdgeAdminActor(context) : null;
+      const result = await handleSupabaseAdminApi({
+        dbUrl,
+        path,
+        method,
+        actor,
+        readJson: () => context.request.json().catch(() => null),
+      });
+      if (result) {
+        return edgeJson(result.body, result.status);
+      }
+    } catch (err) {
+      return edgeJson(
+        {
+          ok: false,
+          error: err instanceof Error ? err.message : 'Supabase database query failed',
+        },
+        502,
+      );
+    }
+  }
 
   if (method === 'GET' || method === 'HEAD') {
     if (path === 'health') {

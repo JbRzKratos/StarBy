@@ -16,6 +16,8 @@ export interface EdgePagesContext {
     NEXT_PUBLIC_SUPABASE_ANON_KEY?: string;
     SUPABASE_SERVICE_ROLE_KEY?: string;
     SUPERADMIN_EMAILS?: string;
+    DATABASE_URL?: string;
+    DIRECT_URL?: string;
   };
   params: Record<string, string | string[] | undefined>;
 }

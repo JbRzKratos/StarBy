@@ -50,14 +50,16 @@ interface DashboardPayload {
 export function DashboardPage() {
   const [data, setData] = useState<DashboardPayload | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const load = useCallback(async () => {
+    setError(null);
     try {
       const res = await adminApi.getDashboard();
       setData(res);
-    } catch {
-      // handled cleanly
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load dashboard data.');
     } finally {
       setLoading(false);
     }
@@ -70,7 +72,7 @@ export function DashboardPage() {
     return () => window.removeEventListener('admin-refresh', handler);
   }, [load]);
 
-  if (loading || !data) {
+  if (loading) {
     return (
       <div className="space-y-6 animate-pulse">
         <div className="h-8 w-56 bg-white/5 rounded-lg" />
@@ -81,6 +83,32 @@ export function DashboardPage() {
         </div>
         <div className="h-72 rounded-xl bg-white/5 border border-white/10" />
       </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <Card className="border-red-500/30 bg-red-500/5">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-red-400 text-base">
+            <TriangleExclamation className="w-5 h-5 shrink-0" />
+            Unable to Load Dashboard
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-slate-300 font-mono">{error || 'No dashboard data returned.'}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true);
+              void load();
+            }}
+            className="px-4 py-2 rounded-lg bg-amber-500 text-black text-xs font-semibold hover:bg-amber-400 transition-colors cursor-pointer"
+          >
+            Retry
+          </button>
+        </CardContent>
+      </Card>
     );
   }
 

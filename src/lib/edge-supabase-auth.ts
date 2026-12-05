@@ -38,6 +38,17 @@ function getBearerToken(request: Request): string {
   return auth.slice(7).trim();
 }
 
+export async function resolveEdgeAdminActor(context: EdgePagesContext) {
+  const cfg = resolveSupabaseConfig(context.env);
+  if (!cfg) return null;
+  const token = getBearerToken(context.request);
+  if (!token) return null;
+  const res = await supabaseGetUser(cfg, token);
+  if (!res.ok || !res.data.email) return null;
+  const user = buildEdgeUser(res.data, context.env.SUPERADMIN_EMAILS);
+  return user.isStaff ? user : null;
+}
+
 function missingSupabaseConfigResponse(): Response {
   return edgeJson(
     {

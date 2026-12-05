@@ -35,6 +35,7 @@ import {
   sendOrderStatusUpdateEmail,
 } from '../services/email';
 import { MAGAZINE_TEMPLATE_CATALOG } from '../../../src/data/magazineTemplates/catalog';
+import { handleSupabaseAdminApi } from '../../../src/lib/supabase-admin-api';
 
 export const adminRouter = new Hono();
 
@@ -90,6 +91,33 @@ adminRouter.get('/me', async (c) => {
     return c.json({ ok: false, error: 'Unauthorized: Staff or Admin access required' }, 401);
   }
   return c.json({ ok: true, user: staff });
+});
+
+adminRouter.use('*', async (c, next) => {
+  const dbUrl = (process.env.DATABASE_URL || process.env.DIRECT_URL || '').trim();
+  if (!dbUrl || c.req.path === '/api/admin/me') {
+    return next();
+  }
+  const staff = await getStaff(c);
+  const relPath = c.req.path.replace(/^\/api\//, '').replace(/\/+$/, '');
+  try {
+    const res = await handleSupabaseAdminApi({
+      dbUrl,
+      path: relPath,
+      method: c.req.method.toUpperCase(),
+      actor: staff,
+      readJson: () => c.req.json().catch(() => null),
+    });
+    if (res) {
+      return c.json(res.body as Record<string, unknown>, res.status as 200);
+    }
+  } catch (err) {
+    return c.json(
+      { ok: false, error: err instanceof Error ? err.message : 'Supabase database error' },
+      502,
+    );
+  }
+  return next();
 });
 
 // ── Dashboard & Analytics ─────────────────────────────────────────────────────
