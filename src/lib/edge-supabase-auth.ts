@@ -49,12 +49,12 @@ export async function resolveEdgeAdminActor(context: EdgePagesContext) {
   return user.isStaff ? user : null;
 }
 
-function missingSupabaseConfigResponse(): Response {
+function missingSupabaseConfigResponse(env: object): Response {
+  const keys = Object.keys(env).filter((k) => k !== 'ASSETS');
   return edgeJson(
     {
       ok: false,
-      error:
-        'Supabase Auth is not configured for static edge deployment. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (or API_URL) in Cloudflare Pages environment variables.',
+      error: `Supabase Auth is not configured for static edge deployment. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (or API_URL) in Cloudflare Pages Settings -> Variables and Secrets (for both Production and Preview), then click Retry deployment. Visible runtime keys: [${keys.join(', ') || 'none'}].`,
     },
     503,
   );
@@ -80,7 +80,7 @@ export async function handleEdgeSupabaseAuth(
     if (path === 'auth/logout' && method === 'POST') {
       return edgeJson({ ok: true });
     }
-    return missingSupabaseConfigResponse();
+    return missingSupabaseConfigResponse(context.env);
   }
 
   if (path === 'auth/login' && method === 'POST') {
