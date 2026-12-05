@@ -15,6 +15,46 @@
       if (window.parent && window.parent !== window) {
         window.__parentCursorBridgeActive = true;
       }
+      // Route /api/* calls to configured REST API backend when running statically
+      // on a different origin or port (e.g. `astro preview` on 4321 -> Hono on 4000),
+      // and ensure /plain-mockups resolves cleanly against R2 CDN.
+      (function () {
+        var sp = new URLSearchParams(window.location.search);
+        var apiBase = (sp.get('apiBase') || '').replace(/\/+$/, '');
+        var r2Base = 'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev';
+        function rewriteUrl(u) {
+          if (typeof u !== 'string') return u;
+          if (apiBase && u.startsWith('/api/')) return apiBase + u;
+          if (u.startsWith('/plain-mockups/')) return r2Base + u;
+          return u;
+        }
+        if (apiBase || window.location.protocol !== 'file:') {
+          var origFetch = window.fetch.bind(window);
+          window.fetch = function (input, init) {
+            if (typeof input === 'string') {
+              return origFetch(rewriteUrl(input), init);
+            }
+            if (input && typeof input === 'object' && input.url) {
+              var next = rewriteUrl(input.url);
+              if (next !== input.url) {
+                return origFetch(new Request(next, input), init);
+              }
+            }
+            return origFetch(input, init);
+          };
+          var imgDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+          if (imgDesc && imgDesc.set) {
+            Object.defineProperty(HTMLImageElement.prototype, 'src', {
+              get: imgDesc.get,
+              set: function (val) {
+                return imgDesc.set.call(this, rewriteUrl(val));
+              },
+              enumerable: true,
+              configurable: true,
+            });
+          }
+        }
+      })();
     </script>
     <script type="module" crossorigin src="/tools/clothing-mockup/assets/index-DEGhDSUQ.js"></script>
     <link rel="modulepreload" crossorigin href="/tools/clothing-mockup/assets/rolldown-runtime-CbXtAM7H.js">

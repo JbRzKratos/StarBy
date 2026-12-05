@@ -1,0 +1,26 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SplitPosterVisualizer } from '@/components/product/split-poster-visualizer';
+---
+
+<BaseLayout
+  title="Split Poster Visualizer — Fregoro Studios"
+  description="Transform any image into multi-panel wall art. Preview 2, 3, 4, or 6 panel configurations live."
+>
+  <main class="pt-36 md:pt-40 pb-20">
+    <div class="section-container">
+      <div class="mb-12 max-w-2xl">
+        <span class="overline-label block mb-3">Design Tool</span>
+        <h1 class="font-display text-display-lg md:text-display-xl font-bold text-bone mb-4">
+          Split Poster Visualizer
+        </h1>
+        <p class="text-pearl text-body-lg leading-relaxed">
+          Upload any image and see it divided across multiple panels. Hover over the panels to
+          preview the wall-art spacing effect. Choose your configuration and order directly.
+        </p>
+      </div>
+
+      <SplitPosterVisualizer client:only="react" />
+    </div>
+  </main>
+</BaseLayout>

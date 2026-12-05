@@ -5,6 +5,9 @@ node_modules/
 .yarn/install-state.gz
 
 # Next.js & Subproject Build Output
+# Astro & Backend Build / Dev Data
+.astro/
+server/data/
 .next/
 .next-dev/
 .next-turbo/

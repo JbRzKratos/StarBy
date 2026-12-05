@@ -1,0 +1,7 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import WishlistPageView from '@/components/pages/WishlistPageView';
+---
+<BaseLayout title="Saved Wishlist — Fregoro Studios">
+  <WishlistPageView client:only="react" />
+</BaseLayout>

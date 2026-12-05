@@ -1,0 +1,52 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import categories from '@/data/categories.json';
+import { products } from '@/data/products';
+import { getStaticCatalogPage } from '@/lib/clothing-designs/catalog-page';
+import { ShopPage } from '@/components/shop';
+
+export function getStaticPaths() {
+  const allEntry = {
+    params: { category: 'all' },
+    props: {
+      categoryData: {
+        slug: 'all',
+        name: 'All Designs',
+        description:
+          'Explore heavyweight streetwear, blank essentials, curated 3D graphic canvases, archival posters, and multi-panel split art.',
+      },
+    },
+  };
+
+  const catEntries = categories.map((cat) => ({
+    params: { category: cat.slug },
+    props: { categoryData: cat },
+  }));
+
+  return [allEntry, ...catEntries];
+}
+
+const { categoryData } = Astro.props;
+const isClothingGallery = categoryData.slug === 'tees' || categoryData.slug === 'hoodies';
+const initialCatalog = isClothingGallery
+  ? getStaticCatalogPage({
+      page: 1,
+      limit: 24,
+      garment: categoryData.slug === 'hoodies' ? 'hoodie' : undefined,
+    })
+  : null;
+---
+
+<BaseLayout
+  title={`${categoryData.name} — Fregoro Studios`}
+  description={categoryData.description}
+>
+  <ShopPage
+    client:load
+    category={categoryData.slug}
+    products={products}
+    initialDesigns={initialCatalog?.designs}
+    initialTotal={initialCatalog?.total}
+    initialTotalPages={initialCatalog?.totalPages}
+  />
+</BaseLayout>

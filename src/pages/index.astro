@@ -1,0 +1,92 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { Hero } from '@/components/home/hero';
+import { LimitedEditionFeature } from '@/components/home/limited-edition-feature';
+import { TrustBadges } from '@/components/home/trust-badges';
+import { FeaturedProducts } from '@/components/home/featured-products';
+import { BentoGrid } from '@/components/home/bento-grid';
+import { SplitPosterTeaser } from '@/components/home/split-poster-teaser';
+import { StudioTeaser } from '@/components/home/studio-teaser';
+import { Testimonials } from '@/components/home/testimonials';
+import { products, type Product } from '@/data/products';
+import { isProductComingSoon } from '@/data/categories';
+import { editionSummary, getFeaturedEdition } from '@/lib/limited-edition/catalog';
+import { getPositiveHomeReviews } from '@/lib/services/reviews-service';
+
+const HOMEPAGE_TAB_CATEGORIES = ['posters', 'split-posters', 'hoodies'] as const;
+
+function trimForHomepage(product: Product): Product {
+  const variant = product.variants[0];
+  return {
+    id: product.id,
+    slug: product.slug,
+    name: product.name,
+    tagline: product.tagline,
+    description: '',
+    categorySlug: product.categorySlug,
+    basePrice: product.basePrice,
+    variants: variant
+      ? [{ id: variant.id, name: variant.name, color: variant.color, colorHex: variant.colorHex, price: variant.price, images: variant.images.slice(0, 1), inStock: variant.inStock }]
+      : [],
+    customizable: false,
+    tags: product.tags,
+    featured: product.featured,
+    comingSoon: product.comingSoon,
+    cdnThumbnailUrl: product.cdnThumbnailUrl,
+  };
+}
+
+function buildHomepageProducts(allProducts: Product[]): Product[] {
+  const purchasable = allProducts.filter((p) => p.basePrice > 1);
+  const selected = new Map<string, Product>();
+  const add = (p?: Product) => {
+    if (!p || selected.has(p.id)) return;
+    selected.set(p.id, trimForHomepage(p));
+  };
+
+  const posters = purchasable.filter((p) => p.categorySlug === 'posters');
+  const featuredPosters = posters.filter((p) => p.featured);
+
+  featuredPosters.slice(0, 4).forEach(add);
+  purchasable
+    .filter((p) => p.featured && p.categorySlug !== 'posters' && !isProductComingSoon(p))
+    .slice(0, 4)
+    .forEach(add);
+
+  if (selected.size === 0) {
+    purchasable.filter((p) => !isProductComingSoon(p)).slice(0, 8).forEach(add);
+  }
+
+  for (const cat of HOMEPAGE_TAB_CATEGORIES) {
+    if (cat === 'posters') {
+      (featuredPosters.length >= 4 ? featuredPosters : posters).slice(0, 8).forEach(add);
+    } else if (cat === 'hoodies') {
+      purchasable.filter((p) => p.categorySlug === 'hoodies').slice(0, 8).forEach(add);
+      purchasable.filter((p) => p.categorySlug === 'tees').slice(0, 8).forEach(add);
+    } else {
+      purchasable.filter((p) => p.categorySlug === cat).slice(0, 8).forEach(add);
+    }
+  }
+
+  return Array.from(selected.values());
+}
+
+const initialProducts = buildHomepageProducts(products);
+const featuredEdition = getFeaturedEdition();
+const edition = featuredEdition ? editionSummary(featuredEdition) : null;
+const homeReviews = getPositiveHomeReviews();
+---
+
+<BaseLayout>
+  <main>
+    <p class="sr-only">Fregoro Studios — Engineered Streetwear &amp; Design Objects</p>
+    <Hero client:load />
+    <LimitedEditionFeature edition={edition} />
+    <TrustBadges />
+    <FeaturedProducts client:load initialProducts={initialProducts} />
+    <BentoGrid client:load />
+    <SplitPosterTeaser client:visible />
+    <StudioTeaser client:visible />
+    <Testimonials client:visible initialReviews={homeReviews} />
+  </main>
+</BaseLayout>

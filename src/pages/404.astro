@@ -1,0 +1,25 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { ArrowLeft } from '@gravity-ui/icons';
+---
+
+<BaseLayout title="404 — Page Not Found | Fregoro Studios">
+  <section class="min-h-screen bg-[#0A0A0C] flex items-center justify-center px-6 py-32 text-center">
+    <div class="max-w-md space-y-6">
+      <span class="font-mono text-xs uppercase tracking-[0.25em] text-[#ED9518] font-bold">
+        404 · Not Found
+      </span>
+      <h1 class="font-display text-5xl sm:text-6xl font-black text-bone">Off The Grid.</h1>
+      <p class="font-mono text-xs sm:text-sm text-ash leading-relaxed">
+        The page or studio module you requested could not be located.
+      </p>
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 rounded-xl bg-cobalt px-6 py-3 font-mono text-xs font-bold uppercase tracking-widest text-bone hover:bg-cobalt/90 transition-colors"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        <span>Return Home</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

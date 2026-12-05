@@ -1,0 +1,214 @@
+import manifest from '@/data/plain-mockups-manifest.json';
+
+export interface ApparelColorSwatch {
+  name: string;
+  hex: string;
+  modelImage?: string;
+  garmentFrontImage?: string;
+  garmentBackImage?: string;
+  allImages?: string[];
+}
+
+export interface ApparelProductConfig {
+  id: 'regular-t-shirt' | 'oversized-t-shirt' | 'acid-wash-t-shirt' | 'hoodie';
+  slug: string;
+  name: string;
+  garment3dId: string;
+  fabric: string;
+  gsm: number;
+  basePrice: number;
+  sizes: ('S' | 'M' | 'L' | 'XL' | 'XXL' | '3XL')[];
+  sizePrices: Record<string, number>;
+  colors: ApparelColorSwatch[];
+  description: string;
+  defaultColorHex: string;
+}
+
+export const APPAREL_CONFIG: Record<string, ApparelProductConfig> = {
+  'regular-t-shirt': {
+    id: 'regular-t-shirt',
+    slug: 'regular-t-shirt',
+    name: 'Regular T-Shirt',
+    garment3dId: 'regular-t-shirt',
+    fabric: 'Cotton',
+    gsm: 180,
+    basePrice: 639,
+    sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'],
+    sizePrices: { S: 639, M: 639, L: 639, XL: 639, XXL: 659, '2XL': 659, '3XL': 659, XXXL: 659 },
+    defaultColorHex: '#FFFFFF',
+    colors: [
+      {
+        name: 'White',
+        hex: '#FFFFFF',
+        modelImage: manifest['Regular-Cotton-180GSM']['White'].modelFront,
+        garmentFrontImage: manifest['Regular-Cotton-180GSM']['White'].garmentFront,
+        garmentBackImage: manifest['Regular-Cotton-180GSM']['White'].garmentBack,
+        allImages: manifest['Regular-Cotton-180GSM']['White'].allImages,
+      },
+      {
+        name: 'Black',
+        hex: '#111215',
+        modelImage: manifest['Regular-Cotton-180GSM']['Black'].modelFront,
+        garmentFrontImage: manifest['Regular-Cotton-180GSM']['Black'].garmentFront,
+        garmentBackImage: manifest['Regular-Cotton-180GSM']['Black'].garmentBack,
+        allImages: manifest['Regular-Cotton-180GSM']['Black'].allImages,
+      },
+      {
+        name: 'Olive Green',
+        hex: '#3B443B',
+        modelImage: manifest['Regular-Cotton-180GSM']['Olive-Green'].modelFront,
+        garmentFrontImage: manifest['Regular-Cotton-180GSM']['Olive-Green'].garmentFront,
+        garmentBackImage: manifest['Regular-Cotton-180GSM']['Olive-Green'].garmentBack,
+        allImages: manifest['Regular-Cotton-180GSM']['Olive-Green'].allImages,
+      },
+      {
+        name: 'C.Brown',
+        hex: '#5A3825',
+        modelImage: manifest['Regular-Cotton-180GSM']['C-Brown'].modelFront,
+        garmentFrontImage: manifest['Regular-Cotton-180GSM']['C-Brown'].garmentFront,
+        garmentBackImage: manifest['Regular-Cotton-180GSM']['C-Brown'].garmentBack,
+        allImages: manifest['Regular-Cotton-180GSM']['C-Brown'].allImages,
+      },
+      {
+        name: 'Maroon',
+        hex: '#800000',
+        modelImage: manifest['Regular-Cotton-180GSM']['Maroon'].modelFront,
+        garmentFrontImage: manifest['Regular-Cotton-180GSM']['Maroon'].garmentFront,
+        garmentBackImage: manifest['Regular-Cotton-180GSM']['Maroon'].garmentBack,
+        allImages: manifest['Regular-Cotton-180GSM']['Maroon'].allImages,
+      },
+    ],
+    description: '180 GSM 100% combed cotton, classic unisex cut with reinforced ribbing.',
+  },
+  'oversized-t-shirt': {
+    id: 'oversized-t-shirt',
+    slug: 'oversized-t-shirt',
+    name: 'Oversized T-Shirt',
+    garment3dId: 'oversized-t-shirt',
+    fabric: 'French Terry',
+    gsm: 240,
+    basePrice: 689,
+    sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'],
+    sizePrices: { S: 689, M: 689, L: 689, XL: 689, XXL: 709, '2XL': 709, '3XL': 709, XXXL: 709 },
+    defaultColorHex: '#FFFFFF',
+    colors: [
+      {
+        name: 'White',
+        hex: '#FFFFFF',
+        modelImage: manifest['Oversized-French-Terry-240GSM']['White'].modelFront,
+        garmentFrontImage: manifest['Oversized-French-Terry-240GSM']['White'].garmentFront,
+        garmentBackImage: manifest['Oversized-French-Terry-240GSM']['White'].garmentBack,
+        allImages: manifest['Oversized-French-Terry-240GSM']['White'].allImages,
+      },
+      {
+        name: 'Black',
+        hex: '#111215',
+        modelImage: manifest['Oversized-French-Terry-240GSM']['Black'].modelFront,
+        garmentFrontImage: manifest['Oversized-French-Terry-240GSM']['Black'].garmentFront,
+        garmentBackImage: manifest['Oversized-French-Terry-240GSM']['Black'].garmentBack,
+        allImages: manifest['Oversized-French-Terry-240GSM']['Black'].allImages,
+      },
+      {
+        name: 'Dusky Pink',
+        hex: '#D8A1A8',
+        modelImage: manifest['Oversized-French-Terry-240GSM']['Dusky-Pink'].modelFront,
+        garmentFrontImage: manifest['Oversized-French-Terry-240GSM']['Dusky-Pink'].garmentFront,
+        garmentBackImage: manifest['Oversized-French-Terry-240GSM']['Dusky-Pink'].garmentBack,
+        allImages: manifest['Oversized-French-Terry-240GSM']['Dusky-Pink'].allImages,
+      },
+      {
+        name: 'Beige',
+        hex: '#D4C5B9',
+        modelImage: manifest['Oversized-French-Terry-240GSM']['Beige'].modelFront,
+        garmentFrontImage: manifest['Oversized-French-Terry-240GSM']['Beige'].garmentFront,
+        garmentBackImage: manifest['Oversized-French-Terry-240GSM']['Beige'].garmentBack,
+        allImages: manifest['Oversized-French-Terry-240GSM']['Beige'].allImages,
+      },
+      {
+        name: 'Navy Blue',
+        hex: '#1B263B',
+        modelImage: manifest['Oversized-French-Terry-240GSM']['Navy-Blue'].modelFront,
+        garmentFrontImage: manifest['Oversized-French-Terry-240GSM']['Navy-Blue'].garmentFront,
+        garmentBackImage: manifest['Oversized-French-Terry-240GSM']['Navy-Blue'].garmentBack,
+        allImages: manifest['Oversized-French-Terry-240GSM']['Navy-Blue'].allImages,
+      },
+    ],
+    description: '240 GSM heavyweight French Terry, relaxed dropped-shoulder silhouette.',
+  },
+  'acid-wash-t-shirt': {
+    id: 'acid-wash-t-shirt',
+    slug: 'acid-wash-t-shirt',
+    name: 'Acid Wash T-Shirt',
+    garment3dId: 'acid-wash-t-shirt',
+    fabric: 'Acid Washed Cotton',
+    gsm: 240,
+    basePrice: 699,
+    sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'],
+    sizePrices: { S: 699, M: 699, L: 699, XL: 699, XXL: 720, '2XL': 720, '3XL': 720, XXXL: 720 },
+    defaultColorHex: '#2B2B2B',
+    colors: [
+      {
+        name: 'Black',
+        hex: '#2B2B2B',
+        modelImage: manifest['Acid-Wash-240GSM']['Black'].modelFront,
+        garmentFrontImage: manifest['Acid-Wash-240GSM']['Black'].garmentFront,
+        garmentBackImage: manifest['Acid-Wash-240GSM']['Black'].garmentBack,
+        allImages: manifest['Acid-Wash-240GSM']['Black'].allImages,
+      },
+      {
+        name: 'White',
+        hex: '#E5E5E5',
+        modelImage: manifest['Acid-Wash-240GSM']['White'].modelFront,
+        garmentFrontImage: manifest['Acid-Wash-240GSM']['White'].garmentFront,
+        garmentBackImage: manifest['Acid-Wash-240GSM']['White'].garmentBack,
+        allImages: manifest['Acid-Wash-240GSM']['White'].allImages,
+      },
+      {
+        name: 'Violet',
+        hex: '#5E4B8B',
+        modelImage: manifest['Acid-Wash-240GSM']['Violet'].modelFront,
+        garmentFrontImage: manifest['Acid-Wash-240GSM']['Violet'].garmentFront,
+        garmentBackImage: manifest['Acid-Wash-240GSM']['Violet'].garmentBack,
+        allImages: manifest['Acid-Wash-240GSM']['Violet'].allImages,
+      },
+    ],
+    description: '240 GSM premium heavy cotton with authentic vintage acid wash marbled finish.',
+  },
+  hoodie: {
+    id: 'hoodie',
+    slug: 'hoodie',
+    name: 'Hoodie',
+    garment3dId: 'hoodie',
+    fabric: 'Heavy Fleece',
+    gsm: 300,
+    basePrice: 809,
+    sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'],
+    sizePrices: { S: 809, M: 809, L: 809, XL: 809, XXL: 849, '2XL': 849, '3XL': 849, XXXL: 849 },
+    defaultColorHex: '#111215',
+    colors: [
+      {
+        name: 'Black',
+        hex: '#111215',
+        modelImage: manifest['Hoodie-Brushed-Fleece-300GSM']['Black'].modelFront,
+        garmentFrontImage: manifest['Hoodie-Brushed-Fleece-300GSM']['Black'].garmentFront,
+        garmentBackImage: manifest['Hoodie-Brushed-Fleece-300GSM']['Black'].garmentBack,
+        allImages: manifest['Hoodie-Brushed-Fleece-300GSM']['Black'].allImages,
+      },
+      {
+        name: 'White',
+        hex: '#FFFFFF',
+        modelImage: manifest['Hoodie-Brushed-Fleece-300GSM']['White'].modelFront,
+        garmentFrontImage: manifest['Hoodie-Brushed-Fleece-300GSM']['White'].garmentFront,
+        garmentBackImage: manifest['Hoodie-Brushed-Fleece-300GSM']['White'].garmentBack,
+        allImages: manifest['Hoodie-Brushed-Fleece-300GSM']['White'].allImages,
+      },
+    ],
+    description: '300 GSM heavyweight brushed fleece pullover with double-layer drawstring hood.',
+  },
+};
+
+export const APPAREL_LIST: ApparelProductConfig[] = Object.values(APPAREL_CONFIG);
+
+export function getApparelConfig(id: string): ApparelProductConfig | undefined {
+  return APPAREL_CONFIG[id];
+}

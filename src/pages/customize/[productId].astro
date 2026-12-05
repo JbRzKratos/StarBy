@@ -1,0 +1,69 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import products from '@/data/products.json';
+import { ClothingMockupIframe } from '@/components/customizer/ClothingMockupIframe';
+import { SimpleCustomizerIsland } from '@/components/customizer/SimpleCustomizerIsland';
+
+export function getStaticPaths() {
+  const paths = [
+    {
+      params: { productId: 'clothing-mockup' },
+      props: { mode: '3d' as const, product: null },
+    },
+  ];
+
+  const seen = new Set<string>(['clothing-mockup']);
+  for (const p of products) {
+    const isApparel = ['tees', 'oversized-tees', 'hoodies'].includes(p.categorySlug);
+    for (const key of [p.slug, p.id]) {
+      if (key && !seen.has(key)) {
+        seen.add(key);
+        paths.push({
+          params: { productId: key },
+          props: {
+            mode: isApparel ? ('3d' as const) : ('2d' as const),
+            product: p,
+          },
+        });
+      }
+    }
+  }
+
+  return paths;
+}
+
+const { mode, product } = Astro.props;
+const isDesign = Boolean(product?.id?.startsWith('design-'));
+const isPlain = Boolean(
+  product && (product.id.startsWith('plain') || product.slug?.startsWith('plain') || product.tags?.includes('plain')),
+);
+const garmentHint =
+  product?.id === 'plain_hoodie' || product?.categorySlug === 'hoodies'
+    ? 'hoodie'
+    : product?.id === 'plain_acid_wash_tee'
+      ? 'acid-wash-t-shirt'
+      : product?.id === 'plain_oversized_tee' || product?.categorySlug === 'oversized-tees'
+        ? 'oversized-t-shirt'
+        : undefined;
+---
+
+<BaseLayout
+  title={product ? `Customize ${product.name} — Fregoro Studios` : '3D Apparel Studio — Fregoro Studios'}
+  hideNavbar={mode === '3d'}
+>
+  {mode === '3d' ? (
+    <ClothingMockupIframe
+      client:load
+      productId={product?.id}
+      productName={product?.name}
+      basePrice={product?.basePrice}
+      designId={isDesign ? product?.id : undefined}
+      garmentHint={garmentHint}
+      isPlain={isPlain}
+    />
+  ) : (
+    <div class="pt-28 pb-16 min-h-screen bg-[#0A0A0C]">
+      <SimpleCustomizerIsland client:load product={product!} />
+    </div>
+  )}
+</BaseLayout>

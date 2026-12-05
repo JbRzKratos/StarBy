@@ -1,0 +1,248 @@
+import { create } from 'zustand';
+import { devtools, persist, createJSONStorage } from 'zustand/middleware';
+import { API_BASE, api, openOverlay, resolveMediaUrl } from '@/lib/api';
+import { isEditionStockId } from '@/lib/limited-edition/shared';
+import {
+  getArtworkCharge,
+  getGarmentSizePrice,
+  PLAIN_PRODUCT_TO_GARMENT,
+} from '@/lib/config/garment-pricing';
+
+export interface CartCustomization {
+  color?: string;
+  text?: string;
+  textFont?: string;
+  imageUrl?: string | null;
+  thumbnail?: string | null;
+  designId?: string | null;
+  designFileUrl?: string | null;
+  previewFileUrl?: string | null;
+  currentPreviewFileUrl?: string | null;
+  frontDesignFileUrl?: string | null;
+  frontPreviewFileUrl?: string | null;
+  backDesignFileUrl?: string | null;
+  backPreviewFileUrl?: string | null;
+  leftSleeveDesignFileUrl?: string | null;
+  leftSleevePreviewFileUrl?: string | null;
+  rightSleeveDesignFileUrl?: string | null;
+  rightSleevePreviewFileUrl?: string | null;
+  printPosition?: string | null;
+  printInstructions?: string | null;
+  printPdfUrl?: string | null;
+  garmentId?: string | null;
+  layers?: unknown[];
+  apparelId?: string;
+  apparelName?: string;
+  colorHex?: string;
+  gsm?: number | string;
+  fabric?: string;
+  isSplitPoster?: boolean;
+  finish?: string;
+  layoutStyle?: string;
+  orientation?: string;
+  panelCount?: number;
+  gridConfig?: unknown;
+  uploadedImage?: string | null;
+  magazineId?: string | undefined;
+  magazineTitle?: string | undefined;
+  templateId?: string | undefined;
+  pageCount?: number | undefined;
+  coverFinish?: string | undefined;
+  paperWeight?: string | undefined;
+  bindingType?: string | undefined;
+  binding?: string | undefined;
+  pdfType?: string | undefined;
+  fileName?: string | undefined;
+  fileSizeMb?: number | undefined;
+  document?: unknown;
+  pagesData?: unknown[];
+  isWallProduct?: boolean | undefined;
+  wallConfigurationId?: string | undefined;
+  layoutName?: string | undefined;
+  layoutSlug?: string | undefined;
+  layoutId?: string | undefined;
+  layoutVersion?: number | undefined;
+  wallWidthMm?: number | undefined;
+  wallHeightMm?: number | undefined;
+  physicalPrintCount?: number | undefined;
+  logicalArtworkCount?: number | undefined;
+  coverageLabel?: string | undefined;
+  customUploadCount?: number | undefined;
+  customUploadSurcharge?: number | undefined;
+  sizeBreakdown?: unknown;
+  slots?: unknown;
+  selections?: unknown;
+  splitGroups?: unknown;
+  previewUrl?: string | null;
+  frameMaterial?: string | undefined;
+  finishType?: string | undefined;
+  slotsData?: unknown;
+}
+
+export interface CartItem {
+  productId: string;
+  variantId: string;
+  quantity: number;
+  price: number;
+  size?: string;
+  name?: string;
+  variant?: string;
+  image?: string;
+  customization: CartCustomization | null;
+}
+
+interface CartState {
+  items: CartItem[];
+  isOpen: boolean;
+}
+
+interface CartActions {
+  addItem: (item: CartItem) => void;
+  removeItem: (productId: string, variantId: string, size?: string) => void;
+  updateQuantity: (productId: string, variantId: string, quantity: number, size?: string) => void;
+  clearCart: () => void;
+  toggleCart: () => void;
+  setCartOpen: (open: boolean) => void;
+  syncPrices: () => Promise<void>;
+  totalItems: () => number;
+  totalPrice: () => number;
+}
+
+function cartLineIdentity(item: CartItem): string {
+  const c = item.customization;
+  if (!c) return '';
+  return String(
+    c.designId ||
+      c.magazineId ||
+      c.printPdfUrl ||
+      c.magazineTitle ||
+      c.currentPreviewFileUrl ||
+      c.frontDesignFileUrl ||
+      '',
+  );
+}
+
+function isSameCartLine(left: CartItem, right: CartItem): boolean {
+  return (
+    left.productId === right.productId &&
+    left.variantId === right.variantId &&
+    left.size === right.size &&
+    cartLineIdentity(left) === cartLineIdentity(right)
+  );
+}
+
+export const useCartStore = create<CartState & CartActions>()(
+  devtools(
+    persist(
+      (set, get) => ({
+        items: [],
+        isOpen: false,
+
+        addItem: (item) => {
+          set((state) => {
+            const existing = state.items.find((i) => isSameCartLine(i, item));
+            if (existing) {
+              return {
+                items: state.items.map((i) =>
+                  isSameCartLine(i, item)
+                    ? { ...(isEditionStockId(i.variantId) ? item : i), quantity: i.quantity + item.quantity }
+                    : i,
+                ),
+              };
+            }
+            return { items: [...state.items, item] };
+          });
+
+          // Persist to Bun/Hono REST API backend asynchronously
+          void api
+            .addToCart({
+              productId: item.productId,
+              productSlug: (item.customization?.layoutSlug as string) || item.productId,
+              productName: item.name || item.productId,
+              variantId: item.variantId,
+              variantName: item.variant || 'Standard',
+              size: item.size || 'Standard',
+              unitPrice: Math.max(1, Math.round(item.price || 0)),
+              quantity: Math.max(1, Math.round(item.quantity || 1)),
+              imageUrl: resolveMediaUrl(item.image || ''),
+              customization: (item.customization || null) as Record<string, unknown> | null,
+            })
+            .catch(() => {});
+        },
+
+        removeItem: (productId, variantId, size) =>
+          set((state) => ({
+            items: state.items.filter(
+              (i) => !(i.productId === productId && i.variantId === variantId && i.size === size),
+            ),
+          })),
+
+        updateQuantity: (productId, variantId, quantity, size) =>
+          set((state) => ({
+            items: state.items.map((i) =>
+              i.productId === productId && i.variantId === variantId && i.size === size
+                ? { ...i, quantity }
+                : i,
+            ),
+          })),
+
+        clearCart: () => {
+          set({ items: [] });
+          void api.clearCart().catch(() => {});
+        },
+
+        toggleCart: () => {
+          const next = !get().isOpen;
+          if (next) void get().syncPrices();
+          set({ isOpen: next });
+          if (next) openOverlay('cart');
+        },
+
+        setCartOpen: (open) => {
+          if (open) void get().syncPrices();
+          set({ isOpen: open });
+          if (open) openOverlay('cart');
+        },
+
+        syncPrices: async () => {
+          const items = get().items;
+          if (items.length === 0) return;
+          try {
+            const res = await fetch(`${API_BASE}/api/products/prices`);
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data?.products) return;
+
+            set((state) => ({
+              items: state.items.map((item) => {
+                const garmentKey =
+                  item.customization?.garmentId ||
+                  PLAIN_PRODUCT_TO_GARMENT[item.productId];
+                if (garmentKey && !item.productId.startsWith('design-')) {
+                  const base = getGarmentSizePrice(garmentKey, item.size, data.garments);
+                  const layersCount = Array.isArray(item.customization?.layers)
+                    ? item.customization.layers.length
+                    : 0;
+                  return { ...item, price: base + getArtworkCharge(garmentKey, layersCount) };
+                }
+                if (typeof data.products[item.productId] === 'number' && !item.customization) {
+                  return { ...item, price: data.products[item.productId] };
+                }
+                return item;
+              }),
+            }));
+          } catch {}
+        },
+
+        totalItems: () => get().items.reduce((sum, i) => sum + i.quantity, 0),
+        totalPrice: () => get().items.reduce((sum, i) => sum + i.price * i.quantity, 0),
+      }),
+      {
+        name: 'starby-cart-storage',
+        storage: createJSONStorage(() => localStorage),
+        partialize: (state) => ({ items: state.items }),
+      },
+    ),
+    { name: 'CartStore', enabled: import.meta.env.DEV },
+  ),
+);

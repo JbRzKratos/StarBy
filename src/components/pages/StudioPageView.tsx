@@ -1,0 +1,19 @@
+import { StoryHero } from '@/components/studio/story-hero';
+import { StoryBlock } from '@/components/studio/story-block';
+import { ProcessSection } from '@/components/studio/process-section';
+import { ValuesGrid } from '@/components/studio/values-grid';
+import { storyBlocks } from '@/data/studio';
+
+
+export default function StudioPage() {
+  return (
+    <main className="bg-charcoal min-h-screen text-bone">
+      <StoryHero />
+      {storyBlocks.map((block, i) => (
+        <StoryBlock key={block.id} block={block} index={i} />
+      ))}
+      <ProcessSection />
+      <ValuesGrid />
+    </main>
+  );
+}

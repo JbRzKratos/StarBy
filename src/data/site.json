@@ -1,0 +1,76 @@
+{
+  "brand": {
+    "name": "Fregoro Studios",
+    "tagline": "Engineered Streetwear & Design Objects",
+    "description": "Your story, engineered into design objects. Premium streetwear, heavyweight essentials, and archival wall art crafted on demand.",
+    "logo": "/images/fregoro-logo.webp",
+    "email": "fregorostudios@gmail.com",
+    "phone": "+91 86809 91921",
+    "addressLine1": "Plot No: A-134, N.G.G.O Nagar, Selai Village",
+    "addressLine2": "Thiruvallur - 631203, Tamil Nadu, India"
+  },
+  "hero": {
+    "overline": "Fregoro Studios · Core Collection",
+    "headline": "Design What Defines You.",
+    "subheadline": "Heavyweight 240 GSM combed cotton, archival giclée wall art, and precision design objects — built on demand and shipped across India.",
+    "primaryCta": { "label": "Explore Collection", "href": "/products/all" },
+    "secondaryCta": { "label": "Track Order", "href": "/track" },
+    "image": "/images/hero-three-models.webp"
+  },
+  "trustBadges": [
+    {
+      "icon": "shield",
+      "title": "Archival Grade",
+      "description": "240 GSM combed cotton & 300 GSM museum-grade matte prints."
+    },
+    {
+      "icon": "box",
+      "title": "Pan-India Dispatch",
+      "description": "Free shipping on orders above ₹999 with tracked courier delivery."
+    },
+    {
+      "icon": "lock",
+      "title": "Cashfree Secured",
+      "description": "256-bit encrypted UPI, cards, and netbanking checkout."
+    },
+    {
+      "icon": "clock",
+      "title": "Crafted on Demand",
+      "description": "Printed and quality-checked in our Tamil Nadu studio."
+    }
+  ],
+  "navLinks": [
+    { "label": "Shop All", "href": "/products/all" },
+    { "label": "Tees", "href": "/products/tees" },
+    { "label": "Hoodies", "href": "/products/hoodies" },
+    { "label": "Posters", "href": "/products/posters" },
+    { "label": "Split Posters", "href": "/products/split-posters" },
+    { "label": "About", "href": "/about" },
+    { "label": "FAQ", "href": "/faq" }
+  ],
+  "footer": {
+    "shop": [
+      { "label": "Shop All", "href": "/products/all" },
+      { "label": "Tees", "href": "/products/tees" },
+      { "label": "Oversized Tees", "href": "/products/oversized-tees" },
+      { "label": "Hoodies", "href": "/products/hoodies" },
+      { "label": "Posters", "href": "/products/posters" },
+      { "label": "Split Posters", "href": "/products/split-posters" },
+      { "label": "Device Skins", "href": "/products/skins", "badge": "Soon" },
+      { "label": "Cups & Mugs", "href": "/products/mugs-cups", "badge": "Soon" },
+      { "label": "Stationery", "href": "/products/stationery", "badge": "Soon" }
+    ],
+    "company": [
+      { "label": "About Us", "href": "/about" },
+      { "label": "Contact Us", "href": "/contact" },
+      { "label": "Track Order", "href": "/track" },
+      { "label": "FAQ", "href": "/faq" },
+      { "label": "Shipping", "href": "/shipping" }
+    ],
+    "legal": [
+      { "label": "Terms of Service", "href": "/legal/terms" },
+      { "label": "Privacy Policy", "href": "/legal/privacy" },
+      { "label": "Return Policy", "href": "/legal/returns" }
+    ]
+  }
+}

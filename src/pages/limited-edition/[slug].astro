@@ -1,0 +1,64 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import products from '@/data/products.json';
+import { EditionProduct } from '@/components/shop/edition-product';
+import { editionSummary, getFeaturedEdition } from '@/lib/limited-edition/catalog';
+import { editionGarment, isEditionApparel } from '@/lib/limited-edition/shared';
+
+export function getStaticPaths() {
+  return [
+    {
+      params: { slug: 'founder-archive-01' },
+      props: {
+        productSlug: 'plain-oversized-french-terry-tee',
+      },
+    },
+  ];
+}
+
+const { productSlug } = Astro.props;
+const edition = getFeaturedEdition()!;
+const summary = editionSummary(edition);
+const matchedProduct =
+  products.find((p) => p.slug === productSlug || p.id === 'plain_oversized_tee') || products[0];
+const apparel = isEditionApparel(matchedProduct.categorySlug);
+const options = matchedProduct.variants.slice(0, 3).map((v, idx) => ({
+  id: `${matchedProduct.id}-${v.id}-${idx}`,
+  label: v.name,
+  size: matchedProduct.sizes?.[idx] || 'L',
+  price: v.price || matchedProduct.basePrice,
+  available: 12 - idx * 3,
+  color: v.colorHex || '#111111',
+  images: v.images?.length ? v.images : [summary.image],
+}));
+---
+
+<BaseLayout title={`${summary.name} — Limited Edition | Fregoro Studios`}>
+  <main
+    id="main-content"
+    class="mx-auto min-h-[65vh] max-w-7xl px-4 pt-24 pb-10 sm:px-6 sm:pt-28 lg:px-10"
+  >
+    <a href="/" class="text-sm text-ash hover:text-bone">
+      ← Back to the shop
+    </a>
+    <header class="my-7 space-y-3">
+      <p class="font-mono text-xs uppercase tracking-widest text-[#a7b7ff]">
+        Limited Edition
+      </p>
+      <h1 class="text-4xl font-bold text-bone sm:text-6xl">{summary.name}</h1>
+      {summary.tagline && <p class="text-ash">{summary.tagline}</p>}
+    </header>
+    <EditionProduct
+      client:load
+      productId={matchedProduct.id}
+      name={summary.name}
+      description={matchedProduct.description}
+      coverImage={summary.image}
+      endsAt={null}
+      designId={apparel ? 'design-001' : null}
+      garment={editionGarment(matchedProduct.categorySlug, matchedProduct.slug)}
+      options={options}
+      previewOnly={false}
+    />
+  </main>
+</BaseLayout>

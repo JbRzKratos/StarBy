@@ -1,0 +1,49 @@
+{
+  "about": {
+    "overline": "Our Story",
+    "title": "Engineered Streetwear & Design Objects",
+    "subtitle": "Fregoro Studios was founded in Tamil Nadu, India to bridge heavyweight streetwear craftsmanship with museum-grade archival printmaking.",
+    "pillars": [
+      {
+        "title": "Heavyweight Fabrics",
+        "description": "Every tee and hoodie is cut from 180 GSM to 400 GSM combed cotton and brushed fleece, pre-shrunk and reinforced for daily wear."
+      },
+      {
+        "title": "Archival Printmaking",
+        "description": "Our posters and split panels are printed using fade-resistant giclée pigment inks on 280–300 GSM archival matte and metallic paper."
+      },
+      {
+        "title": "Modular Studio Vision",
+        "description": "Each creative studio module — 3D apparel, wall composer, and editorial magazines — is being engineered independently for zero-compromise speed."
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "How long does dispatch and delivery take?",
+      "a": "All orders are crafted and quality-checked within 48 hours at our Tamil Nadu studio. Standard Pan-India delivery takes 3–6 business days."
+    },
+    {
+      "q": "Is shipping free?",
+      "a": "Yes! Orders above ₹999 qualify for free tracked shipping across India. Orders under ₹999 carry a flat ₹79 shipping fee."
+    },
+    {
+      "q": "What payment methods are accepted?",
+      "a": "We accept UPI, Credit/Debit Cards, Netbanking, and Wallets securely processed via Cashfree Payments."
+    },
+    {
+      "q": "When will Device Skins, Cups & Mugs, and Stationery launch?",
+      "a": "Those product lines are marked as Coming Soon while we finalize material QC. Join our collective newsletter to get early drop access."
+    }
+  ],
+  "shipping": {
+    "overline": "Logistics & Dispatch",
+    "title": "Shipping & Delivery",
+    "subtitle": "Reliable tracked courier dispatch from Thiruvallur, Tamil Nadu to every serviceable PIN code in India.",
+    "zones": [
+      { "region": "Tamil Nadu & South India", "eta": "2–4 Business Days", "cost": "Free above ₹999 (₹79 below)" },
+      { "region": "Metro Cities (Mumbai, Delhi, Bengaluru, Hyderabad)", "eta": "3–5 Business Days", "cost": "Free above ₹999 (₹79 below)" },
+      { "region": "Rest of India", "eta": "4–7 Business Days", "cost": "Free above ₹999 (₹79 below)" }
+    ]
+  }
+}

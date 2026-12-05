@@ -1,0 +1,50 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { products } from '@/data/products';
+import { getPrebuiltWallBySlug } from '@/lib/wall-studio/prebuilt-walls-data';
+import { getStaticCatalogPage } from '@/lib/clothing-designs/catalog-page';
+import { ProductDetailClient } from '@/components/product/product-detail-client';
+import { PrebuiltWallDetail } from '@/components/wall-studio/prebuilt-wall-detail';
+
+export function getStaticPaths() {
+  return products.map((product) => ({
+    params: {
+      category: product.categorySlug,
+      slug: product.slug,
+    },
+    props: { product },
+  }));
+}
+
+const { product } = Astro.props;
+const prebuilt = getPrebuiltWallBySlug(product.slug) || getPrebuiltWallBySlug(product.id);
+const placementGarment =
+  product.categorySlug?.includes('hood')
+    ? 'hoodie'
+    : product.categorySlug?.includes('oversized')
+      ? 'oversized-t-shirt'
+      : product.categorySlug?.includes('acid')
+        ? 'acid-wash-t-shirt'
+        : 'regular-t-shirt';
+
+const isDesign = product.id.startsWith('design-') || product.slug.startsWith('design-');
+const catalogRes = isDesign
+  ? getStaticCatalogPage({ id: product.id, limit: 1, garment: placementGarment })
+  : null;
+const clothingDesign = catalogRes?.designs?.[0] || null;
+---
+
+<BaseLayout
+  title={`${product.name} — Fregoro Studios`}
+  description={product.description || product.tagline}
+>
+  {prebuilt ? (
+    <PrebuiltWallDetail client:load wall={prebuilt} />
+  ) : (
+    <ProductDetailClient
+      client:load
+      product={product}
+      clothingDesign={clothingDesign as any}
+    />
+  )}
+</BaseLayout>

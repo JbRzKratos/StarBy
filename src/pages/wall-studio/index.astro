@@ -1,0 +1,11 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { WallStudioClient } from '@/components/wall-studio/wall-studio-client';
+---
+
+<BaseLayout
+  title="Fregoro Wall Studio — Build Your Poster Wall"
+  description="Physically design your wall composition before purchasing. Choose from 47 fixed layouts, curated design placements, continuous multi-panel split posters, custom photo uploads, and smart curated themes."
+>
+  <WallStudioClient client:only="react" />
+</BaseLayout>

@@ -1,0 +1,73 @@
+---
+import '@/styles/global.css';
+import site from '@/data/site.json';
+import { Navigation } from '@/components/layout/navigation';
+import { Footer } from '@/components/layout/footer';
+import { CustomCursor } from '@/components/layout/custom-cursor';
+import { FloatingActions } from '@/components/layout/floating-actions';
+import { GlobalOverlays } from '@/components/layout/global-overlays';
+import { TopProgressBar } from '@/components/layout/top-progress-bar';
+import { TawkToWidget } from '@/components/layout/tawk-to-widget';
+
+interface Props {
+  title?: string;
+  description?: string;
+  hideNavbar?: boolean;
+}
+
+const {
+  title = `${site.brand.name} — ${site.brand.tagline}`,
+  description = site.brand.description,
+  hideNavbar: hideNavbarProp = false,
+} = Astro.props;
+
+const currentPath = Astro.url.pathname;
+const isLanding = currentPath === '/' || currentPath === '/index.html';
+const isFullBleedStudio =
+  currentPath.startsWith('/wall-studio') ||
+  currentPath.startsWith('/magazine/editor') ||
+  currentPath.startsWith('/magazine/content-wizard') ||
+  currentPath.startsWith('/account/orders/invoice');
+const hideNavbar = hideNavbarProp || isFullBleedStudio;
+const hideFooter = isFullBleedStudio || currentPath.startsWith('/customize');
+const hideFloatingActions = isFullBleedStudio || currentPath.startsWith('/customize');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+    <meta name="theme-color" content="#0E0E0F" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev" crossorigin="anonymous" />
+    <link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/icon-256.png" sizes="256x256" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body class="min-h-screen flex flex-col bg-charcoal text-bone antialiased">
+    <TopProgressBar client:load />
+    <a href="#main-content" class="skip-to-content">Skip to main content</a>
+
+    <CustomCursor client:idle />
+
+    {!hideNavbar && (
+      <Navigation
+        client:load
+        variant={isLanding ? 'hero' : 'solid'}
+      />
+    )}
+
+    <GlobalOverlays client:idle />
+
+    <div id="main-content" class="flex-1">
+      <slot />
+    </div>
+
+    {!hideFooter && <Footer client:visible />}
+
+    {!hideFloatingActions && <FloatingActions client:idle />}
+    <TawkToWidget client:idle />
+  </body>
+</html>

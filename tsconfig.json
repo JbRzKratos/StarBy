@@ -1,26 +1,18 @@
 {
+  "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
-    "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": true,
-    "skipLibCheck": true,
-    "strict": true,
-    "noEmit": true,
-    "esModuleInterop": true,
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "jsx": "preserve",
-    "incremental": true,
-    "plugins": [
-      {
-        "name": "next"
-      }
-    ],
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "baseUrl": ".",
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["src/*"],
+      "next/link": ["src/lib/shims/next-link.tsx"],
+      "next/image": ["src/lib/shims/next-image.tsx"],
+      "next/navigation": ["src/lib/shims/next-navigation.ts"],
+      "next/dynamic": ["src/lib/shims/next-dynamic.tsx"],
+      "next/script": ["src/lib/shims/next-script.tsx"]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", ".next-dev/types/**/*.ts"],
-  "exclude": ["node_modules", "scripts", "docs", ".next", ".next-dev", "Clothing-Mockup-Feature"]
+  "include": [".astro/types.d.ts", "src/**/*"],
+  "exclude": ["dist", "server", "node_modules"]
 }

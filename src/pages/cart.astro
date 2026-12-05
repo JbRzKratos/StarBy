@@ -1,0 +1,7 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CartPageView from '@/components/pages/CartPageView';
+---
+<BaseLayout title="Shopping Cart — Fregoro Studios">
+  <CartPageView client:only="react" />
+</BaseLayout>
