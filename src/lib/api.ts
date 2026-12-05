@@ -1,6 +1,12 @@
-export const API_BASE =
-  (import.meta.env.PUBLIC_API_URL as string | undefined)?.replace(/\/+$/, '') ||
-  'http://localhost:4000';
+function readBuildPublicApiUrl(): string | undefined {
+  try {
+    return (import.meta.env.PUBLIC_API_URL as string | undefined)?.replace(/\/+$/, '');
+  } catch {
+    return undefined;
+  }
+}
+
+export const API_BASE = readBuildPublicApiUrl() || 'http://localhost:4000';
 
 export const R2_PUBLIC_URL = 'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev';
 
@@ -25,7 +31,7 @@ const R2_DIRECT_PREFIXES = [
  * on deployed static origins so Pages Functions can answer /api/* without hitting localhost.
  */
 export function getRuntimeApiBase(): string {
-  const configured = (import.meta.env.PUBLIC_API_URL as string | undefined)?.replace(/\/+$/, '');
+  const configured = readBuildPublicApiUrl();
   if (configured) return configured;
   if (typeof window !== 'undefined') {
     const h = window.location.hostname;
