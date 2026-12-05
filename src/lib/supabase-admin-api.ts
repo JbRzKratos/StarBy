@@ -77,7 +77,7 @@ export async function handleSupabaseAdminApi(params: {
   const sql: SqlClient = postgres(dbUrl, {
     prepare: false,
     ssl: 'require',
-    max: 1,
+    max: 5,
     idle_timeout: 5,
     connect_timeout: 10,
   });
@@ -253,7 +253,7 @@ export async function handleSupabaseAdminApi(params: {
           (SELECT count(*)::int FROM public."Product") as products_cnt,
           (SELECT count(*)::int FROM public."User") as users_cnt,
           (SELECT count(*)::int FROM public."StoredFile") as files_cnt,
-          (SELECT coalesce(sum("sizeBytes"), 0)::bigint FROM public."StoredFile") as files_bytes
+          (SELECT coalesce(sum("fileSize"), 0)::bigint FROM public."StoredFile") as files_bytes
       `;
       const dbBytes = Math.max(
         1024 * 1024,
