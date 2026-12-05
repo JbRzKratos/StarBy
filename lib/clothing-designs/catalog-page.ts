@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { unstable_cache } from 'next/cache';
 import { getManifest } from '@/lib/clothing-designs/manifest';
 import {
   getAllServerPlacements,
@@ -71,7 +72,7 @@ function withVersion(url: string | undefined, fallback: string): string {
   return url.includes('&v=') ? url : `${url}&v=v3`;
 }
 
-export async function getCatalogPage(params: CatalogPageParams): Promise<CatalogPageResult> {
+async function buildCatalogPage(params: CatalogPageParams): Promise<CatalogPageResult> {
   const manifest = getManifest();
   const requestedId = params.id?.trim() || null;
   let designs = requestedId
@@ -84,6 +85,18 @@ export async function getCatalogPage(params: CatalogPageParams): Promise<Catalog
   // A missing id is a real 404-ish result; don't pay for a database round-trip.
   if (requestedId && designs.length === 0) {
     return { page, limit, total: 0, totalPages: 0, designs: [] };
+  }
+
+  // Limited-edition designs are sold only from their drop page, so they must
+  // not also appear in the normal tees design gallery.
+  const limitedEditionLinks = await prisma.limitedEdition
+    .findMany({ select: { productId: true, designId: true } })
+    .catch(() => [] as Array<{ productId: string; designId: string | null }>);
+  const editionDesignIds = new Set(
+    limitedEditionLinks.flatMap((row) => [row.designId || row.productId]),
+  );
+  if (editionDesignIds.size > 0) {
+    designs = designs.filter((design) => !editionDesignIds.has(design.id));
   }
 
   const targetGarment = (params.garment || 'regular-t-shirt').toLowerCase();
@@ -279,4 +292,46 @@ export async function getCatalogPage(params: CatalogPageParams): Promise<Catalog
   });
 
   return { page, limit, total, totalPages, designs: sanitized };
+}
+
+/** Cache tag for the catalogue build. */
+const CATALOG_TAG = 'clothing-catalog';
+
+function normalizeCatalogParams(params: CatalogPageParams) {
+  return {
+    page: Math.max(1, Math.floor(params.page || 1)),
+    limit: Math.min(100, Math.max(1, Math.floor(params.limit || 36))),
+    theme: params.theme ?? null,
+    q: params.q ?? null,
+    garment: params.garment ?? null,
+    id: params.id?.trim() || null,
+  };
+}
+
+const cachedBuildCatalogPage = unstable_cache(
+  async (paramsKey: string) => buildCatalogPage(JSON.parse(paramsKey) as CatalogPageParams),
+  ['clothing-catalog-page'],
+  {
+    revalidate: 60,
+    // Placement saves and edition changes clear these tags, so the cache never
+    // hides an admin change for its full window.
+    tags: [CATALOG_TAG, 'clothing-placements', 'limited-editions'],
+  },
+);
+
+/**
+ * Cached catalogue builder.
+ *
+ * Filtering the manifest and running the per-artwork geometry checks is pure
+ * CPU, and the placement/edition reads are tagged. Caching the finished page
+ * keeps repeat and ISR renders cheap without changing the returned shape.
+ */
+export async function getCatalogPage(params: CatalogPageParams): Promise<CatalogPageResult> {
+  const normalized = normalizeCatalogParams(params);
+  try {
+    return await cachedBuildCatalogPage(JSON.stringify(normalized));
+  } catch {
+    // A cache problem must never break the storefront.
+    return buildCatalogPage(normalized);
+  }
 }

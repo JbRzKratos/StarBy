@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import {
   getAllServerPlacements,
   getServerPlacementsForDesign,
@@ -328,6 +329,15 @@ export async function POST(req: Request) {
     const ok = await saveServerPlacements(updates);
     if (!ok) {
       return NextResponse.json({ error: 'Failed to write placements to storage' }, { status: 500 });
+    }
+
+    // The shop gallery embeds saved placements in its ISR HTML. Refresh those
+    // pages so a designer sees the new calibration immediately instead of
+    // waiting for the revalidation window.
+    try {
+      revalidatePath('/products/[category]', 'page');
+    } catch (err) {
+      console.warn('[API save-placement] Could not revalidate catalogue pages:', err);
     }
 
     console.log(

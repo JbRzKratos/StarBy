@@ -1,7 +1,4 @@
 import type { Metadata } from 'next';
-import { Navigation } from '@/components/layout/navigation';
-import { Footer } from '@/components/layout/footer';
-import { GlobalOverlays } from '@/components/layout/global-overlays';
 import { StoryHero } from '@/components/studio/story-hero';
 import { StoryBlock } from '@/components/studio/story-block';
 import { ProcessSection } from '@/components/studio/process-section';
@@ -15,18 +12,13 @@ export const metadata: Metadata = {
 
 export default function StudioPage() {
   return (
-    <>
-      <Navigation variant="solid" />
-      <GlobalOverlays />
-      <main>
-        <StoryHero />
-        {storyBlocks.map((block, i) => (
-          <StoryBlock key={block.id} block={block} index={i} />
-        ))}
-        <ProcessSection />
-        <ValuesGrid />
-      </main>
-      <Footer />
-    </>
+    <main className="bg-charcoal min-h-screen text-bone">
+      <StoryHero />
+      {storyBlocks.map((block, i) => (
+        <StoryBlock key={block.id} block={block} index={i} />
+      ))}
+      <ProcessSection />
+      <ValuesGrid />
+    </main>
   );
 }

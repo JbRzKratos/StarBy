@@ -153,27 +153,27 @@ export async function syncAllProductsToDatabase() {
       description:
         'Engineered for 19:11 aspect ratios. Middle 6×11" hero panel with dual 6×9" flanking wings creating continuous motion.',
       categorySlug: 'split-posters',
-      basePrice: 599,
+      basePrice: 137,
       customizable: true,
       featured: true,
       tags: ['split-poster', 'stepped', '3-panel', '19:11', 'bestseller'],
       sizes: ['Small (46×28cm)', 'Medium (69×42cm)', 'Large (92×56cm)'],
       variants: [
         {
-          id: 'var_split_s3_mat',
-          name: 'Archival Matte (280 GSM)',
-          color: 'Matte',
+          id: 'var_split_s3_matte',
+          name: 'Matte Finish',
+          color: 'Matte Finish',
           colorHex: '#121214',
-          price: 599,
+          price: 137,
           images: ['https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/3%20Split%20Poster.webp'],
           inStock: true,
         },
         {
-          id: 'var_split_s3_luxe',
-          name: 'Metallic Velvet Lustre (310 GSM)',
-          color: 'Velvet',
+          id: 'var_split_s3_gloss',
+          name: 'Gloss Finish',
+          color: 'Gloss Finish',
           colorHex: '#C45D3E',
-          price: 799,
+          price: 157,
           images: ['https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/3%20Split%20Poster.webp'],
           inStock: true,
         },
@@ -187,31 +187,31 @@ export async function syncAllProductsToDatabase() {
       description:
         'Engineered for 44:21 widescreen artworks. Stepped graduated heights ascending toward the center focal panel.',
       categorySlug: 'split-posters',
-      basePrice: 999,
+      basePrice: 249,
       customizable: true,
       featured: true,
       tags: ['split-poster', 'stepped', '5-panel', '44:21', 'featured'],
       sizes: ['Standard (110×53cm)', 'Grand (140×67cm)'],
       variants: [
         {
-          id: 'var_split_s5_mat',
-          name: 'Archival Matte (280 GSM)',
-          color: 'Matte',
+          id: 'var_split_s5_matte',
+          name: 'Matte Finish',
+          color: 'Matte Finish',
           colorHex: '#121214',
-          price: 999,
+          price: 249,
           images: [
-            'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Fregoro_Studios_Thomas_Shelby_Peaky_Blinders_series_character_c500f4a2-4a00-482a-a9e9-d9fcfe6ceeb9.webp',
+            'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/stepped-5-split-poster.webp',
           ],
           inStock: true,
         },
         {
-          id: 'var_split_s5_luxe',
-          name: 'Metallic Velvet Lustre (310 GSM)',
-          color: 'Velvet',
-          colorHex: '#3B5EFF',
-          price: 1299,
+          id: 'var_split_s5_gloss',
+          name: 'Gloss Finish',
+          color: 'Gloss Finish',
+          colorHex: '#C45D3E',
+          price: 269,
           images: [
-            'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Fregoro_Studios_Thomas_Shelby_Peaky_Blinders_series_character_c500f4a2-4a00-482a-a9e9-d9fcfe6ceeb9.webp',
+            'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/stepped-5-split-poster.webp',
           ],
           inStock: true,
         },
@@ -225,42 +225,36 @@ export async function syncAllProductsToDatabase() {
       description:
         'Symmetrical split panels (3, 4, or 5 panels) engineered for wide cinematic automotive and landscape prints.',
       categorySlug: 'split-posters',
-      basePrice: 649,
+      basePrice: 179,
       customizable: true,
       featured: false,
       tags: ['split-poster', 'classic', 'triptych', 'cinema', '17:8'],
       sizes: ['3-Panel (90×42cm)', '4-Panel (120×42cm)', '5-Panel (150×42cm)'],
+      sizePrices: {
+        '3-Panel (90×42cm)': 179,
+        '4-Panel (120×42cm)': 214,
+        '5-Panel (150×42cm)': 249,
+      },
       variants: [
         {
-          id: 'var_split_cl_3p',
-          name: '3-Panel Horizon Split',
-          color: 'Standard',
+          id: 'var_split_cl_matte',
+          name: 'Matte Finish',
+          color: 'Matte Finish',
           colorHex: '#121214',
-          price: 649,
+          price: 179,
           images: [
-            'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Fregoro_Studios_Cinematic_wide_horizontal_split_poster_of_Toyota_1c1186fc-773a-4424-aa61-59fc10a6234b.webp',
+            'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/classic-horizon-split-poster.webp',
           ],
           inStock: true,
         },
         {
-          id: 'var_split_cl_4p',
-          name: '4-Panel Horizon Split',
-          color: 'Wide',
-          colorHex: '#1E293B',
-          price: 799,
+          id: 'var_split_cl_gloss',
+          name: 'Gloss Finish',
+          color: 'Gloss Finish',
+          colorHex: '#C45D3E',
+          price: 199,
           images: [
-            'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Fregoro_Studios_Cinematic_wide_horizontal_split_poster_of_Toyota_1c1186fc-773a-4424-aa61-59fc10a6234b.webp',
-          ],
-          inStock: true,
-        },
-        {
-          id: 'var_split_cl_5p',
-          name: '5-Panel Horizon Split',
-          color: 'Ultra-Wide',
-          colorHex: '#3B82F6',
-          price: 949,
-          images: [
-            'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Fregoro_Studios_Cinematic_wide_horizontal_split_poster_of_Toyota_1c1186fc-773a-4424-aa61-59fc10a6234b.webp',
+            'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/classic-horizon-split-poster.webp',
           ],
           inStock: true,
         },
@@ -274,37 +268,33 @@ export async function syncAllProductsToDatabase() {
       description:
         'Evenly spaced gallery tile composition dividing complex high-density artworks across geometric panels.',
       categorySlug: 'split-posters',
-      basePrice: 699,
+      basePrice: 179,
       customizable: true,
       featured: false,
       tags: ['split-poster', 'grid', 'mosaic', 'matrix', '17:16'],
       sizes: ['2×2 Grid (60×60cm)', '3×2 Grid (90×60cm)', '3×3 Matrix (90×90cm)'],
+      sizePrices: {
+        '2×2 Grid (60×60cm)': 179,
+        '3×2 Grid (90×60cm)': 214,
+        '3×3 Matrix (90×90cm)': 249,
+      },
       variants: [
         {
-          id: 'var_split_grid_2x2',
-          name: '2×2 Quad Grid',
-          color: '2x2',
+          id: 'var_split_grid_matte',
+          name: 'Matte Finish',
+          color: 'Matte Finish',
           colorHex: '#121214',
-          price: 699,
-          images: ['https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/10%20Split%20Poster.webp'],
+          price: 179,
+          images: ['https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/grid-matrix-split-poster.webp'],
           inStock: true,
         },
         {
-          id: 'var_split_grid_3x2',
-          name: '3×2 Hex Grid',
-          color: '3x2',
-          colorHex: '#1E293B',
-          price: 899,
-          images: ['https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/10%20Split%20Poster.webp'],
-          inStock: true,
-        },
-        {
-          id: 'var_split_grid_3x3',
-          name: '3×3 Matrix Grid',
-          color: '3x3',
-          colorHex: '#3B82F6',
-          price: 1199,
-          images: ['https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/10%20Split%20Poster.webp'],
+          id: 'var_split_grid_gloss',
+          name: 'Gloss Finish',
+          color: 'Gloss Finish',
+          colorHex: '#C45D3E',
+          price: 199,
+          images: ['https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/grid-matrix-split-poster.webp'],
           inStock: true,
         },
       ],
@@ -317,6 +307,7 @@ export async function syncAllProductsToDatabase() {
       include: { variants: true },
     });
 
+    const validVarIds = sp.variants.map((v) => v.id);
     if (existing) {
       await prisma.product.update({
         where: { id: sp.id },
@@ -326,33 +317,45 @@ export async function syncAllProductsToDatabase() {
           tagline: sp.tagline,
           description: sp.description,
           categorySlug: sp.categorySlug,
+          basePrice: sp.basePrice,
           customizable: sp.customizable,
           featured: sp.featured,
           tags: sp.tags,
           sizes: sp.sizes,
+          sizePrices: (sp as any).sizePrices || null,
         },
       });
+
+      // Remove any extraneous variants
+      await prisma.productVariant.deleteMany({
+        where: {
+          productId: sp.id,
+          id: { notIn: validVarIds },
+        },
+      });
+
       for (const v of sp.variants) {
-        const ev = existing.variants.find((ex) => ex.id === v.id);
-        if (ev) {
-          await prisma.productVariant.update({
-            where: { id: v.id },
-            data: { name: v.name, color: v.color, colorHex: v.colorHex, images: v.images },
-          });
-        } else {
-          await prisma.productVariant.create({
-            data: {
-              id: v.id,
-              productId: sp.id,
-              name: v.name,
-              color: v.color,
-              colorHex: v.colorHex,
-              price: v.price,
-              images: v.images,
-              inStock: v.inStock,
-            },
-          });
-        }
+        await prisma.productVariant.upsert({
+          where: { id: v.id },
+          update: {
+            name: v.name,
+            color: v.color,
+            colorHex: v.colorHex,
+            price: v.price,
+            images: v.images,
+            inStock: v.inStock,
+          },
+          create: {
+            id: v.id,
+            productId: sp.id,
+            name: v.name,
+            color: v.color,
+            colorHex: v.colorHex,
+            price: v.price,
+            images: v.images,
+            inStock: v.inStock,
+          },
+        });
       }
     } else {
       await prisma.product.create({

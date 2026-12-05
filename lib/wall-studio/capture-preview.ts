@@ -1,5 +1,6 @@
 import type { SlotSelection } from './types';
 import { wallPreviewImageUrl } from './preview-image';
+import { WALL_BACKGROUND_COLOR } from './scene-geometry';
 
 async function preload(url: string) {
   await new Promise<void>((resolve, reject) => {
@@ -33,10 +34,10 @@ export async function captureWallPreview(
     await Promise.all(sources.slice(i, i + 3).map(preload));
   const { default: html2canvas } = await import('html2canvas');
   const canvas = await html2canvas(element, {
-    backgroundColor: '#e9e1d5',
+    backgroundColor: WALL_BACKGROUND_COLOR,
     useCORS: true,
     logging: false,
-    scale: Math.min(3, 1400 / element.offsetWidth),
+    scale: Math.max(2, Math.min(4, 2560 / element.offsetWidth)),
     onclone: (document) => {
       document
         .querySelectorAll<HTMLElement>('[data-preview-controls]')
@@ -56,7 +57,7 @@ export async function captureWallPreview(
       (result) =>
         result ? resolve(result) : reject(new Error('Could not prepare your wall preview.')),
       'image/jpeg',
-      0.85,
+      0.92,
     ),
   );
   const data = new FormData();

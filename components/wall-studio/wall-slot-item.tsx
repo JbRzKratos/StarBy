@@ -121,6 +121,8 @@ export const WallSlotItem: React.FC<WallSlotItemProps> = ({
               <img
                 src={wallPreviewImageUrl(selection.imageUrl)}
                 alt={selection.title || 'Selected artwork'}
+                loading="eager"
+                decoding="async"
                 onError={() => setHasImgError(true)}
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                 style={

@@ -51,7 +51,12 @@ export async function GET(request: Request) {
     return new NextResponse(Buffer.concat(chunks), {
       headers: {
         'Content-Type': contentType,
-        'Cache-Control': 'public, max-age=3600',
+        // Poster derivatives are public and versioned in R2. Let Vercel's edge
+        // share one copy between visitors instead of re-streaming the file
+        // through this function for every Wall Studio session.
+        'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
+        'CDN-Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800',
+        'Vercel-CDN-Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800',
         'X-Content-Type-Options': 'nosniff',
       },
     });

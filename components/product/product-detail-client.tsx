@@ -162,22 +162,62 @@ export function ProductDetailClient({
     }
   }, [selectedGarmentId, selectedGarment, selectedApparelColor.hex, selectedApparelColor.name]);
 
-  // Available sizes for currently selected garment
+  const isPoster =
+    product.categorySlug === 'posters' ||
+    product.categorySlug === 'split-posters' ||
+    Boolean(product.tags?.includes('posters')) ||
+    Boolean(product.tags?.includes('split-posters'));
+
+  const isSinglePoster = product.categorySlug === 'posters';
+
+  const [selectedVariant, setSelectedVariant] = useState(0);
+  const variant = product.variants[selectedVariant];
+  const isGloss = Boolean(variant?.name?.toLowerCase().includes('gloss'));
+  const isAluminium = Boolean(
+    variant?.name?.toLowerCase().includes('aluminium') ||
+    variant?.name?.toLowerCase().includes('sublimation') ||
+    variant?.name?.toLowerCase().includes('metal')
+  );
+
+  // Available sizes for currently selected garment or poster finish
   const availableSizes = useMemo(() => {
     if (isApparel) {
       return selectedGarment.sizes.map((s) => (s === 'XXL' ? '2XL' : s));
     }
+    if (isSinglePoster) {
+      if (isAluminium) {
+        return ['300x200mm (A4)', '600x300mm', '600x1200mm'];
+      }
+      return [
+        'A6 (4.1" x 5.8")',
+        'A5 (5.8" x 8.3")',
+        'A4 (8.3" x 11.7")',
+        'A3 (11.7" x 16.5")',
+        '13" x 19" (Studio)',
+      ];
+    }
     return product.sizes || ['S', 'M', 'L', 'XL', '2XL'];
-  }, [isApparel, selectedGarment.sizes, product.sizes]);
+  }, [isApparel, isSinglePoster, isAluminium, selectedGarment.sizes, product.sizes]);
 
-  const [selectedVariant, setSelectedVariant] = useState(0);
   const [selectedSize, setSelectedSize] = useState<string>(() => {
-    if (product.categorySlug === 'posters' && product.sizes?.includes('A4 (8.3" x 11.7")')) {
+    if (product.categorySlug === 'posters') {
       return 'A4 (8.3" x 11.7")';
     }
     const initial = product.sizes?.[0] ?? 'L';
     return initial === 'XXL' ? '2XL' : initial;
   });
+
+  // When switching between paper and aluminium finishes, ensure size updates to a valid option
+  useEffect(() => {
+    if (isSinglePoster) {
+      if (isAluminium && !['300x200mm (A4)', '600x300mm', '600x1200mm'].includes(selectedSize)) {
+        setSelectedSize('300x200mm (A4)');
+      } else if (!isAluminium && !['A6 (4.1" x 5.8")', 'A5 (5.8" x 8.3")', 'A4 (8.3" x 11.7")', 'A3 (11.7" x 16.5")', '13" x 19" (Studio)'].includes(selectedSize)) {
+        setSelectedSize('A4 (8.3" x 11.7")');
+      }
+    }
+  }, [isSinglePoster, isAluminium, selectedSize]);
+
   const isOneRupeeDesign =
     product.id === 'design-001' || product.basePrice === 1 || clothingDesign?.basePrice === 1;
   const selectedApparelPrice = isOneRupeeDesign
@@ -208,7 +248,25 @@ export function ProductDetailClient({
     { scope: containerRef },
   );
 
-  const variant = product.variants[selectedVariant];
+  // Effective price for selected size and finish (handles sizePrices, aluminium sublimation sizes, and adds +₹20 for Gloss)
+  const currentNonApparelPrice = useMemo(() => {
+    if (!variant) return product.basePrice;
+
+    if (isAluminium) {
+      if (product.sizePrices && typeof product.sizePrices === 'object' && product.sizePrices[selectedSize]) {
+        return product.sizePrices[selectedSize];
+      }
+      if (selectedSize === '600x300mm') return 1640;
+      if (selectedSize === '600x1200mm') return 6200;
+      return 640;
+    }
+
+    if (product.sizePrices && typeof product.sizePrices === 'object' && product.sizePrices[selectedSize]) {
+      const baseForSize = product.sizePrices[selectedSize];
+      return isGloss ? baseForSize + 20 : baseForSize;
+    }
+    return isGloss ? variant.price : variant.price;
+  }, [variant, isAluminium, isGloss, product.basePrice, product.sizePrices, selectedSize]);
 
   const isComingSoon = isProductComingSoon(product);
 
@@ -278,12 +336,6 @@ export function ProductDetailClient({
     }
   };
 
-  const isPoster =
-    product.categorySlug === 'posters' ||
-    product.categorySlug === 'split-posters' ||
-    Boolean(product.tags?.includes('posters')) ||
-    Boolean(product.tags?.includes('split-posters'));
-
   // Gallery images logic: ensure non-apparel never falls back to plain t-shirt images
   const galleryImages = useMemo(() => {
     if (isApparel) {
@@ -350,7 +402,7 @@ export function ProductDetailClient({
       variant: variant.name,
       image: variant.images?.[0] || product.variants?.[0]?.images?.[0] || '',
       quantity: 1,
-      price: variant.price,
+      price: currentNonApparelPrice,
       ...(product.sizes && { size: selectedSize }),
       customization: null,
     });
@@ -415,7 +467,7 @@ export function ProductDetailClient({
             ) : (
               <div className="flex items-baseline gap-3">
                 <span className="font-mono text-display-sm text-bone">
-                  {formatPrice(isApparel ? selectedApparelPrice : (variant?.price ?? product.basePrice))}
+                  {formatPrice(isApparel ? selectedApparelPrice : currentNonApparelPrice)}
                 </span>
                 <span className="font-mono text-caption text-ash">Incl. taxes</span>
               </div>
@@ -520,31 +572,62 @@ export function ProductDetailClient({
                 </div>
               </div>
             ) : isPoster ? (
-              /* Dedicated Paper Finish Selector for Posters & Wall Art (No color swatches) */
+              /* Dedicated Material & Finish Selector for Posters (Matte, Gloss, Aluminium Sublimation) */
               product.variants.length > 1 && (
                 <div className="flex flex-col gap-2.5">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-caption text-ash uppercase tracking-widest font-semibold">
-                      Paper Finish —{' '}
+                      Finish & Material —{' '}
                       <span className="text-bone font-bold">
-                        {product.variants[selectedVariant]?.name || 'Archival Matte'}
+                        {product.variants[selectedVariant]?.name || 'Matte Finish'}
                       </span>
                     </span>
                     <span className="font-mono text-[10px] text-pearl/70 uppercase tracking-wider">
-                      Museum Archival Grade
+                      Museum Archival & Rigid Metal
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {product.variants.map((v, idx) => {
                       const isSelected = selectedVariant === idx;
-                      const isMatte = v.name.toLowerCase().includes('matte');
+                      const isVarMatte = v.name.toLowerCase().includes('matte');
+                      const isVarGloss = v.name.toLowerCase().includes('gloss');
+                      const isVarAlum =
+                        v.name.toLowerCase().includes('aluminium') ||
+                        v.name.toLowerCase().includes('sublimation') ||
+                        v.name.toLowerCase().includes('metal');
+
+                      let finishPriceLabel = `₹${v.price}`;
+                      let finishDesc = '300 GSM Archival';
+                      let icon = '✦';
+
+                      if (isVarMatte) {
+                        finishDesc = '300 GSM • Smooth Matte';
+                        icon = '✦';
+                        finishPriceLabel = '₹129';
+                      } else if (isVarGloss) {
+                        finishDesc = '300 GSM • Vibrant Lustre (+₹20)';
+                        icon = '✧';
+                        finishPriceLabel = '₹149';
+                      } else if (isVarAlum) {
+                        finishDesc = 'Rigid Aluminium Sheet';
+                        icon = '◆';
+                        if (isSelected && selectedSize) {
+                          const p =
+                            (product.sizePrices as Record<string, number>)?.[selectedSize] ||
+                            (selectedSize === '600x300mm' ? 1640 : selectedSize === '600x1200mm' ? 6200 : 640);
+                          finishPriceLabel = `₹${p}`;
+                        } else {
+                          finishPriceLabel = 'From ₹640';
+                        }
+                      }
+
                       return (
                         <button
                           key={v.id || idx}
                           type="button"
                           onClick={() => setSelectedVariant(idx)}
-                          className={`p-3.5 rounded-xl border text-left flex flex-col gap-1 transition-all relative ${
+                          className={`p-3 rounded-xl border text-left flex flex-col gap-1 transition-all relative ${
                             isSelected
                               ? 'bg-cobalt/15 border-cobalt text-white shadow-lg ring-1 ring-cobalt/50'
                               : 'bg-smoke/10 border-smoke/30 text-pearl hover:bg-smoke/20 hover:border-smoke hover:text-bone'
@@ -553,24 +636,20 @@ export function ProductDetailClient({
                           <div className="flex items-center justify-between">
                             <span className="font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
                               <span className={isSelected ? 'text-cobalt' : 'text-ash'}>
-                                {isMatte ? '✦' : '✧'}
+                                {icon}
                               </span>
-                              <span>
-                                {isMatte ? 'Archival Matte' : 'Metallic Lustre / Gloss'}
-                              </span>
+                              <span>{v.name}</span>
                             </span>
                             {isSelected && (
                               <span className="text-cobalt text-xs font-bold">✓</span>
                             )}
                           </div>
                           <div className="flex items-center justify-between mt-1">
-                            <span className="font-mono text-[11px] text-ash">
-                              {isMatte
-                                ? '300 GSM • Smooth Non-Reflective'
-                                : '310 GSM • Vibrant Lustre Gloss'}
+                            <span className="font-mono text-[10px] text-ash line-clamp-1">
+                              {finishDesc}
                             </span>
-                            <span className="font-mono text-[11px] text-bone font-semibold">
-                              ₹{v.price}
+                            <span className="font-mono text-[11px] text-bone font-semibold shrink-0 ml-1">
+                              {finishPriceLabel}
                             </span>
                           </div>
                         </button>
@@ -594,8 +673,15 @@ export function ProductDetailClient({
             {!isComingSoon && (
               <div className="flex flex-col gap-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-caption text-ash uppercase tracking-widest font-semibold">
-                    Size — <span className="text-bone font-bold">{selectedSize}</span>
+                  <span className="font-mono text-caption text-ash uppercase tracking-widest font-semibold flex items-center gap-2">
+                    <span>
+                      Size — <strong className="text-bone">{selectedSize}</strong>
+                    </span>
+                    {isAluminium && (
+                      <span className="text-[10px] text-cobalt font-mono uppercase bg-cobalt/10 px-1.5 py-0.5 rounded border border-cobalt/30">
+                        Aluminium Sheet
+                      </span>
+                    )}
                   </span>
                   <div className="flex items-center gap-4">
                     <button

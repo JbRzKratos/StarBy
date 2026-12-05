@@ -13,10 +13,12 @@ import type {
   DesignPlacementTarget,
   SavedPlacementItem,
 } from '@/lib/clothing-designs/types';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
+import { getEditionSlugForProduct } from '@/lib/limited-edition/catalog';
 
-// ISR: Cache statically for 60 seconds with on-demand admin revalidation
-export const revalidate = 60;
+// ISR: cached for 300 seconds when visited, or immediately refreshed by the
+// revalidatePath calls in the admin product actions.
+export const revalidate = 300;
 
 interface ProductPageProps {
   params: { category: string; slug: string };
@@ -68,6 +70,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   const product = await getLiveProductBySlug(params.slug);
   if (!product) return notFound();
+  const editionSlug = await getEditionSlugForProduct(product.id, product.slug);
+  if (editionSlug) redirect(`/limited-edition/${editionSlug}`);
 
   const clothingDesignRaw = getDesignById(product.id) || getDesignById(product.slug) || null;
 

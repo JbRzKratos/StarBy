@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { Prisma } from '@prisma/client';
 import { assertAdmin, assertStaff } from './auth';
@@ -215,6 +215,7 @@ export async function updateProductPrice(
   revalidatePath('/admin/products');
   revalidatePath(`/admin/products/${productId}/edit`);
   revalidatePath('/products');
+  revalidateTag('clothing-catalog');
   revalidatePath('/products/[category]', 'page');
   revalidatePath('/products/[category]/[slug]', 'page');
   revalidatePath('/wall-studio');
@@ -252,6 +253,7 @@ export async function updateVariantPrice(variantId: string, newPrice: number) {
   revalidatePath('/admin/products');
   revalidatePath(`/admin/products/${updatedVariant.productId}/edit`);
   revalidatePath('/products');
+  revalidateTag('clothing-catalog');
   revalidatePath('/products/[category]', 'page');
   revalidatePath('/products/[category]/[slug]', 'page');
   revalidatePath('/wall-studio');
@@ -323,6 +325,7 @@ export async function batchUpdateCategoryPrice(
   invalidateProductsCache();
   revalidatePath('/admin/products');
   revalidatePath('/products');
+  revalidateTag('clothing-catalog');
   revalidatePath('/products/[category]', 'page');
   revalidatePath('/products/[category]/[slug]', 'page');
   revalidatePath('/wall-studio');
@@ -361,6 +364,7 @@ export async function deleteProduct(productId: string) {
   invalidateProductsCache();
   revalidatePath('/admin/products');
   revalidatePath('/products');
+  revalidateTag('clothing-catalog');
   revalidatePath('/products/[category]', 'page');
   revalidatePath('/products/[category]/[slug]', 'page');
   revalidatePath('/api/products');
@@ -413,6 +417,7 @@ export async function createProduct(data: {
   invalidateProductsCache();
   revalidatePath('/admin/products');
   revalidatePath('/products');
+  revalidateTag('clothing-catalog');
   revalidatePath('/products/[category]', 'page');
   revalidatePath('/products/[category]/[slug]', 'page');
   revalidatePath('/magazine');
@@ -481,6 +486,7 @@ export async function updateProduct(
   revalidatePath('/admin/products');
   revalidatePath(`/admin/products/${productId}/edit`);
   revalidatePath('/products');
+  revalidateTag('clothing-catalog');
   revalidatePath('/products/[category]', 'page');
   revalidatePath('/products/[category]/[slug]', 'page');
   revalidatePath('/magazine');
@@ -521,6 +527,7 @@ export async function updateProductSizePricingAndStock(
   revalidatePath('/admin/products');
   revalidatePath(`/admin/products/${productId}/edit`);
   revalidatePath('/products');
+  revalidateTag('clothing-catalog');
   revalidatePath('/products/[category]', 'page');
   revalidatePath('/products/[category]/[slug]', 'page');
   revalidatePath('/api/products/prices');
@@ -596,6 +603,7 @@ export async function updateProductName(productId: string, newName: string) {
   revalidatePath('/admin/products');
   revalidatePath(`/admin/products/${productId}/edit`);
   revalidatePath('/products');
+  revalidateTag('clothing-catalog');
   revalidatePath('/products/[category]', 'page');
   revalidatePath('/products/[category]/[slug]', 'page');
   revalidatePath('/api/products');
@@ -624,6 +632,7 @@ export async function createVariant(data: {
   revalidatePath(`/admin/products/${data.productId}/edit`);
   revalidatePath('/admin/products');
   revalidatePath('/products');
+  revalidateTag('clothing-catalog');
   revalidatePath('/products/[category]', 'page');
   revalidatePath('/products/[category]/[slug]', 'page');
   revalidatePath('/api/products');
@@ -656,6 +665,7 @@ export async function updateVariant(
   revalidatePath('/admin/products');
   revalidatePath(`/admin/products/${variant.productId}/edit`);
   revalidatePath('/products');
+  revalidateTag('clothing-catalog');
   revalidatePath('/products/[category]', 'page');
   revalidatePath('/products/[category]/[slug]', 'page');
   revalidatePath('/api/products');
@@ -677,6 +687,7 @@ export async function deleteVariant(variantId: string) {
     revalidatePath(`/admin/products/${existing.productId}/edit`);
   }
   revalidatePath('/products');
+  revalidateTag('clothing-catalog');
   revalidatePath('/products/[category]', 'page');
   revalidatePath('/products/[category]/[slug]', 'page');
   revalidatePath('/api/products');

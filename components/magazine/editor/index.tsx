@@ -28,6 +28,7 @@ import { CanvasWorkspace } from './canvas-workspace';
 import { RightInspector } from './right-inspector';
 import { ContextMenu } from './context-menu';
 import { PublicationPreviewer } from '@/components/magazine/publication-previewer';
+import { getPageThumbnail } from '@/lib/magazine/thumbnails';
 import { PreflightModal } from '@/components/magazine/preflight-modal';
 import { useCartStore } from '@/lib/stores/cart-store';
 import { MobileTopBar } from './mobile-top-bar';
@@ -810,14 +811,17 @@ export function MagazineEditor({ initialDocument, templateId }: MagazineEditorPr
       console.warn('Could not generate or upload print PDF in editor:', pdfErr);
     }
 
+    const coverThumbnail = getPageThumbnail(doc.pages[0], doc, 0);
+    const resolvedVariantId = doc.templateId
+      ? `var_${doc.templateId}_a4`
+      : 'v_mag_12p';
+
     addItem({
       productId: doc.templateId || 'prod_mag_01',
-      variantId: `v_${doc.templateId || 'mag'}_12p`,
+      variantId: resolvedVariantId,
       name: `${resolvedName} · ${doc.title || 'Custom Edition'}`,
       price: itemPrice,
-      image:
-        doc.pages[0]?.elements?.find((e) => e.type === 'image')?.content ||
-        '/templates/canva/fashion-1/thumbnail.webp',
+      image: coverThumbnail,
       quantity: 1,
       size: 'A4 Portrait',
       customization: {
@@ -828,9 +832,7 @@ export function MagazineEditor({ initialDocument, templateId }: MagazineEditorPr
         coverFinish: doc.coverFinish,
         paperWeight: doc.paperWeight,
         bindingType: doc.bindingType,
-        thumbnail:
-          doc.pages[0]?.elements?.find((e) => e.type === 'image')?.content ||
-          '/templates/canva/fashion-1/thumbnail.webp',
+        thumbnail: coverThumbnail,
         printPdfUrl: printPdfUrl || undefined,
         designFileUrl: printPdfUrl || undefined,
         document: doc,

@@ -53,13 +53,16 @@ export async function GET(_request: Request, { params }: { params: { id: string 
       });
     }
 
-    const pdfBuffer = await generateInvoicePdf(order);
+    const format = searchParams.get('format') === 'a4' ? 'a4' : 'thermal';
+    const pdfBuffer = await generateInvoicePdf(order, { format });
+    const disposition = searchParams.get('print') === '1' ? 'inline' : 'attachment';
 
     return new NextResponse(new Uint8Array(pdfBuffer), {
       status: 200,
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="invoice-${order.publicOrderId || order.id}.pdf"`,
+        'Content-Disposition': `${disposition}; filename="invoice-${order.publicOrderId || order.id}.pdf"`,
+        'Cache-Control': 'no-store',
       },
     });
   } catch (error) {

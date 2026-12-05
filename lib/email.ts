@@ -1484,3 +1484,253 @@ export async function sendOrderDeliveredEmail(
     return false;
   }
 }
+
+/**
+ * ─────────────────────────────────────────────────────────────────────────────
+ * NEW MEMBER WELCOME / REGISTRATION CONFIRMATION EMAIL
+ * Dark luxury aesthetic matching Fregoro Studios branding
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+export async function sendWelcomeMemberEmail(toEmail: string, name?: string) {
+  if (!process.env.RESEND_API_KEY) {
+    console.warn('RESEND_API_KEY not configured, skipping welcome email to:', toEmail);
+    return false;
+  }
+
+  const safeName = escapeHtml(name || 'Member');
+  const siteUrl = getBaseUrl();
+
+  try {
+    await resend.emails.send({
+      from: DEFAULT_FROM,
+      to: [toEmail],
+      replyTo: BUSINESS_EMAIL,
+      subject: `Welcome to the Collective, ${safeName} ✦ Fregoro Studios`,
+      html: `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to Fregoro Studios</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #090A10; color: #F5F1EA; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.5;">
+  <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #090A10; min-height: 100vh;">
+    <tr>
+      <td align="center" style="padding: 30px 12px 50px 12px;">
+        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #11131B; border: 1px solid rgba(245, 241, 234, 0.12); border-radius: 16px; overflow: hidden; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);">
+          
+          <!-- Header -->
+          <tr>
+            <td style="padding: 40px 30px 25px 30px; text-align: center; background: radial-gradient(circle at 50% 0%, rgba(237, 149, 24, 0.15) 0%, rgba(17, 19, 27, 0) 70%), #11131B; border-bottom: 1px solid rgba(245, 241, 234, 0.08);">
+              <div style="letter-spacing: 5px; font-size: 11px; text-transform: uppercase; color: #ED9518; font-weight: 700; margin-bottom: 10px;">
+                ✦ F R E G O R O &nbsp; S T U D I O S ✦
+              </div>
+              <h1 style="margin: 0 0 8px 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px; color: #F5F1EA;">
+                Welcome to the Collective
+              </h1>
+              <p style="margin: 0; font-size: 12px; color: #9E9EA7; letter-spacing: 1.5px; text-transform: uppercase;">
+                YOUR STORY, ENGINEERED INTO DESIGN OBJECTS
+              </p>
+            </td>
+          </tr>
+
+          <!-- Content -->
+          <tr>
+            <td style="padding: 32px 30px 24px 30px;">
+              <p style="font-size: 16px; color: #F5F1EA; margin: 0 0 16px 0;">
+                Greetings <strong>${safeName}</strong>,
+              </p>
+              <p style="font-size: 14px; line-height: 1.6; color: #C7C7CC; margin: 0 0 24px 0;">
+                Your account is confirmed and active. You are now part of a creative collective dedicated to uncompromising craftsmanship, architectural silhouettes, and gallery-scale wall art.
+              </p>
+
+              <!-- Studio Features Grid -->
+              <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin-bottom: 24px;">
+                <tr>
+                  <td style="padding: 14px 16px; background-color: #171924; border: 1px solid rgba(245, 241, 234, 0.08); border-radius: 10px; margin-bottom: 10px; display: block;">
+                    <div style="color: #ED9518; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">
+                      ✦ 3D Garment Studio
+                    </div>
+                    <div style="color: #9E9EA7; font-size: 13px; line-height: 1.4;">
+                      Interactive 60 FPS 3D canvas for custom tees and heavyweight fleece hoodies.
+                    </div>
+                  </td>
+                </tr>
+                <tr><td style="height: 10px;"></td></tr>
+                <tr>
+                  <td style="padding: 14px 16px; background-color: #171924; border: 1px solid rgba(245, 241, 234, 0.08); border-radius: 10px; margin-bottom: 10px; display: block;">
+                    <div style="color: #4ade80; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">
+                      ✦ Split Wall Art Atelier
+                    </div>
+                    <div style="color: #9E9EA7; font-size: 13px; line-height: 1.4;">
+                      Upload any image and split it across 3 to 5 multi-panel continuous stepped or mosaic prints.
+                    </div>
+                  </td>
+                </tr>
+                <tr><td style="height: 10px;"></td></tr>
+                <tr>
+                  <td style="padding: 14px 16px; background-color: #171924; border: 1px solid rgba(245, 241, 234, 0.08); border-radius: 10px; display: block;">
+                    <div style="color: #60a5fa; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">
+                      ✦ Curated Magazine Studio
+                    </div>
+                    <div style="color: #9E9EA7; font-size: 13px; line-height: 1.4;">
+                      Bespoke editorial publications crafted in multiples of 4 archival pages.
+                    </div>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Action Button -->
+              <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin: 32px 0 20px 0;">
+                <tr>
+                  <td align="center">
+                    <a href="${siteUrl}" style="display: inline-block; background-color: #0057FF; color: #FFFFFF; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; padding: 16px 36px; border-radius: 10px; text-decoration: none; box-shadow: 0 4px 15px rgba(0, 87, 255, 0.4);">
+                      EXPLORE THE STUDIO →
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding: 24px 30px; text-align: center; background-color: #0E0F16; border-top: 1px solid rgba(245, 241, 234, 0.08); font-size: 12px; color: #6E6E78;">
+              <p style="margin: 0 0 8px 0; color: #9E9EA7;">
+                ${BUSINESS_ADDRESS_NAME} · ${BUSINESS_FULL_ADDRESS}
+              </p>
+              <p style="margin: 0;">
+                Questions? Reply to this email or reach us at <a href="mailto:${BUSINESS_EMAIL}" style="color: #ED9518; text-decoration: none;">${BUSINESS_EMAIL}</a>
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+      `,
+    });
+    return true;
+  } catch (error) {
+    console.error('Failed to send welcome member email:', error);
+    return false;
+  }
+}
+
+/**
+ * ─────────────────────────────────────────────────────────────────────────────
+ * PASSWORD RESET CUSTOM EMAIL
+ * Aesthetic dark luxury security email with direct token link
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+export async function sendPasswordResetCustomEmail(toEmail: string, resetLink: string, name?: string) {
+  if (!process.env.RESEND_API_KEY) {
+    console.warn('RESEND_API_KEY not configured, skipping password reset email to:', toEmail);
+    return false;
+  }
+
+  const safeName = escapeHtml(name || 'Member');
+  const safeResetLink = toAbsoluteUrl(resetLink);
+
+  try {
+    await resend.emails.send({
+      from: DEFAULT_FROM,
+      to: [toEmail],
+      replyTo: BUSINESS_EMAIL,
+      subject: `Reset Your Fregoro Studios Password ✦ Security Link`,
+      html: `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reset Your Password</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #090A10; color: #F5F1EA; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.5;">
+  <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #090A10; min-height: 100vh;">
+    <tr>
+      <td align="center" style="padding: 30px 12px 50px 12px;">
+        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #11131B; border: 1px solid rgba(245, 241, 234, 0.12); border-radius: 16px; overflow: hidden; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);">
+          
+          <!-- Header -->
+          <tr>
+            <td style="padding: 40px 30px 25px 30px; text-align: center; background: radial-gradient(circle at 50% 0%, rgba(237, 149, 24, 0.15) 0%, rgba(17, 19, 27, 0) 70%), #11131B; border-bottom: 1px solid rgba(245, 241, 234, 0.08);">
+              <div style="letter-spacing: 5px; font-size: 11px; text-transform: uppercase; color: #ED9518; font-weight: 700; margin-bottom: 10px;">
+                ✦ F R E G O R O &nbsp; S T U D I O S ✦
+              </div>
+              <h1 style="margin: 0 0 8px 0; font-size: 26px; font-weight: 700; letter-spacing: -0.5px; color: #F5F1EA;">
+                Password Reset Request
+              </h1>
+              <p style="margin: 0; font-size: 12px; color: #9E9EA7; letter-spacing: 1.5px; text-transform: uppercase;">
+                ACCOUNT SECURITY &amp; CREDENTIALS
+              </p>
+            </td>
+          </tr>
+
+          <!-- Content -->
+          <tr>
+            <td style="padding: 32px 30px 24px 30px;">
+              <p style="font-size: 16px; color: #F5F1EA; margin: 0 0 16px 0;">
+                Hello <strong>${safeName}</strong>,
+              </p>
+              <p style="font-size: 14px; line-height: 1.6; color: #C7C7CC; margin: 0 0 24px 0;">
+                We received a request to reset the password for your Fregoro Studios account (<strong>${escapeHtml(toEmail)}</strong>). Click the secure link below to set a new password:
+              </p>
+
+              <!-- Action Button -->
+              <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin: 28px 0;">
+                <tr>
+                  <td align="center">
+                    <a href="${safeResetLink}" style="display: inline-block; background-color: #ED9518; color: #000000; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; padding: 16px 36px; border-radius: 10px; text-decoration: none; box-shadow: 0 4px 15px rgba(237, 149, 24, 0.35);">
+                      SET NEW PASSWORD →
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Security Notice -->
+              <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #171924; border: 1px solid rgba(245, 241, 234, 0.08); border-radius: 10px; margin-top: 24px;">
+                <tr>
+                  <td style="padding: 16px 18px;">
+                    <div style="color: #E5C287; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">
+                      🔒 Security Notice
+                    </div>
+                    <div style="color: #9E9EA7; font-size: 12px; line-height: 1.5;">
+                      This link is single-use and will expire in 60 minutes. If you did not request a password reset, you can safely ignore this email — your account remains completely secure.
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding: 24px 30px; text-align: center; background-color: #0E0F16; border-top: 1px solid rgba(245, 241, 234, 0.08); font-size: 12px; color: #6E6E78;">
+              <p style="margin: 0 0 8px 0; color: #9E9EA7;">
+                ${BUSINESS_ADDRESS_NAME} · ${BUSINESS_FULL_ADDRESS}
+              </p>
+              <p style="margin: 0;">
+                Security helpline: <a href="mailto:${BUSINESS_EMAIL}" style="color: #ED9518; text-decoration: none;">${BUSINESS_EMAIL}</a>
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+      `,
+    });
+    return true;
+  } catch (error) {
+    console.error('Failed to send password reset email:', error);
+    return false;
+  }
+}

@@ -5,6 +5,7 @@ import Image from 'next/image';
 import type { MagazineDocument, MagazinePage } from '@/types/magazine';
 import { PAGE_DIMENSIONS, DEFAULT_PAGE_DIMENSION } from '@/types/magazine';
 import { runPreflightCheck } from '@/lib/magazine/preflight';
+import { getPageThumbnail } from '@/lib/magazine/thumbnails';
 
 interface PublicationPreviewerProps {
   document: MagazineDocument;
@@ -298,18 +299,34 @@ export function PublicationPreviewer({
           </span>
 
           <div className="flex items-center gap-2">
-            {spreads.map((s, idx) => (
-              <button
-                key={s.label}
-                onClick={() => setCurrentSpreadIndex(idx)}
-                className={`w-7 h-9 rounded border transition-all ${
-                  currentSpreadIndex === idx
-                    ? 'border-[#0057FF] bg-[#0057FF]/30 scale-110'
-                    : 'border-[#F5F1EA]/20 bg-[#1A1A1E] opacity-50 hover:opacity-100'
-                }`}
-                title={s.label}
-              />
-            ))}
+            {spreads.map((s, idx) => {
+              const previewPage = s.right || s.left;
+              const thumbSrc = previewPage ? getPageThumbnail(previewPage, doc, idx) : '';
+
+              return (
+                <button
+                  key={s.label}
+                  onClick={() => setCurrentSpreadIndex(idx)}
+                  className={`w-7 h-9 rounded border relative overflow-hidden transition-all flex items-center justify-center bg-[#1A1A1E] ${
+                    currentSpreadIndex === idx
+                      ? 'border-[#0057FF] ring-2 ring-[#0057FF] scale-110'
+                      : 'border-[#F5F1EA]/20 opacity-60 hover:opacity-100'
+                  }`}
+                  title={s.label}
+                >
+                  {thumbSrc ? (
+                    <img
+                      src={thumbSrc}
+                      alt={s.label}
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span className="text-[8px] font-mono text-white/50">{idx + 1}</span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 

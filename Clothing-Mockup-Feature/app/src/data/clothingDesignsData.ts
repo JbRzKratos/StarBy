@@ -3041,8 +3041,8 @@ export const CURATED_CLOTHING_DESIGNS: CuratedClothingDesign[] = [
         "fileName": "Back.png",
         "suggestedPlacement": "back-center",
         "colorHint": "any",
-        "previewUrl": "/api/clothing-designs/design-080/preview?artId=art-1&type=thumbnail&v=v3",
-        "studioPreviewUrl": "/api/clothing-designs/design-080/preview?artId=art-1&type=studio&v=v3"
+        "previewUrl": "/api/clothing-designs/design-080/preview?artId=art-1&type=thumbnail&v=v4",
+        "studioPreviewUrl": "/api/clothing-designs/design-080/preview?artId=art-1&type=studio&v=v4"
       },
       {
         "id": "art-2",
@@ -3050,13 +3050,13 @@ export const CURATED_CLOTHING_DESIGNS: CuratedClothingDesign[] = [
         "fileName": "Front.png",
         "suggestedPlacement": "front-center",
         "colorHint": "any",
-        "previewUrl": "/api/clothing-designs/design-080/preview?artId=art-2&type=thumbnail&v=v3",
-        "studioPreviewUrl": "/api/clothing-designs/design-080/preview?artId=art-2&type=studio&v=v3"
+        "previewUrl": "/api/clothing-designs/design-080/preview?artId=art-2&type=thumbnail&v=v4",
+        "studioPreviewUrl": "/api/clothing-designs/design-080/preview?artId=art-2&type=studio&v=v4"
       }
     ],
     "defaultArtworkId": "art-2",
-    "previewUrl": "/api/clothing-designs/design-080/preview?artId=art-2&type=thumbnail&v=v3",
-    "studioPreviewUrl": "/api/clothing-designs/design-080/preview?artId=art-2&type=studio&v=v3"
+    "previewUrl": "/api/clothing-designs/design-080/preview?artId=art-2&type=thumbnail&v=v4",
+    "studioPreviewUrl": "/api/clothing-designs/design-080/preview?artId=art-2&type=studio&v=v4"
   },
   {
     "id": "design-081",

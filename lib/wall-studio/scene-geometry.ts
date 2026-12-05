@@ -1,11 +1,13 @@
 import type { WallLayoutData } from './types';
 
+export const WALL_BACKGROUND_COLOR = '#121214';
+
 /** One frontal room coordinate system. The photograph is never independently cropped. */
 export const ROOM_SCENE = {
   src: '/images/wall-studio/charcoal-desk.webp',
   width: 1536,
   height: 1024,
-  wallArea: { x: 0.12, y: 0.08, width: 0.76, height: 0.55 },
+  wallArea: { x: 0.05, y: 0.04, width: 0.90, height: 0.76 },
 } as const;
 
 export function getCompositionBounds(layout: WallLayoutData) {
@@ -20,11 +22,11 @@ export function getRoomCompositionBox(layout: WallLayoutData) {
   const bounds = getCompositionBounds(layout);
   const area = ROOM_SCENE.wallArea;
   const roomAspect = ROOM_SCENE.width / ROOM_SCENE.height;
-  // A shared physical scale for small walls; larger walls zoom out to stay in the safe area.
+  // Dynamically scale wall setups to prominently fill the exhibition space above the desk
+  const fillFactor = 0.94;
   const roomWidthMm = Math.max(
-    2600,
-    (bounds.width * layout.wallWidthMm) / area.width,
-    (bounds.height * layout.wallHeightMm * roomAspect) / area.height,
+    (bounds.width * layout.wallWidthMm) / (area.width * fillFactor),
+    (bounds.height * layout.wallHeightMm * roomAspect) / (area.height * fillFactor),
   );
   const width = layout.wallWidthMm / roomWidthMm;
   const height = (layout.wallHeightMm * roomAspect) / roomWidthMm;

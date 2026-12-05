@@ -33,8 +33,6 @@ export function WallToolbar() {
     shuffle,
     resetWall,
     themeFill,
-    cleanWallColor,
-    setCleanWallColor,
   } = useWallStudioStore();
   const cartCount = useCartStore((state) =>
     state.items.reduce((sum, item) => sum + item.quantity, 0),
@@ -194,16 +192,6 @@ export function WallToolbar() {
                   ))}
                 </select>
               </label>
-              <div className="my-3 flex items-center justify-between">
-                <span className="text-[10px] text-white/45">Focus wall shade</span>
-                <input
-                  type="color"
-                  value={cleanWallColor}
-                  onChange={(event) => setCleanWallColor(event.target.value)}
-                  aria-label="Focus wall shade"
-                  className="h-7 w-7 cursor-pointer rounded"
-                />
-              </div>
               <button
                 type="button"
                 onClick={() => {

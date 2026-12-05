@@ -664,6 +664,10 @@ export function getCuratedPlacement(
 /**
  * Save calibrated placement for a design on a specific garment.
  */
+// Debounce timer and payload batching for server API persistence
+let _serverSyncTimer: ReturnType<typeof setTimeout> | null = null;
+let _pendingServerPayloads: Record<string, any> = {};
+
 export function saveCuratedPlacement(
   designId: string,
   garmentId: string,
@@ -739,14 +743,36 @@ export function saveCuratedPlacement(
           };
         }
 
-        fetch('/api/clothing-designs/save-placement', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify(payload),
-        }).catch((err) => {
-          console.warn('[CuratedPlacements] Server persistence notice:', err);
-        });
+        const batchKey = `${designId}__${garmentKey}`;
+        if (!_pendingServerPayloads[batchKey]) {
+          _pendingServerPayloads[batchKey] = payload;
+        } else {
+          _pendingServerPayloads[batchKey] = {
+            ..._pendingServerPayloads[batchKey],
+            ...payload,
+            placements: {
+              ...(_pendingServerPayloads[batchKey].placements || {}),
+              ...(payload.placements || {}),
+            },
+          };
+        }
+
+        if (_serverSyncTimer) clearTimeout(_serverSyncTimer);
+        _serverSyncTimer = setTimeout(() => {
+          const toSend = Object.values(_pendingServerPayloads);
+          _pendingServerPayloads = {};
+          _serverSyncTimer = null;
+          toSend.forEach((p) => {
+            fetch('/api/clothing-designs/save-placement', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'include',
+              body: JSON.stringify(p),
+            }).catch((err) => {
+              console.warn('[CuratedPlacements] Server persistence notice:', err);
+            });
+          });
+        }, 350);
       } catch {
         /* ignore fetch error */
       }

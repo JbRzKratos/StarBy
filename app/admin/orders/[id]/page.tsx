@@ -1,3 +1,4 @@
+import { isEditionStockId } from '@/lib/limited-edition/shared';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { OrderDetailClient } from '@/components/admin/orders/order-detail-client';
@@ -55,7 +56,7 @@ export default async function OrderDetailPage({ params }: PageProps) {
       id: item.id,
       productName: item.productNameSnapshot || product?.name || 'Product',
       productSlug: product?.slug || '',
-      variantName: variant?.name || item.variantId || '',
+      variantName: isEditionStockId(item.variantId) ? item.skuSnapshot || '' : variant?.name || item.variantId || '',
       variantColor: variant?.color || '',
       variantColorHex: variant?.colorHex || '#ccc',
       variantImage: variant?.images?.[0] || null,

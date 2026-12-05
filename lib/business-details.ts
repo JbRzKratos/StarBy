@@ -48,8 +48,10 @@ export function parseShippingAddress(
     user?.fullName ||
     'Valued Customer';
 
-  const streetLine1 = addr.street || addr.addressLine1 || addr.address || '';
-  const streetLine2 = addr.addressLine2 || addr.landmark || '';
+  const streetLine1 =
+    addr.streetLine1 || addr.street || addr.addressLine1 || addr.address || '';
+  const streetLine2 =
+    addr.streetLine2 || addr.addressLine2 || addr.landmark || '';
   const city = addr.city || addr.town || '';
   const state = addr.state || '';
   const zip = addr.zip || addr.pincode || addr.postalCode || '';

@@ -108,8 +108,8 @@ export async function seedTest1RsProducts() {
       tags: ['posters', 'test-1rs', 'featured'],
       sizes: ['12x18 inches (A3)', '18x24 inches (A2)', '24x36 inches (A1)'],
       variants: [
-        { id: 'var_poster_test_matte', name: 'Archival Matte (300 GSM)', color: 'natural', colorHex: '#F5F1EA', price: 1, inStock: true, stockQuantity: 9999, images: ['/images/hero/posters.webp'] },
-        { id: 'var_poster_test_lustre', name: 'Metallic Lustre (310 GSM)', color: 'lustre', colorHex: '#E2E8F0', price: 1, inStock: true, stockQuantity: 9999, images: ['/images/hero/posters.webp'] },
+        { id: 'var_poster_test_matte', name: 'Archival Matte (300 GSM)', color: 'natural', colorHex: '#F5F1EA', price: 1, inStock: true, stockQuantity: 9999, images: ['https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Fregoro_Studios_Batman_standing_on_Gothams_highest_rooftop_duri_33c23a87-b982-4d38-a47f-af0c820e944e.webp'] },
+        { id: 'var_poster_test_lustre', name: 'Metallic Lustre (310 GSM)', color: 'lustre', colorHex: '#E2E8F0', price: 1, inStock: true, stockQuantity: 9999, images: ['https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Fregoro_Studios_Batman_standing_on_Gothams_highest_rooftop_duri_33c23a87-b982-4d38-a47f-af0c820e944e.webp'] },
       ],
     },
 

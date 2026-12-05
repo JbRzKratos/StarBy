@@ -47,6 +47,7 @@ export interface CashfreeOrderRequest {
     notify_url?: string;
   };
   order_note?: string;
+  order_expiry_time?: string;
 }
 
 export interface CashfreeOrderResponse {
@@ -115,7 +116,7 @@ export interface CashfreePaymentEntity {
 
 // ─── Get Order Status (Server-side verification) ────────────────────────────
 
-export async function getCashfreeOrderStatus(orderId: string): Promise<CashfreePaymentStatus> {
+export async function getCashfreeOrderStatus(orderId: string, signal?: AbortSignal): Promise<CashfreePaymentStatus> {
   const { appId, secretKey, baseUrl } = getCashfreeConfig();
 
   const response = await fetch(`${baseUrl}/orders/${orderId}`, {
@@ -126,6 +127,7 @@ export async function getCashfreeOrderStatus(orderId: string): Promise<CashfreeP
       'x-api-version': CASHFREE_API_VERSION,
     },
     cache: 'no-store',
+    signal,
   });
 
   if (!response.ok) {
@@ -138,7 +140,10 @@ export async function getCashfreeOrderStatus(orderId: string): Promise<CashfreeP
 
 // ─── Get Order Payments (All transaction attempts) ──────────────────────────
 
-export async function getCashfreeOrderPayments(orderId: string): Promise<CashfreePaymentEntity[]> {
+export async function getCashfreeOrderPayments(
+  orderId: string,
+  options?: { strict?: boolean; signal?: AbortSignal },
+): Promise<CashfreePaymentEntity[]> {
   const { appId, secretKey, baseUrl } = getCashfreeConfig();
 
   const response = await fetch(`${baseUrl}/orders/${orderId}/payments`, {
@@ -149,10 +154,12 @@ export async function getCashfreeOrderPayments(orderId: string): Promise<Cashfre
       'x-api-version': CASHFREE_API_VERSION,
     },
     cache: 'no-store',
+    signal: options?.signal,
   });
 
   if (!response.ok) {
     const errorText = await response.text();
+    if (options?.strict) throw new Error(`Cashfree order payments check failed ${response.status}: ${errorText}`);
     console.warn(`Cashfree order payments check failed ${response.status}: ${errorText}`);
     return [];
   }

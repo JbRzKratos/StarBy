@@ -1,3 +1,4 @@
+import { isEditionStockId } from '@/lib/limited-edition/shared';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import {
@@ -170,8 +171,11 @@ export async function POST(request: Request) {
     const cfStatus = cfStatusResult.status === 'fulfilled' ? cfStatusResult.value : null;
     const payments = paymentsResult.status === 'fulfilled' ? paymentsResult.value : [];
 
+    const hasEditionItems = order.items.some((item) => isEditionStockId(item.variantId));
+
     // Helper to safely mark order as cancelled if unpaid
     const cancelOrderIfUnpaid = async (note: string) => {
+      if (hasEditionItems) return;
       try {
         const fresh = await prisma.order.findUnique({
           where: { id: order.id },
@@ -208,15 +212,17 @@ export async function POST(request: Request) {
       const paymentId =
         successfulPayment?.cf_payment_id?.toString() || cfStatus?.cf_order_id?.toString() || null;
 
-      await prisma.$transaction(async (tx) => {
-        await tx.order.update({
-          where: { id: order.id },
+      const newlyPaid = await prisma.$transaction(async (tx) => {
+        const updated = await tx.order.updateMany({
+          where: { id: order.id, ...(hasEditionItems ? { paymentStatus: { not: 'paid' } } : {}) },
           data: {
             paymentStatus: 'paid',
             paymentGatewayPaymentId: paymentId,
             status: 'placed',
           },
         });
+
+        if (!updated.count) return false;
 
         await tx.orderStatusHistory.create({
           data: {
@@ -229,7 +235,7 @@ export async function POST(request: Request) {
         });
 
         for (const item of order.items) {
-          if (item.variantId && item.variantId !== 'default') {
+          if (item.variantId && item.variantId !== 'default' && !isEditionStockId(item.variantId)) {
             await tx.productVariant.updateMany({
               where: { id: item.variantId, stockQuantity: { gt: 0 } },
               data: { stockQuantity: { decrement: item.quantity } },
@@ -243,7 +249,18 @@ export async function POST(request: Request) {
             data: { usageCount: { increment: 1 } },
           });
         }
+        return true;
       });
+      if (!newlyPaid) {
+        return NextResponse.json({
+          success: true,
+          message: 'Payment already verified',
+          orderId: order.id,
+          publicOrderId: order.publicOrderId,
+          amount: order.total,
+          status: 'paid',
+        });
+      }
 
       // Send confirmation notifications (outside transaction, non-blocking)
       try {
@@ -251,7 +268,7 @@ export async function POST(request: Request) {
         const mappedItems = order.items.map((item) => ({
           id: item.id,
           name: item.productNameSnapshot || `Product #${item.productId}`,
-          variant: item.variantId,
+          variant: isEditionStockId(item.variantId) ? item.skuSnapshot || '' : item.variantId,
           size: item.size,
           quantity: item.quantity,
           unitPrice: item.unitPrice ?? (item.totalPrice ? item.totalPrice / item.quantity : 0),

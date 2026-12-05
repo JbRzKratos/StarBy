@@ -6,6 +6,7 @@ import {
   findPanelAtUV,
   type GarmentPanel3D,
 } from '../../engine/3d/garmentPanels';
+import { TextureCompositor3D } from '../../engine/3d/textureCompositor';
 
 interface UVCanvasEditor3DProps {
   garmentConfig: Garment3DConfig;
@@ -30,6 +31,8 @@ interface UVCanvasEditor3DProps {
   isDesignerMode?: boolean;
   isCuratedDesign?: boolean;
   onSavePlacement?: () => void;
+  compositor?: TextureCompositor3D | null;
+  garmentColor?: string;
 }
 
 type InteractionMode = 'none' | 'pan' | 'drag-art' | 'scale-art' | 'rotate-art';
@@ -57,6 +60,8 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
   isDesignerMode = false,
   isCuratedDesign = false,
   onSavePlacement,
+  compositor,
+  garmentColor,
 }) => {
   const [justSaved, setJustSaved] = useState<boolean>(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -71,6 +76,28 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
   // Zoom and Pan in UV canvas
   const [zoom, setZoom] = useState<number>(1.0);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+
+  // 60FPS Drag & Pan Performance Refs
+  const panRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const liveLayerRef = useRef<ArtworkLayer3D | null>(null);
+  const pendingUpdatesRef = useRef<Partial<ArtworkLayer3D> | null>(null);
+  const rafIdRef = useRef<number | null>(null);
+  const checkerPatternRef = useRef<CanvasPattern | null>(null);
+
+  // Sync panRef with pan state
+  useEffect(() => {
+    panRef.current = pan;
+  }, [pan]);
+
+  // Cancel any scheduled animation frame on unmount
+  useEffect(() => {
+    return () => {
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+    };
+  }, []);
 
   // Display toggles
   const [showWireframe, setShowWireframe] = useState<boolean>(true);
@@ -174,6 +201,24 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
     }
 
     checkerCanvasRef.current = canvas;
+
+    // Fast-path background pattern: 32x32 repeating tile
+    const tileCanvas = document.createElement('canvas');
+    tileCanvas.width = 32;
+    tileCanvas.height = 32;
+    const tCtx = tileCanvas.getContext('2d');
+    if (tCtx) {
+      tCtx.fillStyle = '#11141e';
+      tCtx.fillRect(0, 0, 32, 32);
+      tCtx.fillStyle = '#191f2e';
+      tCtx.fillRect(0, 0, 16, 16);
+      tCtx.fillRect(16, 16, 16, 16);
+      const tempCanvas = document.createElement('canvas');
+      const tempCtx = tempCanvas.getContext('2d');
+      if (tempCtx) {
+        checkerPatternRef.current = tempCtx.createPattern(tileCanvas, 'repeat');
+      }
+    }
   }, []);
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -267,24 +312,28 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
   // ───────────────────────────────────────────────────────────────────────────
   // 5. Coordinate Transforms
   // ───────────────────────────────────────────────────────────────────────────
-  const getTransform = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return { left: 0, top: 0, size: 400 };
+  const getTransform = useCallback(
+    (customPan?: { x: number; y: number }) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return { left: 0, top: 0, size: 400 };
 
-    const w = canvas.width;
-    const h = canvas.height;
-    const baseSize = Math.min(w, h) * 0.92;
-    const size = baseSize * zoom;
+      const w = canvas.width;
+      const h = canvas.height;
+      const baseSize = Math.min(w, h) * 0.92;
+      const size = baseSize * zoom;
 
-    const left = (w - size) / 2 + pan.x;
-    const top = (h - size) / 2 + pan.y;
+      const p = customPan || panRef.current;
+      const left = (w - size) / 2 + p.x;
+      const top = (h - size) / 2 + p.y;
 
-    return { left, top, size };
-  }, [zoom, pan]);
+      return { left, top, size };
+    },
+    [zoom]
+  );
 
   const _screenToUV = useCallback(
-    (sx: number, sy: number): [number, number] => {
-      const { left, top, size } = getTransform();
+    (sx: number, sy: number, customPan?: { x: number; y: number }): [number, number] => {
+      const { left, top, size } = getTransform(customPan);
       const u = (sx - left) / size;
       const v = (sy - top) / size;
       return [u, v];
@@ -294,8 +343,8 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
   void _screenToUV;
 
   const uvToScreen = useCallback(
-    (u: number, v: number): [number, number] => {
-      const { left, top, size } = getTransform();
+    (u: number, v: number, customPan?: { x: number; y: number }): [number, number] => {
+      const { left, top, size } = getTransform(customPan);
       const sx = left + u * size;
       const sy = top + v * size;
       return [sx, sy];
@@ -305,11 +354,11 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
 
   // Calculate artwork screen bounds
   const getArtworkScreenBounds = useCallback(
-    (layer: ArtworkLayer3D) => {
+    (layer: ArtworkLayer3D, customPan?: { x: number; y: number }) => {
       const mode = layer.placementMode || 'atlas';
       const img = artworkImagesRef.current.get(layer.imageUrl);
       const imgAspect = img && img.naturalHeight > 0 ? img.naturalWidth / img.naturalHeight : 1;
-      const { size } = getTransform();
+      const { size } = getTransform(customPan);
 
       let u: number;
       let v: number;
@@ -374,259 +423,271 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
   // ───────────────────────────────────────────────────────────────────────────
   // 6. Main Canvas Render Loop
   // ───────────────────────────────────────────────────────────────────────────
-  const renderCanvas = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+  const renderCanvas = useCallback(
+    (overrideLayer?: ArtworkLayer3D, customPan?: { x: number; y: number }) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
 
-    const width = canvas.width;
-    const height = canvas.height;
+      const width = canvas.width;
+      const height = canvas.height;
 
-    ctx.clearRect(0, 0, width, height);
+      ctx.clearRect(0, 0, width, height);
 
-    const { left, top, size } = getTransform();
+      const { left, top, size } = getTransform(customPan);
 
-    // ── 6a. Transparent Checkerboard Pattern ─────────────────────────────────
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(left, top, size, size);
-    ctx.clip();
-
-    const checkerTileSize = 16;
-    const cols = Math.ceil(size / checkerTileSize);
-    const rows = Math.ceil(size / checkerTileSize);
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        ctx.fillStyle = (r + c) % 2 === 0 ? '#11141e' : '#191f2e';
-        ctx.fillRect(
-          left + c * checkerTileSize,
-          top + r * checkerTileSize,
-          checkerTileSize,
-          checkerTileSize
-        );
-      }
-    }
-
-    // ── 6b. Diffuse Fabric & Seams Underlay ──────────────────────────────────
-    if (showDiffuse && diffuseImageRef.current) {
-      ctx.globalAlpha = 0.58;
-      ctx.drawImage(diffuseImageRef.current, left, top, size, size);
-      ctx.globalAlpha = 1.0;
-    }
-
-    // ── 6c. UV Checker Grid (if toggled) ────────────────────────────────────
-    if (showChecker && checkerCanvasRef.current) {
-      ctx.globalAlpha = 0.70;
-      ctx.drawImage(checkerCanvasRef.current, left, top, size, size);
-      ctx.globalAlpha = 1.0;
-    }
-
-    // ── 6d. Real Model UV Wireframe (if toggled) ────────────────────────────
-    if (showWireframe && wireframeCanvasRef.current) {
-      ctx.drawImage(wireframeCanvasRef.current, left, top, size, size);
-    }
-
-    // ── 6e. Verified Garment Panel Badges & Selection Highlights ───────────
-    if (showPanelLabels) {
-      panels.forEach((panel) => {
-        const [px, py] = uvToScreen(panel.u, panel.v);
-        const [rx, ry] = uvToScreen(panel.minU, panel.minV);
-        const pw = (panel.maxU - panel.minU) * size;
-        const ph = (panel.maxV - panel.minV) * size;
-        const isSelected = selectedPanelId === panel.id;
-
-        // Subtle island border or prominent active glow
-        if (isSelected) {
-          ctx.fillStyle = `${panel.color}20`;
-          ctx.fillRect(rx, ry, pw, ph);
-          ctx.strokeStyle = panel.color;
-          ctx.lineWidth = 2.5;
-          ctx.setLineDash([8, 6]);
-          ctx.strokeRect(rx, ry, pw, ph);
-          ctx.setLineDash([]);
-        } else {
-          ctx.strokeStyle = `${panel.color}50`;
-          ctx.lineWidth = 1;
-          ctx.strokeRect(rx, ry, pw, ph);
-        }
-
-        // Panel tag pill
-        ctx.font = isSelected ? '700 11px Inter, sans-serif' : '600 11px Inter, sans-serif';
-        const textMetrics = ctx.measureText(panel.name);
-        const badgeW = textMetrics.width + 16;
-        const badgeH = 22;
-
-        // Keep badge inside the atlas view boundary
-        const badgeX = Math.max(left + badgeW / 2 + 2, Math.min(left + size - badgeW / 2 - 2, px));
-        const badgeY = Math.max(top + badgeH / 2 + 2, Math.min(top + size - badgeH / 2 - 2, py));
-
-        ctx.fillStyle = isSelected ? panel.color : 'rgba(10, 14, 22, 0.88)';
-        ctx.strokeStyle = panel.color;
-        ctx.lineWidth = isSelected ? 2 : 1;
-        ctx.beginPath();
-        ctx.roundRect(badgeX - badgeW / 2, badgeY - badgeH / 2, badgeW, badgeH, 4);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = isSelected ? '#000000' : panel.color;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(panel.name, badgeX, badgeY);
-      });
-    }
-
-    // ── 6f. Printable Region Guides (Optional) ──────────────────────────────
-    if (showRegionGuides) {
-      garmentConfig.regions.forEach((region) => {
-        const isActive = region.id === activeRegionId;
-        const [rx, ry] = uvToScreen(
-          region.uvCenter[0] - region.uvSpan[0] / 2,
-          region.uvCenter[1] - region.uvSpan[1] / 2
-        );
-        const rw = region.uvSpan[0] * size;
-        const rh = region.uvSpan[1] * size;
-
-        ctx.fillStyle = isActive ? 'rgba(99, 102, 241, 0.08)' : 'rgba(255, 255, 255, 0.02)';
-        ctx.fillRect(rx, ry, rw, rh);
-
-        ctx.strokeStyle = isActive ? '#3B5EFF' : '#475569';
-        ctx.lineWidth = isActive ? 1.5 : 1.0;
-        ctx.setLineDash(isActive ? [6, 4] : [4, 4]);
-        ctx.strokeRect(rx, ry, rw, rh);
-        ctx.setLineDash([]);
-      });
-    }
-
-    // ── 6g. Artwork Layers ──────────────────────────────────────────────────
-    artworkLayers.forEach((layer) => {
-      const img = artworkImagesRef.current.get(layer.imageUrl);
-      if (!img || !img.complete) return;
-
-      const bounds = getArtworkScreenBounds(layer);
-      const isSelected = layer.id === selectedLayerId;
-
+      // ── 6a. Transparent Checkerboard Pattern ─────────────────────────────────
       ctx.save();
-      ctx.translate(bounds.centerX, bounds.centerY);
-      ctx.rotate((bounds.rotation * Math.PI) / 180);
-      ctx.globalAlpha = Math.max(0, Math.min(1, layer.opacity));
+      ctx.beginPath();
+      ctx.rect(left, top, size, size);
+      ctx.clip();
 
-      const flipX = layer.flipHorizontal ? -1 : 1;
-      const flipY = layer.flipVertical ? -1 : 1;
-      ctx.scale(flipX, flipY);
+      if (checkerPatternRef.current) {
+        ctx.fillStyle = checkerPatternRef.current;
+        ctx.fillRect(left, top, size, size);
+      } else {
+        const checkerTileSize = 16;
+        const cols = Math.ceil(size / checkerTileSize);
+        const rows = Math.ceil(size / checkerTileSize);
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            ctx.fillStyle = (r + c) % 2 === 0 ? '#11141e' : '#191f2e';
+            ctx.fillRect(
+              left + c * checkerTileSize,
+              top + r * checkerTileSize,
+              checkerTileSize,
+              checkerTileSize
+            );
+          }
+        }
+      }
 
-      ctx.drawImage(
-        img,
-        -bounds.width / 2,
-        -bounds.height / 2,
-        bounds.width,
-        bounds.height
-      );
+      // ── 6b. Diffuse Fabric & Seams Underlay ──────────────────────────────────
+      if (showDiffuse && diffuseImageRef.current) {
+        ctx.globalAlpha = 0.58;
+        ctx.drawImage(diffuseImageRef.current, left, top, size, size);
+        ctx.globalAlpha = 1.0;
+      }
+
+      // ── 6c. UV Checker Grid (if toggled) ────────────────────────────────────
+      if (showChecker && checkerCanvasRef.current) {
+        ctx.globalAlpha = 0.7;
+        ctx.drawImage(checkerCanvasRef.current, left, top, size, size);
+        ctx.globalAlpha = 1.0;
+      }
+
+      // ── 6d. Real Model UV Wireframe (if toggled) ────────────────────────────
+      if (showWireframe && wireframeCanvasRef.current) {
+        ctx.drawImage(wireframeCanvasRef.current, left, top, size, size);
+      }
+
+      // ── 6e. Verified Garment Panel Badges & Selection Highlights ───────────
+      if (showPanelLabels) {
+        panels.forEach((panel) => {
+          const [px, py] = uvToScreen(panel.u, panel.v, customPan);
+          const [rx, ry] = uvToScreen(panel.minU, panel.minV, customPan);
+          const pw = (panel.maxU - panel.minU) * size;
+          const ph = (panel.maxV - panel.minV) * size;
+          const isSelected = selectedPanelId === panel.id;
+
+          // Subtle island border or prominent active glow
+          if (isSelected) {
+            ctx.fillStyle = `${panel.color}20`;
+            ctx.fillRect(rx, ry, pw, ph);
+            ctx.strokeStyle = panel.color;
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([8, 6]);
+            ctx.strokeRect(rx, ry, pw, ph);
+            ctx.setLineDash([]);
+          } else {
+            ctx.strokeStyle = `${panel.color}50`;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(rx, ry, pw, ph);
+          }
+
+          // Panel tag pill
+          ctx.font = isSelected ? '700 11px Inter, sans-serif' : '600 11px Inter, sans-serif';
+          const textMetrics = ctx.measureText(panel.name);
+          const badgeW = textMetrics.width + 16;
+          const badgeH = 22;
+
+          // Keep badge inside the atlas view boundary
+          const badgeX = Math.max(left + badgeW / 2 + 2, Math.min(left + size - badgeW / 2 - 2, px));
+          const badgeY = Math.max(top + badgeH / 2 + 2, Math.min(top + size - badgeH / 2 - 2, py));
+
+          ctx.fillStyle = isSelected ? panel.color : 'rgba(10, 14, 22, 0.88)';
+          ctx.strokeStyle = panel.color;
+          ctx.lineWidth = isSelected ? 2 : 1;
+          ctx.beginPath();
+          ctx.roundRect(badgeX - badgeW / 2, badgeY - badgeH / 2, badgeW, badgeH, 4);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = isSelected ? '#000000' : panel.color;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(panel.name, badgeX, badgeY);
+        });
+      }
+
+      // ── 6f. Printable Region Guides (Optional) ──────────────────────────────
+      if (showRegionGuides) {
+        garmentConfig.regions.forEach((region) => {
+          const isActive = region.id === activeRegionId;
+          const [rx, ry] = uvToScreen(
+            region.uvCenter[0] - region.uvSpan[0] / 2,
+            region.uvCenter[1] - region.uvSpan[1] / 2,
+            customPan
+          );
+          const rw = region.uvSpan[0] * size;
+          const rh = region.uvSpan[1] * size;
+
+          ctx.fillStyle = isActive ? 'rgba(99, 102, 241, 0.08)' : 'rgba(255, 255, 255, 0.02)';
+          ctx.fillRect(rx, ry, rw, rh);
+
+          ctx.strokeStyle = isActive ? '#3B5EFF' : '#475569';
+          ctx.lineWidth = isActive ? 1.5 : 1.0;
+          ctx.setLineDash(isActive ? [6, 4] : [4, 4]);
+          ctx.strokeRect(rx, ry, rw, rh);
+          ctx.setLineDash([]);
+        });
+      }
+
+      // ── 6g. Artwork Layers ──────────────────────────────────────────────────
+      artworkLayers.forEach((layer) => {
+        const effectiveLayer =
+          overrideLayer && overrideLayer.id === layer.id ? overrideLayer : layer;
+        const img = artworkImagesRef.current.get(effectiveLayer.imageUrl);
+        if (!img || !img.complete) return;
+
+        const bounds = getArtworkScreenBounds(effectiveLayer, customPan);
+        const isSelected = effectiveLayer.id === selectedLayerId;
+
+        ctx.save();
+        ctx.translate(bounds.centerX, bounds.centerY);
+        ctx.rotate((bounds.rotation * Math.PI) / 180);
+        ctx.globalAlpha = Math.max(0, Math.min(1, effectiveLayer.opacity));
+
+        const flipX = effectiveLayer.flipHorizontal ? -1 : 1;
+        const flipY = effectiveLayer.flipVertical ? -1 : 1;
+        ctx.scale(flipX, flipY);
+
+        ctx.drawImage(
+          img,
+          -bounds.width / 2,
+          -bounds.height / 2,
+          bounds.width,
+          bounds.height
+        );
+
+        ctx.restore();
+
+        // Bounding box for selected layer
+        if (isSelected) {
+          if (effectiveLayer.locked && !isDesignerMode) {
+            // Render subtle locked indicator without transform handles
+            ctx.save();
+            ctx.translate(bounds.centerX, bounds.centerY);
+            ctx.rotate((bounds.rotation * Math.PI) / 180);
+            const halfW = bounds.width / 2;
+            const halfH = bounds.height / 2;
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+            ctx.strokeRect(-halfW, -halfH, bounds.width, bounds.height);
+            ctx.setLineDash([]);
+            ctx.restore();
+          } else {
+            ctx.save();
+            ctx.translate(bounds.centerX, bounds.centerY);
+            ctx.rotate((bounds.rotation * Math.PI) / 180);
+
+            const halfW = bounds.width / 2;
+            const halfH = bounds.height / 2;
+
+            ctx.strokeStyle = '#3B5EFF';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(-halfW, -halfH, bounds.width, bounds.height);
+
+            // Rotation Handle
+            ctx.beginPath();
+            ctx.moveTo(0, -halfH);
+            ctx.lineTo(0, -halfH - 24);
+            ctx.strokeStyle = '#3B5EFF';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(0, -halfH - 24, 6, 0, Math.PI * 2);
+            ctx.fillStyle = '#3B5EFF';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // 8 Scale Handles
+            const handleSize = 8;
+            const handles = [
+              [-halfW, -halfH],
+              [0, -halfH],
+              [halfW, -halfH],
+              [halfW, 0],
+              [halfW, halfH],
+              [0, halfH],
+              [-halfW, halfH],
+              [-halfW, 0],
+            ];
+
+            handles.forEach(([hx, hy]) => {
+              ctx.fillStyle = '#ffffff';
+              ctx.strokeStyle = '#3B5EFF';
+              ctx.lineWidth = 1.5;
+              ctx.fillRect(
+                hx - handleSize / 2,
+                hy - handleSize / 2,
+                handleSize,
+                handleSize
+              );
+              ctx.strokeRect(
+                hx - handleSize / 2,
+                hy - handleSize / 2,
+                handleSize,
+                handleSize
+              );
+            });
+
+            ctx.restore();
+          }
+        }
+      });
 
       ctx.restore();
 
-      // Bounding box for selected layer
-      if (isSelected) {
-        if (layer.locked && !isDesignerMode) {
-          // Render subtle locked indicator without transform handles
-          ctx.save();
-          ctx.translate(bounds.centerX, bounds.centerY);
-          ctx.rotate((bounds.rotation * Math.PI) / 180);
-          const halfW = bounds.width / 2;
-          const halfH = bounds.height / 2;
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
-          ctx.lineWidth = 1;
-          ctx.setLineDash([4, 4]);
-          ctx.strokeRect(-halfW, -halfH, bounds.width, bounds.height);
-          ctx.setLineDash([]);
-          ctx.restore();
-        } else {
-          ctx.save();
-          ctx.translate(bounds.centerX, bounds.centerY);
-          ctx.rotate((bounds.rotation * Math.PI) / 180);
-
-          const halfW = bounds.width / 2;
-          const halfH = bounds.height / 2;
-
-          ctx.strokeStyle = '#3B5EFF';
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(-halfW, -halfH, bounds.width, bounds.height);
-
-          // Rotation Handle
-          ctx.beginPath();
-          ctx.moveTo(0, -halfH);
-          ctx.lineTo(0, -halfH - 24);
-          ctx.strokeStyle = '#3B5EFF';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.arc(0, -halfH - 24, 6, 0, Math.PI * 2);
-          ctx.fillStyle = '#3B5EFF';
-          ctx.fill();
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-
-          // 8 Scale Handles
-          const handleSize = 8;
-          const handles = [
-            [-halfW, -halfH],
-            [0, -halfH],
-            [halfW, -halfH],
-            [halfW, 0],
-            [halfW, halfH],
-            [0, halfH],
-            [-halfW, halfH],
-            [-halfW, 0],
-          ];
-
-          handles.forEach(([hx, hy]) => {
-            ctx.fillStyle = '#ffffff';
-            ctx.strokeStyle = '#3B5EFF';
-            ctx.lineWidth = 1.5;
-            ctx.fillRect(
-              hx - handleSize / 2,
-              hy - handleSize / 2,
-              handleSize,
-              handleSize
-            );
-            ctx.strokeRect(
-              hx - handleSize / 2,
-              hy - handleSize / 2,
-              handleSize,
-              handleSize
-            );
-          });
-
-          ctx.restore();
-        }
-      }
-    });
-
-    ctx.restore();
-
-    // UV Atlas Outer Frame
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(left, top, size, size);
-  }, [
-    getTransform,
-    showDiffuse,
-    showChecker,
-    showWireframe,
-    showRegionGuides,
-    showPanelLabels,
-    garmentConfig.regions,
-    activeRegionId,
-    artworkLayers,
-    selectedLayerId,
-    panels,
-    selectedPanelId,
-    uvToScreen,
-    getArtworkScreenBounds,
-  ]);
+      // UV Atlas Outer Frame
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(left, top, size, size);
+    },
+    [
+      getTransform,
+      showDiffuse,
+      showChecker,
+      showWireframe,
+      showRegionGuides,
+      showPanelLabels,
+      garmentConfig.regions,
+      activeRegionId,
+      artworkLayers,
+      selectedLayerId,
+      panels,
+      selectedPanelId,
+      uvToScreen,
+      getArtworkScreenBounds,
+      isDesignerMode,
+    ]
+  );
 
   useEffect(() => {
     renderCanvas();
@@ -670,6 +731,7 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
     if (selectedLayer) {
       if (selectedLayer.locked && !isDesignerMode) {
         interactionModeRef.current = 'pan';
+        panRef.current = { ...pan };
         interactionStartRef.current = {
           pointerX: px,
           pointerY: py,
@@ -703,6 +765,17 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
       const rotHandleDist = Math.hypot(localX - 0, localY - (-halfH - 24));
       if (rotHandleDist <= 14) {
         interactionModeRef.current = 'rotate-art';
+        liveLayerRef.current = { ...selectedLayer };
+        pendingUpdatesRef.current = null;
+        if (compositor) {
+          compositor.beginDragPreview(
+            selectedLayer.id,
+            garmentColor || '#ffffff',
+            artworkLayers,
+            garmentConfig,
+            activeRegionId
+          );
+        }
         interactionStartRef.current = {
           pointerX: px,
           pointerY: py,
@@ -737,6 +810,17 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
       for (const [name, hx, hy] of handles) {
         if (Math.abs(localX - hx) <= handleSize && Math.abs(localY - hy) <= handleSize) {
           interactionModeRef.current = 'scale-art';
+          liveLayerRef.current = { ...selectedLayer };
+          pendingUpdatesRef.current = null;
+          if (compositor) {
+            compositor.beginDragPreview(
+              selectedLayer.id,
+              garmentColor || '#ffffff',
+              artworkLayers,
+              garmentConfig,
+              activeRegionId
+            );
+          }
           const initDist = Math.hypot(dx, dy);
           interactionStartRef.current = {
             pointerX: px,
@@ -760,6 +844,17 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
       // Check Artwork Body Drag
       if (Math.abs(localX) <= halfW && Math.abs(localY) <= halfH) {
         interactionModeRef.current = 'drag-art';
+        liveLayerRef.current = { ...selectedLayer };
+        pendingUpdatesRef.current = null;
+        if (compositor) {
+          compositor.beginDragPreview(
+            selectedLayer.id,
+            garmentColor || '#ffffff',
+            artworkLayers,
+            garmentConfig,
+            activeRegionId
+          );
+        }
         interactionStartRef.current = {
           pointerX: px,
           pointerY: py,
@@ -792,6 +887,17 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
       if (Math.abs(localX) <= bounds.width / 2 && Math.abs(localY) <= bounds.height / 2) {
         onSelectLayer(layer.id);
         interactionModeRef.current = 'drag-art';
+        liveLayerRef.current = { ...layer };
+        pendingUpdatesRef.current = null;
+        if (compositor) {
+          compositor.beginDragPreview(
+            layer.id,
+            garmentColor || '#ffffff',
+            artworkLayers,
+            garmentConfig,
+            activeRegionId
+          );
+        }
         interactionStartRef.current = {
           pointerX: px,
           pointerY: py,
@@ -813,6 +919,7 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
 
     // Pan UV canvas
     interactionModeRef.current = 'pan';
+    panRef.current = { ...pan };
     interactionStartRef.current = {
       pointerX: px,
       pointerY: py,
@@ -845,19 +952,27 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
     if (mode === 'pan') {
       const dx = px - start.pointerX;
       const dy = py - start.pointerY;
-      setPan({
+      panRef.current = {
         x: start.panStartX + dx,
         y: start.panStartY + dy,
-      });
+      };
+      if (rafIdRef.current === null) {
+        rafIdRef.current = requestAnimationFrame(() => {
+          rafIdRef.current = null;
+          renderCanvas(liveLayerRef.current || undefined, panRef.current);
+        });
+      }
       return;
     }
 
-    if (mode === 'drag-art' && selectedLayer) {
+    if (mode === 'drag-art' && (selectedLayer || liveLayerRef.current)) {
+      const baseLayer = liveLayerRef.current || selectedLayer!;
       const deltaX = px - start.pointerX;
       const deltaY = py - start.pointerY;
       const { size } = getTransform();
 
-      const placementMode = selectedLayer.placementMode || 'atlas';
+      const placementMode = baseLayer.placementMode || 'atlas';
+      let updates: Partial<ArtworkLayer3D> = {};
 
       if (placementMode === 'atlas') {
         // Direct UV Atlas movement: 1 px on screen = 1/size UV units
@@ -868,14 +983,14 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
         const newU = THREE.MathUtils.clamp(start.artU + deltaU, -0.5, 1.5);
         const newV = THREE.MathUtils.clamp(start.artV + deltaV, -0.5, 1.5);
 
-        onUpdateLayer(selectedLayer.id, {
+        updates = {
           u: parseFloat(newU.toFixed(4)),
           v: parseFloat(newV.toFixed(4)),
           offsetX: parseFloat(((newU - 0.5) * 2).toFixed(3)),
           offsetY: parseFloat(((newV - 0.5) * 2).toFixed(3)),
-        });
+        };
       } else if (placementMode === 'surface') {
-        const proj = selectedLayer.surfaceProjector || {
+        const proj = baseLayer.surfaceProjector || {
           preset: 'chest_to_sleeve',
           posX: 0.85,
           posY: 1.6,
@@ -889,16 +1004,16 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
         };
         const deltaProjX = (deltaX / size) * 4.0;
         const deltaProjY = -(deltaY / size) * 4.0;
-        onUpdateLayer(selectedLayer.id, {
+        updates = {
           surfaceProjector: {
             ...proj,
             posX: parseFloat((proj.posX + deltaProjX).toFixed(3)),
             posY: parseFloat((proj.posY + deltaProjY).toFixed(3)),
           },
-        });
+        };
       } else {
         const region =
-          garmentConfig.regions.find((r) => r.id === selectedLayer.regionId) || activeRegion;
+          garmentConfig.regions.find((r) => r.id === baseLayer.regionId) || activeRegion;
         const regionPxW = region.uvSpan[0] * size;
         const regionPxH = region.uvSpan[1] * size;
         const dOffsetX = deltaX / (regionPxW * 0.5);
@@ -906,37 +1021,78 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
         const newOffsetX = THREE.MathUtils.clamp(start.artOffsetX + dOffsetX, -2.5, 2.5);
         const newOffsetY = THREE.MathUtils.clamp(start.artOffsetY + dOffsetY, -2.5, 2.5);
 
-        onUpdateLayer(selectedLayer.id, {
+        updates = {
           offsetX: parseFloat(newOffsetX.toFixed(3)),
           offsetY: parseFloat(newOffsetY.toFixed(3)),
+        };
+      }
+
+      pendingUpdatesRef.current = updates;
+      liveLayerRef.current = { ...baseLayer, ...updates };
+
+      if (rafIdRef.current === null) {
+        rafIdRef.current = requestAnimationFrame(() => {
+          rafIdRef.current = null;
+          if (liveLayerRef.current) {
+            compositor?.updateDragPreview(liveLayerRef.current);
+            renderCanvas(liveLayerRef.current);
+          }
         });
       }
       return;
     }
 
-    if (mode === 'scale-art' && selectedLayer) {
-      const bounds = getArtworkScreenBounds(selectedLayer);
+    if (mode === 'scale-art' && (selectedLayer || liveLayerRef.current)) {
+      const baseLayer = liveLayerRef.current || selectedLayer!;
+      const bounds = getArtworkScreenBounds(baseLayer);
       const currDist = Math.hypot(px - bounds.centerX, py - bounds.centerY);
       const ratio = currDist / start.initialDistance;
       const newScale = THREE.MathUtils.clamp(start.artScale * ratio, 0.1, 4.0);
 
-      onUpdateLayer(selectedLayer.id, {
+      const updates: Partial<ArtworkLayer3D> = {
         scale: parseFloat(newScale.toFixed(3)),
         uvWidth: parseFloat((0.35 * newScale).toFixed(3)),
-      });
+      };
+
+      pendingUpdatesRef.current = updates;
+      liveLayerRef.current = { ...baseLayer, ...updates };
+
+      if (rafIdRef.current === null) {
+        rafIdRef.current = requestAnimationFrame(() => {
+          rafIdRef.current = null;
+          if (liveLayerRef.current) {
+            compositor?.updateDragPreview(liveLayerRef.current);
+            renderCanvas(liveLayerRef.current);
+          }
+        });
+      }
       return;
     }
 
-    if (mode === 'rotate-art' && selectedLayer) {
-      const bounds = getArtworkScreenBounds(selectedLayer);
+    if (mode === 'rotate-art' && (selectedLayer || liveLayerRef.current)) {
+      const baseLayer = liveLayerRef.current || selectedLayer!;
+      const bounds = getArtworkScreenBounds(baseLayer);
       const currAngle = Math.atan2(py - bounds.centerY, px - bounds.centerX);
       const deltaAngle = (currAngle - start.initialAngle) * (180 / Math.PI);
       let newRot = Math.round(start.artRot + deltaAngle);
       newRot = (((newRot + 180) % 360) + 360) % 360 - 180;
 
-      onUpdateLayer(selectedLayer.id, {
+      const updates: Partial<ArtworkLayer3D> = {
         rotation: newRot,
-      });
+      };
+
+      pendingUpdatesRef.current = updates;
+      liveLayerRef.current = { ...baseLayer, ...updates };
+
+      if (rafIdRef.current === null) {
+        rafIdRef.current = requestAnimationFrame(() => {
+          rafIdRef.current = null;
+          if (liveLayerRef.current) {
+            compositor?.updateDragPreview(liveLayerRef.current);
+            renderCanvas(liveLayerRef.current);
+          }
+        });
+      }
       return;
     }
   };
@@ -944,7 +1100,39 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
   const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (canvas) {
-      canvas.releasePointerCapture(e.pointerId);
+      try {
+        canvas.releasePointerCapture(e.pointerId);
+      } catch {
+        // Pointer capture may have already been released
+      }
+
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+
+      const mode = interactionModeRef.current;
+      const targetLayer = liveLayerRef.current;
+      const finalUpdates = pendingUpdatesRef.current;
+
+      if (mode === 'pan') {
+        setPan({ ...panRef.current });
+      }
+
+      if ((mode === 'drag-art' || mode === 'scale-art' || mode === 'rotate-art') && targetLayer) {
+        if (compositor) {
+          compositor.endDragPreview(
+            garmentColor || '#ffffff',
+            artworkLayers.map((l) => (l.id === targetLayer.id ? { ...l, ...finalUpdates } : l)),
+            garmentConfig,
+            activeRegionId
+          );
+        }
+
+        if (finalUpdates && Object.keys(finalUpdates).length > 0) {
+          onUpdateLayer(targetLayer.id, finalUpdates);
+        }
+      }
 
       const rect = canvas.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
@@ -953,7 +1141,7 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
       const start = interactionStartRef.current;
       const isClick = Math.hypot(px - start.pointerX, py - start.pointerY) < 6;
 
-      if (isClick && interactionModeRef.current === 'pan') {
+      if (isClick && mode === 'pan') {
         const { left, top, size } = getTransform();
         const clickU = (px - left) / size;
         const clickV = (py - top) / size;
@@ -968,6 +1156,8 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
       }
     }
     interactionModeRef.current = 'none';
+    liveLayerRef.current = null;
+    pendingUpdatesRef.current = null;
   };
 
   // Non-passive wheel listener for smooth zooming without browser passive listener warnings
@@ -1237,6 +1427,7 @@ export const UVCanvasEditor3D: React.FC<UVCanvasEditor3DProps> = ({
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
             />
 
             {/* Empty state overlay when no artwork uploaded yet */}

@@ -6,13 +6,13 @@
 
 export const PRINT = {
   black: '#000000',
-  ink: '#111111',
-  gray700: '#3F3F3F',
-  gray500: '#6B6B6B',
-  gray300: '#A3A3A3',
-  rule: '#D4D4D4',
-  wash: '#F6F6F6',
-  washStrong: '#ECECEC',
+  ink: '#000000',
+  gray700: '#000000',
+  gray500: '#000000',
+  gray300: '#000000',
+  rule: '#000000',
+  wash: '#FFFFFF',
+  washStrong: '#FFFFFF',
   white: '#FFFFFF',
 } as const;
 

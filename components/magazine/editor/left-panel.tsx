@@ -10,6 +10,7 @@ import type {
 } from '@/types/magazine';
 import { PRESET_THEMES } from '@/types/magazine';
 import { MAGAZINE_TEMPLATES } from '@/data/magazineTemplates';
+import { getPageThumbnail } from '@/lib/magazine/thumbnails';
 
 interface LeftPanelProps {
   document: MagazineDocument;
@@ -389,8 +390,19 @@ export function LeftPanel({
                     } ${dragOverPageIdx === idx ? 'border-[#0057FF] bg-[#0057FF]/10' : ''}`}
                   >
                     <div className="flex items-center gap-3 min-w-0 pointer-events-none">
-                      <div className="w-10 h-14 rounded-md bg-[#0A0A0C] border border-[#F5F1EA]/15 flex items-center justify-center font-mono text-[11px] font-bold text-[#0057FF] shrink-0">
-                        {idx + 1}
+                      <div className="w-10 h-14 rounded-md bg-[#0A0A0C] border border-[#F5F1EA]/15 relative overflow-hidden shrink-0 flex items-center justify-center">
+                        <img
+                          src={getPageThumbnail(page, doc, idx)}
+                          alt={`Page ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                          loading="lazy"
+                          onError={(e) => {
+                            (e.target as HTMLElement).style.display = 'none';
+                          }}
+                        />
+                        <span className="absolute bottom-0.5 right-0.5 px-1 py-0.2 bg-black/80 rounded text-[8px] font-mono font-bold text-white shadow">
+                          {idx + 1}
+                        </span>
                       </div>
                       <div className="min-w-0 pointer-events-none">
                         <span className="font-display text-xs font-bold text-white block truncate">

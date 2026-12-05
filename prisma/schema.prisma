@@ -38,6 +38,7 @@ model Product {
   sizeStock     Json?
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
+  limitedEdition LimitedEdition?
   variants      ProductVariant[]
   reviews       Review[]
   wishlistItems WishlistItem[]
@@ -54,6 +55,7 @@ model ProductVariant {
   inStock          Boolean  @default(true)
   reorderThreshold Int      @default(5)
   stockQuantity    Int      @default(0)
+  limitedEditionStock LimitedEditionStock[]
   product          Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 }
 
@@ -119,6 +121,7 @@ model Order {
   user                    User?                @relation(fields: [userId], references: [id])
   items                   OrderItem[]
   statusHistory           OrderStatusHistory[]
+  limitedEditionReservations LimitedEditionReservation[]
   files                   StoredFile[]
 }
 
@@ -620,3 +623,55 @@ model EmailEvent {
 }
 
 
+
+model LimitedEdition {
+  id          String                @id @default(cuid())
+  slug        String                @unique
+  productId   String                @unique
+  enabled     Boolean               @default(false)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  title       String                @default("")
+  tagline     String                @default("")
+  description String                @default("")
+  coverImage  String?
+  galleryImages String[]              @default([])
+  designId    String?
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  product     Product               @relation(fields: [productId], references: [id], onDelete: Restrict)
+  stock       LimitedEditionStock[]
+}
+
+model LimitedEditionStock {
+  id           String                      @id
+  editionId    String
+  variantId    String
+  size         String                      @default("")
+  listed       Boolean                     @default(true)
+  capacity     Int
+  available    Int
+  price        Float
+  edition      LimitedEdition              @relation(fields: [editionId], references: [id], onDelete: Restrict)
+  variant      ProductVariant              @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  reservations LimitedEditionReservation[]
+
+  @@unique([editionId, variantId, size])
+}
+
+model LimitedEditionReservation {
+  id         String             @id @default(cuid())
+  orderId    String
+  stockId    String
+  quantity   Int
+  expiresAt  DateTime
+  checkAfter DateTime
+  issuedAt   DateTime?
+  releasedAt DateTime?
+  order      Order              @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  stock      LimitedEditionStock @relation(fields: [stockId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, stockId])
+  @@index([checkAfter, releasedAt])
+  @@index([stockId])
+}

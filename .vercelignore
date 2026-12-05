@@ -1,0 +1,24 @@
+# Vercel Deployment Ignore Rules
+# Safely excludes large offline media and raw source assets from bloating Vercel Deployment Storage.
+# All production customer-facing assets are served directly from Cloudflare R2 CDN.
+
+# Raw offline 3D modeling files (590 MB - unreferenced in production code)
+public/3d models/
+
+# Offline source poster directories (1.33 GB - all live posters use pub-*.r2.dev URLs in the database)
+public/Single Posters/
+public/Posters/
+
+# Offline apparel source mockups (350 MB - manifest uses pub-*.r2.dev/plain-mockups/)
+public/Plain_Tees_mockups/
+
+# Raw offline sample PDFs and internal calculation sheets
+public/*.pdf
+public/*.xlsx
+
+# Development scripts, docs, and agent artifacts
+scripts/
+docs/
+scratch/
+.agents/
+.gemini/

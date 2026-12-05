@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import Image from 'next/image';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '@/lib/gsap-config';
 import type { StoryBlock as StoryBlockType } from '@/data/studio';
@@ -60,13 +61,40 @@ export function StoryBlockDesktop({ block, index }: StoryBlockProps) {
       <div
         className={`section-container grid grid-cols-1 md:grid-cols-2 gap-12 items-center ${isReversed ? 'md:direction-rtl' : ''}`}
       >
-        {/* Visual side */}
+        {/* Visual side with authentic Studio Imagery */}
         <div
-          className={`aspect-square rounded-xl ${isReversed ? 'md:order-2' : ''}`}
-          style={{
-            background: `linear-gradient(${135 + index * 45}deg, #3B5EFF22, #C45D3E22, #2d1b6922)`,
-          }}
-        />
+          className={`relative aspect-[4/3] md:aspect-square rounded-2xl overflow-hidden border border-white/10 group shadow-2xl bg-[#141418] ${isReversed ? 'md:order-2' : ''
+            }`}
+        >
+          <Image
+            src={block.image}
+            alt={block.imageAlt || block.heading}
+            fill
+            priority
+            unoptimized
+            sizes="(max-width: 768px) 100vw, 50vw"
+            className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105 opacity-90 group-hover:opacity-100"
+          />
+
+          {/* Seamless blending gradients */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0E0E0F] via-transparent to-transparent opacity-90 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0E0E0F]/40 via-transparent to-[#0E0E0F]/40 pointer-events-none" />
+
+          {/* Top Badge */}
+          <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
+            <span className="px-3 py-1 rounded-full bg-[#0E0E10]/85 border border-[#ED9518]/30 font-mono text-[9px] uppercase tracking-widest text-[#ED9518] font-bold backdrop-blur-md">
+              {block.badge}
+            </span>
+          </div>
+
+          {/* Bottom Caption Pill */}
+          <div className="absolute bottom-4 inset-x-4 z-10 p-3 rounded-xl bg-[#0E0E10]/80 border border-white/10 backdrop-blur-md flex items-center justify-between">
+            <span className="font-mono text-[10px] text-pearl tracking-wider uppercase font-medium truncate">
+              {block.tag}
+            </span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#ED9518] animate-pulse flex-shrink-0" />
+          </div>
+        </div>
 
         {/* Text side */}
         <div className={isReversed ? 'md:order-1' : ''}>

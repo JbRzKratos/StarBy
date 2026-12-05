@@ -77,6 +77,6 @@ All paths below are inside `D:\Webites\StarBy`:
 
 ## Room asset provenance
 
-Built-in image generation was used. The final project asset is `D:\Webites\StarBy\public\images\wall-studio\charcoal-desk.webp`. The original daylight version is retained alongside it. Both are original assets created for this task.
+Built-in image generation was used. The final project asset is `D:\Webites\StarBy\public\images\wall-studio\charcoal-desk.webp`. Wall Studio uses this dark backdrop for Room view and a fixed charcoal background for Focus view and preview exports.
 
 Final edit prompt: "Edit this existing room backdrop for a dark themed premium wall poster configurator. Keep exactly the same camera framing, dimensions, straight-on frontal wall plane, furniture positions, walnut desk, closed laptop, black lamp and plant. Change the large empty wall to matte warm charcoal dark gray (#25272b approximate), with realistic very subtle plaster texture. Change lighting to an elegant softly lit evening studio: restrained warm light on the desk and a gentle diffuse softbox wash on the wall. The wall should remain visible dark charcoal, not pitch black. Keep the upper 65 percent wall completely blank and evenly toned for overlaying dynamic posters. Preserve all furniture geometry and image aspect ratio. No posters, frames, decorations, logos or text. Refined editorial interior photography; realistic, muted, dark contemporary atmosphere."

@@ -104,7 +104,7 @@ export const categories: Category[] = [
     productCount: 18,
     featured: true,
     gradient: 'linear-gradient(135deg, #434343 0%, #1a1a2e 100%)',
-    image: getR2AssetUrl('images/hero/posters.webp'),
+    image: getR2AssetUrl('posters/Fregoro_Studios_Batman_standing_on_Gothams_highest_rooftop_duri_33c23a87-b982-4d38-a47f-af0c820e944e.webp'),
     comingSoon: false,
   },
   {

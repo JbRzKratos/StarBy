@@ -199,6 +199,9 @@ type CartProofSet = {
   rightSleeve: string | null;
 };
 
+const isEditionPreview =
+  typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('editionPreview') === '1';
+
 export const App: React.FC = () => {
   const [isDesignsLibraryOpen, setIsDesignsLibraryOpen] = useState<boolean>(false);
 
@@ -1557,7 +1560,7 @@ export const App: React.FC = () => {
       });
 
       // Prompt 3D guide on first design entry after slight delay so 3D model renders first
-      if (typeof window !== 'undefined' && (params.designId || curated)) {
+      if (!isEditionPreview && typeof window !== 'undefined' && (params.designId || curated)) {
         try {
           const alreadySeen = sessionStorage.getItem('starby_3d_instructions_seen');
           if (!alreadySeen) {
@@ -2213,8 +2216,8 @@ export const App: React.FC = () => {
         return merged;
       });
 
-      // AUTO-PERSIST: Persist artwork placements to localStorage immediately on any adjustment
-      if (updatedLayerForSave) {
+      // AUTO-PERSIST: Persist artwork placements only in authorized designer mode for curated designs
+      if (updatedLayerForSave && isDesignerAuthorized && isDesignerMode) {
         const lyr = updatedLayerForSave as ArtworkLayer3D;
         let urlDesignId: string | null = null;
         if (typeof window !== 'undefined') {
@@ -2662,6 +2665,82 @@ export const App: React.FC = () => {
     }
   };
 
+  const viewport = (
+      <Viewport3D
+        garmentConfig={currentGarmentConfig3D}
+        garmentColor={project3D.garmentColor}
+        roughness={project3D.roughness}
+        metalness={project3D.metalness}
+        artworkLayers={project3D.artworkLayers}
+        activeRegionId={project3D.activeRegionId}
+        selectedLayerId={selectedLayerId3D}
+        selectedPanelId={selectedPanelId3D}
+        isAnimated={project3D.isAnimated}
+        currentAction={project3D.currentAction}
+        isPlaying={project3D.isPlaying}
+        playbackSpeed={project3D.playbackSpeed}
+        secondaryMotionEnabled={project3D.secondaryMotionEnabled}
+        lighting={project3D.lighting}
+        cameraPreset={project3D.camera.preset}
+        isTurntable={project3D.camera.turntable}
+        isUvEditorOpen={isUvEditorOpen}
+        isDesignerMode={isDesignerAuthorized ? isDesignerMode : false}
+        isCuratedDesign={isCuratedDesign}
+        onAnimatedToggle={() =>
+          setProject3D((prev) => ({
+            ...prev,
+            isAnimated: !prev.isAnimated,
+            isPlaying: !prev.isAnimated,
+          }))
+        }
+        onActionChange={(action) =>
+          setProject3D((prev) => ({ ...prev, currentAction: action }))
+        }
+        onPlayToggle={() =>
+          setProject3D((prev) => ({ ...prev, isPlaying: !prev.isPlaying }))
+        }
+        onSpeedChange={(speed) =>
+          setProject3D((prev) => ({ ...prev, playbackSpeed: speed }))
+        }
+        onSecondaryMotionToggle={() =>
+          setProject3D((prev) => ({
+            ...prev,
+            secondaryMotionEnabled: !prev.secondaryMotionEnabled,
+          }))
+        }
+        onCameraPresetChange={(preset) =>
+          setProject3D((prev) => ({
+            ...prev,
+            camera: { ...prev.camera, preset },
+          }))
+        }
+        onTurntableToggle={() =>
+          setProject3D((prev) => ({
+            ...prev,
+            camera: { ...prev.camera, turntable: !prev.camera.turntable },
+          }))
+        }
+        onToggleUvEditor={isEditionPreview ? undefined : (() => setIsUvEditorOpen(!isUvEditorOpen))}
+        onAddArtworkFromFile={isEditionPreview ? undefined : handleAddArtworkFromFile3D}
+        onSelectPanel={isEditionPreview ? undefined : setSelectedPanelId3D}
+        onSelectLayer={isEditionPreview ? undefined : setSelectedLayerId3D}
+        onUpdateLayer={isEditionPreview ? undefined : handleUpdateLayer3D}
+        onModelLoaded={(mesh) => setGarmentMesh3D(mesh)}
+        onSceneReady={(sm, compositor) => {
+          sceneManager3DRef.current = sm;
+          compositor3DRef.current = compositor;
+        }}
+      />
+  );
+
+  if (isEditionPreview) {
+    return (
+      <div className="app-container">
+        <div className="workspace-body">{viewport}</div>
+      </div>
+    );
+  }
+
   return (
     <div className="app-container">
       {/* Top Header */}
@@ -3009,71 +3088,7 @@ export const App: React.FC = () => {
               />
             )}
 
-            <Viewport3D
-              garmentConfig={currentGarmentConfig3D}
-              garmentColor={project3D.garmentColor}
-              roughness={project3D.roughness}
-              metalness={project3D.metalness}
-              artworkLayers={project3D.artworkLayers}
-              activeRegionId={project3D.activeRegionId}
-              selectedLayerId={selectedLayerId3D}
-              selectedPanelId={selectedPanelId3D}
-              isAnimated={project3D.isAnimated}
-              currentAction={project3D.currentAction}
-              isPlaying={project3D.isPlaying}
-              playbackSpeed={project3D.playbackSpeed}
-              secondaryMotionEnabled={project3D.secondaryMotionEnabled}
-              lighting={project3D.lighting}
-              cameraPreset={project3D.camera.preset}
-              isTurntable={project3D.camera.turntable}
-              isUvEditorOpen={isUvEditorOpen}
-              isDesignerMode={isDesignerAuthorized ? isDesignerMode : false}
-              isCuratedDesign={isCuratedDesign}
-              onAnimatedToggle={() =>
-                setProject3D((prev) => ({
-                  ...prev,
-                  isAnimated: !prev.isAnimated,
-                  isPlaying: !prev.isAnimated,
-                }))
-              }
-              onActionChange={(action) =>
-                setProject3D((prev) => ({ ...prev, currentAction: action }))
-              }
-              onPlayToggle={() =>
-                setProject3D((prev) => ({ ...prev, isPlaying: !prev.isPlaying }))
-              }
-              onSpeedChange={(speed) =>
-                setProject3D((prev) => ({ ...prev, playbackSpeed: speed }))
-              }
-              onSecondaryMotionToggle={() =>
-                setProject3D((prev) => ({
-                  ...prev,
-                  secondaryMotionEnabled: !prev.secondaryMotionEnabled,
-                }))
-              }
-              onCameraPresetChange={(preset) =>
-                setProject3D((prev) => ({
-                  ...prev,
-                  camera: { ...prev.camera, preset },
-                }))
-              }
-              onTurntableToggle={() =>
-                setProject3D((prev) => ({
-                  ...prev,
-                  camera: { ...prev.camera, turntable: !prev.camera.turntable },
-                }))
-              }
-              onToggleUvEditor={() => setIsUvEditorOpen(!isUvEditorOpen)}
-              onAddArtworkFromFile={handleAddArtworkFromFile3D}
-              onSelectPanel={setSelectedPanelId3D}
-              onSelectLayer={setSelectedLayerId3D}
-              onUpdateLayer={handleUpdateLayer3D}
-              onModelLoaded={(mesh) => setGarmentMesh3D(mesh)}
-              onSceneReady={(sm, compositor) => {
-                sceneManager3DRef.current = sm;
-                compositor3DRef.current = compositor;
-              }}
-            />
+            {viewport}
 
             {/* 2D UV Placement Editor */}
             {isUvEditorOpen && (
@@ -3085,6 +3100,8 @@ export const App: React.FC = () => {
                 selectedPanelId={selectedPanelId3D}
                 garmentMesh={garmentMesh3D}
                 diffuseImageUrl={currentGarmentConfig3D.textures.diffuse}
+                compositor={compositor3DRef.current}
+                garmentColor={project3D.garmentColor}
                 onSelectPanel={setSelectedPanelId3D}
                 onSelectLayer={setSelectedLayerId3D}
                 onUpdateLayer={handleUpdateLayer3D}

@@ -6,6 +6,17 @@ import { usePathname } from 'next/navigation';
 
 const NAV_ITEMS = [
   {
+    href: '/admin/limited-edition',
+    label: 'Limited Edition',
+    adminOnly: true,
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+        <path d="M12 2h7a3 3 0 0 1 3 3v7L12 22 2 12 12 2Z" />
+        <circle cx="17" cy="7" r="1" />
+      </svg>
+    ),
+  },
+  {
     href: '/admin',
     label: 'Dashboard',
     exact: true,

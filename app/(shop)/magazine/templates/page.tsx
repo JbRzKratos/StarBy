@@ -258,34 +258,54 @@ export default function MagazineTemplatesDirectory() {
             </div>
 
             <div className="flex-1 overflow-y-auto p-6 space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="aspect-[3/4] relative rounded-xl overflow-hidden bg-black">
-                  <Image
-                    src={previewTemplate.coverImage}
-                    alt="cover"
-                    fill
-                    sizes="(max-width: 640px) 90vw, 320px"
-                    className="object-cover"
-                  />
-                  <div className="absolute bottom-2 left-2 px-2 py-1 bg-black/70 rounded text-[9px] font-mono">
-                    Cover Layout
-                  </div>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-mono text-xs font-bold text-white uppercase tracking-wider">
+                    Page Previews ({previewTemplate.pageCount} Pages Total · Multiples of 4)
+                  </h4>
+                  <span className="font-mono text-[10px] text-[#0057FF] font-bold">
+                    Front Cover to Back Cover
+                  </span>
                 </div>
 
-                {previewTemplate.spreadPreviews?.[0] && (
-                  <div className="aspect-[3/4] relative rounded-xl overflow-hidden bg-black">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[50vh] overflow-y-auto pr-1">
+                  <div className="aspect-[3/4] relative rounded-xl overflow-hidden bg-black border border-white/10 group">
                     <Image
-                      src={previewTemplate.spreadPreviews[0]}
-                      alt="spread"
+                      src={previewTemplate.coverImage}
+                      alt="Cover"
                       fill
-                      sizes="(max-width: 640px) 90vw, 320px"
-                      className="object-cover"
+                      unoptimized
+                      sizes="(max-width: 640px) 45vw, 160px"
+                      className="object-cover group-hover:scale-105 transition-transform"
                     />
-                    <div className="absolute bottom-2 left-2 px-2 py-1 bg-black/70 rounded text-[9px] font-mono">
-                      Inside Spread Preview
+                    <div className="absolute bottom-1.5 left-1.5 px-2 py-0.5 bg-black/80 rounded text-[9px] font-mono text-white font-bold">
+                      Page 1 (Cover)
                     </div>
                   </div>
-                )}
+
+                  {previewTemplate.spreadPreviews?.map((src, idx) => {
+                    const pageNum = idx + 2;
+                    const isBackCover = pageNum === previewTemplate.pageCount;
+                    return (
+                      <div
+                        key={idx}
+                        className="aspect-[3/4] relative rounded-xl overflow-hidden bg-black border border-white/10 group"
+                      >
+                        <Image
+                          src={src}
+                          alt={isBackCover ? 'Back Cover' : `Page ${pageNum}`}
+                          fill
+                          unoptimized
+                          sizes="(max-width: 640px) 45vw, 160px"
+                          className="object-cover group-hover:scale-105 transition-transform"
+                        />
+                        <div className="absolute bottom-1.5 left-1.5 px-2 py-0.5 bg-black/80 rounded text-[9px] font-mono text-white font-bold">
+                          {isBackCover ? `Page ${pageNum} (Back)` : `Page ${pageNum}`}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="space-y-2 font-mono text-xs text-[#F5F1EA]/80 leading-relaxed">

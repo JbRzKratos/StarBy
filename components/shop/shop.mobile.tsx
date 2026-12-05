@@ -54,7 +54,9 @@ function MobileProductCard({
   const isSplitPoster = productType === 'split-posters';
   const [imgError, setImgError] = useState(false);
 
-  const fallbackImg = getR2AssetUrl('images/hero/posters.webp');
+  const fallbackImg = isSplitPoster
+    ? `/images/split-posters/${product.slug || 'stepped-3-split-poster'}.webp`
+    : getR2AssetUrl('posters/Fregoro_Studios_Batman_standing_on_Gothams_highest_rooftop_duri_33c23a87-b982-4d38-a47f-af0c820e944e.webp');
   const primaryImg = product.variants[0]?.images?.[0] || fallbackImg;
   const imgSrc = imgError ? fallbackImg : primaryImg;
 
@@ -294,7 +296,13 @@ export function ShopMobile({
 
   const baseProducts = useMemo(() => {
     if (activeTab !== 'all') {
-      const filtered = products.filter((p) => p.categorySlug === activeTab && !isProductComingSoon(p));
+      const filtered = products.filter((p) => {
+        if (isProductComingSoon(p)) return false;
+        if (activeTab === 'posters') {
+          return p.categorySlug === 'posters' || p.categorySlug === 'split-posters';
+        }
+        return p.categorySlug === activeTab;
+      });
       return sortCatalogProducts(filtered, sortMethod);
     }
 
@@ -396,19 +404,26 @@ export function ShopMobile({
         {/* Scrollable Category Tabs with Edge Fade Scroll Affordance */}
         <div className="relative">
           <div className="px-5 pb-2 flex items-center gap-5 overflow-x-auto hide-scrollbar snap-x snap-proximity scroll-smooth scroll-px-5 pr-12">
-            {shopTabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => handleTabClick(tab.id)}
-                className={`font-mono text-[11px] uppercase tracking-wider whitespace-nowrap snap-start transition-colors min-h-[40px] flex items-center ${
-                  activeTab === tab.id
-                    ? 'text-bone border-b-2 border-bone font-bold'
-                    : 'text-pearl/70 hover:text-bone border-b-2 border-transparent'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            {shopTabs.map((tab) => {
+              const isSoon = isCategoryComingSoon(tab.id);
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => handleTabClick(tab.id)}
+                  className={`font-mono text-[11px] uppercase tracking-wider whitespace-nowrap snap-start transition-colors min-h-[40px] inline-flex items-center gap-1.5 ${activeTab === tab.id
+                      ? 'text-bone border-b-2 border-bone font-bold'
+                      : 'text-pearl/70 hover:text-bone border-b-2 border-transparent'
+                    }`}
+                >
+                  <span>{tab.label}</span>
+                  {isSoon && (
+                    <span className="px-1.5 py-0.5 rounded bg-[#ED9518]/15 border border-[#ED9518]/30 text-[#ED9518] text-[8px] font-bold tracking-wider">
+                      Soon
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
           {/* Subtle right-edge fade gradient cue */}
           <div className="pointer-events-none absolute right-0 top-0 bottom-2 w-10 bg-gradient-to-l from-charcoal to-transparent" />
@@ -423,11 +438,10 @@ export function ShopMobile({
                 <button
                   key={preset.id}
                   onClick={() => handlePresetClick(preset.id)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-wider whitespace-nowrap snap-start transition-all active:scale-95 ${
-                    isActive
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-wider whitespace-nowrap snap-start transition-all active:scale-95 ${isActive
                       ? 'bg-bone text-charcoal font-bold shadow-md shadow-white/10'
                       : 'bg-white/5 text-bone/70 border border-white/5 active:bg-white/10'
-                  }`}
+                    }`}
                 >
                   {preset.icon && <span className="opacity-80 text-[11px]">{preset.icon}</span>}
                   <span>{preset.label}</span>
@@ -528,17 +542,15 @@ export function ShopMobile({
 
       {/* Filter Drawer (CSS-based animation using classes) */}
       <div
-        className={`fixed inset-0 bg-charcoal/80 backdrop-blur-sm z-50 transition-opacity duration-300 ${
-          isFilterOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
+        className={`fixed inset-0 bg-charcoal/80 backdrop-blur-sm z-50 transition-opacity duration-300 ${isFilterOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+          }`}
         onClick={() => setIsFilterOpen(false)}
       />
       <div
-        className={`fixed bottom-0 left-0 right-0 max-h-[85vh] max-h-[85dvh] overflow-y-auto hide-scrollbar bg-graphite border-t border-smoke/20 z-50 rounded-t-3xl p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] transition-transform duration-400 ease-out ${
-          isFilterOpen
+        className={`fixed bottom-0 left-0 right-0 max-h-[85vh] max-h-[85dvh] overflow-y-auto hide-scrollbar bg-graphite border-t border-smoke/20 z-50 rounded-t-3xl p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] transition-transform duration-400 ease-out ${isFilterOpen
             ? 'translate-y-0 pointer-events-auto'
             : 'translate-y-full pointer-events-none'
-        }`}
+          }`}
       >
         <div className="w-12 h-1 bg-smoke/30 rounded-full mx-auto mb-8 sticky top-0" />
         <div className="flex justify-between items-center mb-6">
@@ -597,11 +609,10 @@ export function ShopMobile({
               <button
                 key={preset.id}
                 onClick={() => handlePresetClick(preset.id)}
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-wider transition-all active:scale-95 ${
-                  isActive
+                className={`flex items-center gap-1 px-3 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-wider transition-all active:scale-95 ${isActive
                     ? 'bg-bone text-charcoal font-bold shadow-md shadow-white/10'
                     : 'bg-smoke/15 text-bone/70 border border-smoke/20'
-                }`}
+                  }`}
               >
                 {preset.icon && <span>{preset.icon}</span>}
                 <span>{preset.label}</span>

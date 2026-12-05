@@ -3,6 +3,16 @@ import { CheckoutSchema } from '@/lib/validations/schemas';
 import { rateLimit } from '@/lib/rate-limit';
 import { prisma } from '@/lib/prisma';
 import { createClient } from '@/lib/supabase/server';
+import { getEditionsForCheckout } from '@/lib/limited-edition/catalog';
+import {
+  EditionCheckoutError,
+  type EditionLine,
+  markEditionPaymentIssued,
+  reconcileEditionReservations,
+  releaseEditionOrder,
+  reserveEditionOrder,
+} from '@/lib/limited-edition/inventory';
+import { isEditionStockId } from '@/lib/limited-edition/shared';
 import { Prisma } from '@prisma/client';
 import { createCashfreeOrder, generatePublicOrderId, getCashfreeEnvironment } from '@/lib/cashfree';
 import { uploadBufferToR2, getR2PublicUrl } from '@/lib/r2';
@@ -173,6 +183,7 @@ export async function POST(request: Request) {
       name: string;
       basePrice: number;
       customizable: boolean;
+      sizePrices?: unknown;
     }[] = [];
     let dbVariants: { id: string; productId: string; price: number; inStock: boolean; stockQuantity: number; name: string }[] = [];
     let dbWallLayouts: { id: string; slug: string; basePrice: number; compareAtPrice: number | null }[] = [];
@@ -184,31 +195,31 @@ export async function POST(request: Request) {
           where: {
             OR: [{ id: { in: productIds } }, { slug: { in: productIds } }],
           },
-          select: { id: true, slug: true, name: true, basePrice: true, customizable: true },
+          select: { id: true, slug: true, name: true, basePrice: true, customizable: true, sizePrices: true },
         }),
         variantIds.length > 0
           ? prisma.productVariant.findMany({
-              where: { id: { in: variantIds } },
-              select: {
-                id: true,
-                productId: true,
-                price: true,
-                inStock: true,
-                stockQuantity: true,
-                name: true,
-              },
-            })
+            where: { id: { in: variantIds } },
+            select: {
+              id: true,
+              productId: true,
+              price: true,
+              inStock: true,
+              stockQuantity: true,
+              name: true,
+            },
+          })
           : Promise.resolve([]),
         wallLayoutKeys.length > 0
           ? prisma.wallLayout.findMany({
-              where: {
-                OR: [
-                  { slug: { in: wallLayoutKeys } },
-                  { id: { in: wallLayoutKeys } },
-                ],
-              },
-              select: { id: true, slug: true, basePrice: true, compareAtPrice: true },
-            })
+            where: {
+              OR: [
+                { slug: { in: wallLayoutKeys } },
+                { id: { in: wallLayoutKeys } },
+              ],
+            },
+            select: { id: true, slug: true, basePrice: true, compareAtPrice: true },
+          })
           : Promise.resolve([]),
         // Live garment prices (admin-editable `plain_*` products). Without this
         // the studio and the checkout could disagree after a price change.
@@ -224,7 +235,7 @@ export async function POST(request: Request) {
     } catch (firstErr) {
       console.warn('Initial DB catalog query failed, attempting reconnect and retry...', firstErr);
       try {
-        await prisma.$connect().catch(() => {});
+        await prisma.$connect().catch(() => { });
         [dbProducts, dbVariants, dbWallLayouts, dbGarmentProducts] = await fetchCatalogData();
       } catch (retryErr) {
         console.error('Database query error in checkout (after retry):', retryErr);
@@ -246,6 +257,16 @@ export async function POST(request: Request) {
       if (product.slug) productMap.set(product.slug, product);
     }
     const variantMap = new Map(dbVariants.map((v) => [v.id, v]));
+    const editions = await getEditionsForCheckout(
+      Array.from(
+        new Set([
+          ...dbProducts.map((product) => product.id),
+          ...dbVariants.map((variant) => variant.productId),
+        ]),
+      ),
+      variantIds.filter(isEditionStockId),
+    );
+    const editionByProduct = new Map(editions.map((edition) => [edition.productId, edition]));
     // Index wall layouts by both slug and id for O(1) lookup inside the item loop
     const wallLayoutMap = new Map(
       dbWallLayouts.flatMap((wl) => [
@@ -276,6 +297,7 @@ export async function POST(request: Request) {
 
     // 5. ──── Validate products, variants, stock ────
     let subtotal = 0;
+    const editionLines: EditionLine[] = [];
     const validatedItems: Array<{
       productId: string;
       variantId: string;
@@ -292,6 +314,54 @@ export async function POST(request: Request) {
       // ──── Check if this is a Fregoro Wall Studio Product ────
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const customData = item.customization as any;
+      const submittedProduct = productMap.get(item.productId);
+      const submittedVariant = item.variantId ? variantMap.get(item.variantId) : undefined;
+      const designProduct =
+        typeof customData?.designId === 'string' ? productMap.get(customData.designId) : undefined;
+      const editionForProduct =
+        editionByProduct.get(submittedProduct?.id ?? '') ??
+        editionByProduct.get(submittedVariant?.productId ?? '') ??
+        editionByProduct.get(designProduct?.id ?? '');
+      // A normal variant of a base product must remain a normal purchase. Only
+      // the edition-stock IDs belong to the limited-edition reservation flow.
+      const edition = isEditionStockId(item.variantId) ? editionForProduct : undefined;
+      if (edition || isEditionStockId(item.variantId)) {
+        const stock = edition?.stock.find((option) => option.id === item.variantId);
+        if (
+          !edition ||
+          !stock ||
+          !stock.listed ||
+          item.quantity > 99_999 ||
+          submittedProduct?.id !== edition.productId ||
+          (item.size ?? '') !== stock.size
+        ) {
+          throw new EditionCheckoutError('Choose a currently listed option from the limited edition page.');
+        }
+        if (Math.round(item.price * 100) !== Math.round(stock.price * 100)) {
+          throw new EditionCheckoutError(
+            'The limited edition price changed. Remove the old item and add it again from the drop page.',
+          );
+        }
+        editionLines.push({ editionId: edition.id, stockId: stock.id, quantity: item.quantity, price: stock.price });
+        const totalPrice = stock.price * item.quantity;
+        subtotal += totalPrice;
+        validatedItems.push({
+          productId: edition.productId,
+          variantId: stock.id,
+          size: stock.size || null,
+          quantity: item.quantity,
+          unitPrice: stock.price,
+          totalPrice,
+          customization: {
+            limitedEditionSlug: edition.slug,
+            color: stock.variant.color,
+            ...(edition.designId ? { designId: edition.designId } : {}),
+          },
+          productNameSnapshot: edition.title || submittedProduct.name,
+          skuSnapshot: stock.variant.name,
+        });
+        continue;
+      }
       if (
         customData?.isWallProduct ||
         item.productId.startsWith('wall_') ||
@@ -305,10 +375,10 @@ export async function POST(request: Request) {
 
         const effectiveLayout = dbLayout
           ? {
-              ...layout,
-              basePrice: dbLayout.basePrice,
-              compareAtPrice: dbLayout.compareAtPrice ?? Math.round(dbLayout.basePrice * 1.35),
-            }
+            ...layout,
+            basePrice: dbLayout.basePrice,
+            compareAtPrice: dbLayout.compareAtPrice ?? Math.round(dbLayout.basePrice * 1.35),
+          }
           : layout;
 
         // Recalculate price deterministically on the server (never trust client)
@@ -424,8 +494,8 @@ export async function POST(request: Request) {
               : productMap.get(item.productId);
             const designBase =
               curatedDbProduct &&
-              typeof curatedDbProduct.basePrice === 'number' &&
-              curatedDbProduct.basePrice > 0
+                typeof curatedDbProduct.basePrice === 'number' &&
+                curatedDbProduct.basePrice > 0
                 ? curatedDbProduct.basePrice
                 : 639;
 
@@ -583,9 +653,76 @@ export async function POST(request: Request) {
             );
           }
           unitPrice = variant.price;
+          const isAluminium = Boolean(
+            variant.name?.toLowerCase().includes('aluminium') ||
+            variant.name?.toLowerCase().includes('sublimation') ||
+            variant.name?.toLowerCase().includes('metal')
+          );
+          // If product has size-specific pricing and item specifies a size
+          if (product.sizePrices && typeof product.sizePrices === 'object' && item.size) {
+            const sizePrices = product.sizePrices as Record<string, number>;
+            if (typeof sizePrices[item.size] === 'number') {
+              const baseForSize = sizePrices[item.size];
+              const isGloss = variant.name?.toLowerCase().includes('gloss');
+              unitPrice = isGloss ? baseForSize + 20 : baseForSize;
+            }
+          } else if (isAluminium && item.size) {
+            if (item.size === '600x300mm') unitPrice = 1640;
+            else if (item.size === '600x1200mm') unitPrice = 6200;
+            else unitPrice = 640;
+          } else if (customData?.isSplitPoster) {
+            const isGloss =
+              (typeof customData?.finish === 'string' && customData.finish.toLowerCase().includes('gloss')) ||
+              variant.name?.toLowerCase().includes('gloss');
+            const layoutStyle = customData?.layoutStyle || (item.productId.includes('stepped') ? 'stepped' : item.productId.includes('grid') ? 'grid' : 'classic');
+            const panelCount = Number(customData?.panelCount) || 3;
+            const cols = customData?.gridConfig?.cols || 2;
+            const rows = customData?.gridConfig?.rows || 2;
+
+            let splitBase = 179;
+            if (layoutStyle === 'stepped') {
+              splitBase = panelCount === 5 ? 249 : 137;
+            } else if (layoutStyle === 'classic') {
+              splitBase = panelCount === 5 ? 249 : panelCount === 4 ? 214 : 179;
+            } else if (layoutStyle === 'grid') {
+              const total = cols * rows;
+              splitBase = total >= 9 ? 389 : total >= 6 ? 284 : 214;
+            }
+            unitPrice = isGloss ? splitBase + 20 : splitBase;
+          }
           skuSnapshot = variant.id; // Use variant ID as SKU for now
         } else if (item.variantId.startsWith('mockup-3d-') || customData?.is3dMockup) {
           // 3D custom garment mockup uses live basePrice set by admin
+          unitPrice = product.basePrice;
+          skuSnapshot = item.variantId;
+        } else if (customData?.isSplitPoster || item.productId.startsWith('prod_split_')) {
+          // Fallback for split poster visualizer orders
+          const isGloss =
+            (typeof customData?.finish === 'string' && customData.finish.toLowerCase().includes('gloss')) ||
+            (typeof item.variant === 'string' && item.variant.toLowerCase().includes('gloss'));
+          const layoutStyle = customData?.layoutStyle || (item.productId.includes('stepped') ? 'stepped' : item.productId.includes('grid') ? 'grid' : 'classic');
+          const panelCount = Number(customData?.panelCount) || 3;
+          const cols = customData?.gridConfig?.cols || 2;
+          const rows = customData?.gridConfig?.rows || 2;
+
+          let splitBase = 179;
+          if (layoutStyle === 'stepped') {
+            splitBase = panelCount === 5 ? 249 : 137;
+          } else if (layoutStyle === 'classic') {
+            splitBase = panelCount === 5 ? 249 : panelCount === 4 ? 214 : 179;
+          } else if (layoutStyle === 'grid') {
+            const total = cols * rows;
+            splitBase = total >= 9 ? 389 : total >= 6 ? 284 : 214;
+          }
+          unitPrice = isGloss ? splitBase + 20 : splitBase;
+          skuSnapshot = item.variantId || `var_${product.slug}_${isGloss ? 'gloss' : 'matte'}`;
+        } else if (
+          customData?.magazineId ||
+          customData?.templateId ||
+          item.productId.startsWith('tpl_') ||
+          item.productId === 'prod_mag_01'
+        ) {
+          // Magazine orders (from Editor or Wizard)
           unitPrice = product.basePrice;
           skuSnapshot = item.variantId;
         } else {
@@ -867,107 +1004,7 @@ export async function POST(request: Request) {
     const estimatedDeliveryDate = new Date();
     estimatedDeliveryDate.setDate(estimatedDeliveryDate.getDate() + 5);
 
-    // 9. ──── Handle Cashfree payment order creation ────
-    let paymentGatewayOrderId: string | null = null;
-    let paymentSessionId: string | null = null;
-
-    try {
-      // Create unique Cashfree order ID based on public order ID
-      const cfOrderId = publicOrderId.replace(/[^a-zA-Z0-9_-]/g, '_');
-
-      // Clean phone number for Cashfree API (Cashfree requires standard 10-digit Indian phone)
-      const rawPhone = (address.phone || '').replace(/[^0-9]/g, '');
-      let cleanPhone = '9999999999';
-      if (rawPhone.length === 10) {
-        cleanPhone = rawPhone;
-      } else if (rawPhone.length === 12 && rawPhone.startsWith('91')) {
-        cleanPhone = rawPhone.slice(2);
-      } else if (rawPhone.length >= 10) {
-        cleanPhone = rawPhone.slice(-10);
-      }
-
-      // Cashfree production strictly enforces HTTPS for return_url and notify_url
-      const cfEnvironment = getCashfreeEnvironment();
-      const siteUrl = getSiteUrl(request);
-      const isLocal = siteUrl.includes('localhost') || siteUrl.includes('127.0.0.1');
-
-      let returnUrl = `${siteUrl}/payment/status?order_id=${cfOrderId}`;
-      if (cfEnvironment === 'production' && returnUrl.startsWith('http://')) {
-        if (isLocal) {
-          returnUrl = `https://fregorostudios.com/payment/status?order_id=${cfOrderId}`;
-        } else {
-          returnUrl = returnUrl.replace(/^http:\/\//i, 'https://');
-        }
-      }
-
-      const notifyUrl =
-        !isLocal && siteUrl.startsWith('https://')
-          ? `${siteUrl}/api/webhooks/cashfree`
-          : undefined;
-
-      // Clean customer_id for Cashfree API: alphanumeric, min 3 chars, max 80 chars
-      const rawCustId = userId || `guest_${cleanPhone || Date.now()}`;
-      const cleanCustId = rawCustId.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80) || `cust_${Date.now()}`;
-
-      // Clean customer name for Cashfree API: min 3 chars
-      const rawName = (address.name || 'Valued Customer').trim().replace(/[^a-zA-Z0-9 ._-]/g, '');
-      const cleanName = rawName.length >= 3 ? rawName.slice(0, 90) : 'Valued Customer';
-
-      // Clean customer email
-      const rawEmail = (address.email || '').trim().toLowerCase();
-      const cleanEmail = rawEmail.includes('@') ? rawEmail : 'customer@fregorostudios.com';
-
-      // Clean order amount: Cashfree requires minimum ₹1.00
-      const orderAmount = Math.max(1, Math.round(totalAmount * 100) / 100);
-
-      const cfOrder = await createCashfreeOrder({
-        order_id: cfOrderId,
-        order_amount: orderAmount,
-        order_currency: 'INR',
-        customer_details: {
-          customer_id: cleanCustId,
-          customer_name: cleanName,
-          customer_email: cleanEmail,
-          customer_phone: cleanPhone,
-        },
-        order_meta: {
-          return_url: returnUrl,
-          ...(notifyUrl ? { notify_url: notifyUrl } : {}),
-        },
-        order_note: `Fregoro Studios Order ${publicOrderId}`.slice(0, 200),
-      });
-
-      paymentGatewayOrderId = cfOrderId;
-      paymentSessionId = cfOrder.payment_session_id;
-    } catch (err) {
-      const rawErrMsg = err instanceof Error ? err.message : String(err);
-      console.error('Cashfree order creation failed:', rawErrMsg);
-
-      let errorMsg = rawErrMsg || 'Payment gateway error. Please try again or contact support.';
-      if (err instanceof Error && err.message) {
-        try {
-          const jsonStart = err.message.indexOf('{');
-          if (jsonStart !== -1) {
-            const parsed = JSON.parse(err.message.slice(jsonStart));
-            if (parsed.message) errorMsg = parsed.message;
-          }
-        } catch {}
-      }
-
-      if (errorMsg.toLowerCase().includes('authentication failed')) {
-        errorMsg =
-          'Payment gateway authentication failed. Please verify your Cashfree credentials.';
-      }
-
-      return NextResponse.json(
-        {
-          success: false,
-          message: errorMsg,
-        },
-        { status: 500 },
-      );
-    }
-
+    const cfOrderId = publicOrderId.replace(/[^a-zA-Z0-9_-]/g, '_');
     const createOrderData = (targetUserId: string | null) => ({
       publicOrderId,
       userId: targetUserId,
@@ -980,8 +1017,7 @@ export async function POST(request: Request) {
       status: 'pending_payment',
       paymentStatus: 'pending',
       paymentProvider: 'cashfree',
-      paymentGatewayOrderId:
-        paymentGatewayOrderId || publicOrderId.replace(/[^a-zA-Z0-9_-]/g, '_'),
+      paymentGatewayOrderId: cfOrderId,
       shippingAddress: address as unknown as Prisma.InputJsonValue,
       couponCode: couponCode?.toUpperCase() || null,
       estimatedDeliveryDate,
@@ -1055,17 +1091,17 @@ export async function POST(request: Request) {
               : Prisma.JsonNull,
             ...(hasCustomizationRecord
               ? {
-                  orderCustomization: {
-                    create: {
-                      designFileUrl,
-                      previewFileUrl,
-                      designFileName,
-                      printInstructions,
-                      customerNotes,
-                      productionStatus: 'pending',
-                    },
+                orderCustomization: {
+                  create: {
+                    designFileUrl,
+                    previewFileUrl,
+                    designFileName,
+                    printInstructions,
+                    customerNotes,
+                    productionStatus: 'pending',
                   },
-                }
+                },
+              }
               : {}),
           };
         }),
@@ -1080,27 +1116,147 @@ export async function POST(request: Request) {
       },
     });
 
-    let orderId: string;
+    let reservedOrderId: string | null = null;
+    let editionExpiry: Date | null = null;
+    if (editionLines.length) {
+      await reconcileEditionReservations(
+        Array.from(new Set(editionLines.map((line) => line.editionId))),
+      );
+      editionExpiry = new Date(Date.now() + 30 * 60_000);
+      reservedOrderId = await reserveEditionOrder(editionLines, editionExpiry, (tx) =>
+        tx.order.create({ data: createOrderData(userId), select: { id: true } }),
+      );
+    }
+
+    // Create the Cashfree session only after limited edition stock has been held.
+    let paymentSessionId: string | null = null;
     try {
-      const newOrder = await prisma.order.create({
-        data: createOrderData(userId),
+      // Clean phone number for Cashfree API (Cashfree requires standard 10-digit Indian phone)
+      const rawPhone = (address.phone || '').replace(/[^0-9]/g, '');
+      let cleanPhone = '9999999999';
+      if (rawPhone.length === 10) {
+        cleanPhone = rawPhone;
+      } else if (rawPhone.length === 12 && rawPhone.startsWith('91')) {
+        cleanPhone = rawPhone.slice(2);
+      } else if (rawPhone.length >= 10) {
+        cleanPhone = rawPhone.slice(-10);
+      }
+
+      // Cashfree production strictly enforces HTTPS for return_url and notify_url
+      const cfEnvironment = getCashfreeEnvironment();
+      const siteUrl = getSiteUrl(request);
+      const isLocal = siteUrl.includes('localhost') || siteUrl.includes('127.0.0.1');
+
+      let returnUrl = `${siteUrl}/payment/status?order_id=${cfOrderId}`;
+      if (cfEnvironment === 'production' && returnUrl.startsWith('http://')) {
+        if (isLocal) {
+          returnUrl = `https://fregorostudios.com/payment/status?order_id=${cfOrderId}`;
+        } else {
+          returnUrl = returnUrl.replace(/^http:\/\//i, 'https://');
+        }
+      }
+
+      const notifyUrl =
+        !isLocal && siteUrl.startsWith('https://')
+          ? `${siteUrl}/api/webhooks/cashfree`
+          : undefined;
+
+      // Clean customer_id for Cashfree API: alphanumeric, min 3 chars, max 80 chars
+      const rawCustId = userId || `guest_${cleanPhone || Date.now()}`;
+      const cleanCustId = rawCustId.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80) || `cust_${Date.now()}`;
+
+      // Clean customer name for Cashfree API: min 3 chars
+      const rawName = (address.name || 'Valued Customer').trim().replace(/[^a-zA-Z0-9 ._-]/g, '');
+      const cleanName = rawName.length >= 3 ? rawName.slice(0, 90) : 'Valued Customer';
+
+      // Clean customer email
+      const rawEmail = (address.email || '').trim().toLowerCase();
+      const cleanEmail = rawEmail.includes('@') ? rawEmail : 'customer@fregorostudios.com';
+
+      // Clean order amount: Cashfree requires minimum ₹1.00
+      const orderAmount = Math.max(1, Math.round(totalAmount * 100) / 100);
+
+      const cfOrder = await createCashfreeOrder({
+        order_id: cfOrderId,
+        ...(editionExpiry ? { order_expiry_time: editionExpiry.toISOString() } : {}),
+        order_amount: orderAmount,
+        order_currency: 'INR',
+        customer_details: {
+          customer_id: cleanCustId,
+          customer_name: cleanName,
+          customer_email: cleanEmail,
+          customer_phone: cleanPhone,
+        },
+        order_meta: {
+          return_url: returnUrl,
+          ...(notifyUrl ? { notify_url: notifyUrl } : {}),
+        },
+        order_note: `Fregoro Studios Order ${publicOrderId}`.slice(0, 200),
       });
-      orderId = newOrder.id;
-    } catch (dbError) {
-      console.warn('First order creation DB attempt failed, attempting reconnect and retry...', dbError);
+
+      paymentSessionId = cfOrder.payment_session_id;
+      if (reservedOrderId && editionExpiry) {
+        if (!paymentSessionId) throw new Error('The payment gateway did not return a payment session.');
+        await markEditionPaymentIssued(reservedOrderId, editionExpiry);
+      }
+    } catch (err) {
+      if (reservedOrderId) {
+        await releaseEditionOrder(reservedOrderId).catch((error) =>
+          console.error('Limited edition release deferred', error),
+        );
+      }
+      if (err instanceof EditionCheckoutError) throw err;
+      const rawErrMsg = err instanceof Error ? err.message : String(err);
+      console.error('Cashfree order creation failed:', rawErrMsg);
+
+      let errorMsg = rawErrMsg || 'Payment gateway error. Please try again or contact support.';
+      if (err instanceof Error && err.message) {
+        try {
+          const jsonStart = err.message.indexOf('{');
+          if (jsonStart !== -1) {
+            const parsed = JSON.parse(err.message.slice(jsonStart));
+            if (parsed.message) errorMsg = parsed.message;
+          }
+        } catch { }
+      }
+
+      if (errorMsg.toLowerCase().includes('authentication failed')) {
+        errorMsg =
+          'Payment gateway authentication failed. Please verify your Cashfree credentials.';
+      }
+
+      return NextResponse.json(
+        {
+          success: false,
+          message: errorMsg,
+        },
+        { status: 500 },
+      );
+    }
+
+    let orderId = reservedOrderId;
+    if (!orderId) {
       try {
-        await prisma.$connect().catch(() => {});
         const newOrder = await prisma.order.create({
           data: createOrderData(userId),
         });
         orderId = newOrder.id;
-      } catch (retryDbError) {
-        console.error('Final DB order creation error (after retry):', retryDbError);
-        const errMsg = retryDbError instanceof Error ? retryDbError.message : String(retryDbError);
-        return NextResponse.json(
-          { success: false, message: `Failed to create order in database: ${errMsg}` },
-          { status: 500 },
-        );
+      } catch (dbError) {
+        console.warn('First order creation DB attempt failed, attempting reconnect and retry...', dbError);
+        try {
+          await prisma.$connect().catch(() => { });
+          const newOrder = await prisma.order.create({
+            data: createOrderData(userId),
+          });
+          orderId = newOrder.id;
+        } catch (retryDbError) {
+          console.error('Final DB order creation error (after retry):', retryDbError);
+          const errMsg = retryDbError instanceof Error ? retryDbError.message : String(retryDbError);
+          return NextResponse.json(
+            { success: false, message: `Failed to create order in database: ${errMsg}` },
+            { status: 500 },
+          );
+        }
       }
     }
 
@@ -1116,6 +1272,9 @@ export async function POST(request: Request) {
       amount: totalAmount,
     });
   } catch (error) {
+    if (error instanceof EditionCheckoutError) {
+      return NextResponse.json({ success: false, message: error.message }, { status: 409 });
+    }
     const errorMsg = error instanceof Error ? error.message : String(error);
     console.error('Checkout error:', error);
     return NextResponse.json(

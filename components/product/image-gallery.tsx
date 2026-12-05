@@ -9,9 +9,10 @@ interface ImageGalleryProps {
   colorHex: string;
   productName: string;
   images?: string[] | undefined;
+  unoptimized?: boolean;
 }
 
-export function ImageGallery({ colorHex, productName, images }: ImageGalleryProps) {
+export function ImageGallery({ colorHex, productName, images, unoptimized }: ImageGalleryProps) {
   const mainRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -59,6 +60,7 @@ export function ImageGallery({ colorHex, productName, images }: ImageGalleryProp
               fill
               className="object-contain transition-transform duration-[800ms] ease-out group-hover:scale-110"
               sizes="(max-width: 768px) 100vw, 50vw"
+              unoptimized={unoptimized}
               priority
             />
           ) : (
@@ -93,6 +95,7 @@ export function ImageGallery({ colorHex, productName, images }: ImageGalleryProp
                 fill
                 className="object-cover"
                 sizes="80px"
+                unoptimized={unoptimized}
               />
             </button>
           ))}

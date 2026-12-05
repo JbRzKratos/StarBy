@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import Image from 'next/image';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '@/lib/gsap-config';
 import type { StoryBlock as StoryBlockType } from '@/data/studio';
@@ -52,13 +53,37 @@ export function StoryBlockMobile({ block, index }: StoryBlockProps) {
       }}
     >
       <div className="section-container flex flex-col gap-12 items-center">
-        {/* Visual side */}
-        <div
-          className="w-full aspect-square rounded-xl"
-          style={{
-            background: `linear-gradient(${135 + index * 45}deg, #3B5EFF22, #C45D3E22, #2d1b6922)`,
-          }}
-        />
+        {/* Visual side with authentic Studio Imagery */}
+        <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-[#141418]">
+          <Image
+            src={block.image}
+            alt={block.imageAlt || block.heading}
+            fill
+            priority
+            unoptimized
+            sizes="100vw"
+            className="object-cover object-center opacity-90"
+          />
+
+          {/* Seamless blending gradients */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0E0E0F] via-transparent to-transparent opacity-90 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0E0E0F]/40 via-transparent to-[#0E0E0F]/40 pointer-events-none" />
+
+          {/* Top Badge */}
+          <div className="absolute top-3 left-3 z-10 flex items-center gap-2">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#0E0E10]/85 border border-[#ED9518]/30 font-mono text-[8px] uppercase tracking-widest text-[#ED9518] font-bold backdrop-blur-md">
+              {block.badge}
+            </span>
+          </div>
+
+          {/* Bottom Caption Pill */}
+          <div className="absolute bottom-3 inset-x-3 z-10 p-2.5 rounded-xl bg-[#0E0E10]/80 border border-white/10 backdrop-blur-md flex items-center justify-between">
+            <span className="font-mono text-[9px] text-pearl tracking-wider uppercase font-medium truncate">
+              {block.tag}
+            </span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#ED9518] animate-pulse flex-shrink-0" />
+          </div>
+        </div>
 
         {/* Text side */}
         <div className="w-full">

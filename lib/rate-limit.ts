@@ -53,20 +53,6 @@ export async function rateLimit(identifier: string, limit = 10, windowMs = 60 * 
     }
   }
 
-  if (ratelimitInstance) {
-    try {
-      const result = await ratelimitInstance.limit(identifier);
-      return {
-        success: result.success,
-        limit: result.limit,
-        remaining: result.remaining,
-        reset: result.reset,
-      };
-    } catch (e) {
-      console.warn('Upstash Rate Limit warning, falling back to in-memory store:', e);
-    }
-  }
-
   // Memory Fallback (development or Upstash not configured)
   const now = Date.now();
   const record = inMemoryStore.get(identifier);

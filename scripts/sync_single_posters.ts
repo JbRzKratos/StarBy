@@ -254,7 +254,7 @@ export async function syncSinglePostersToDatabase() {
 
     const productId = `poster_${item.product_id}`;
     const slug = `poster-${item.product_id}`;
-    const basePrice = 349;
+    const basePrice = 129;
 
     const existing = await prisma.product.findUnique({
       where: { id: productId },
@@ -271,28 +271,124 @@ export async function syncSinglePostersToDatabase() {
     ];
 
     if (existing) {
-      // Preserve admin pricing if already customized
       await prisma.product.update({
         where: { id: productId },
         data: {
           name: catchyName,
           slug,
           categorySlug: 'posters',
+          basePrice,
           tagline: `${item.category} Collector Edition · 300 GSM Archival Print`,
           description: `Museum-grade ${item.category} fine art poster. Printed on 300 GSM heavyweight archival stock with fade-resistant pigment inks. Vibrant contrast, razor-sharp details, and gallery-grade finish.`,
           tags,
           featured: isFeatured,
-          sizes: ['A6 (4.1" x 5.8")', 'A5 (5.8" x 8.3")', 'A4 (8.3" x 11.7")', 'A3 (11.7" x 16.5")', '13" x 19" (Studio)'],
+          sizes: [
+            'A6 (4.1" x 5.8")',
+            'A5 (5.8" x 8.3")',
+            'A4 (8.3" x 11.7")',
+            'A3 (11.7" x 16.5")',
+            '13" x 19" (Studio)',
+            '300x200mm (A4)',
+            '600x300mm',
+            '600x1200mm',
+          ],
+          sizePrices: {
+            'A6 (4.1" x 5.8")': 129,
+            'A5 (5.8" x 8.3")': 129,
+            'A4 (8.3" x 11.7")': 129,
+            'A3 (11.7" x 16.5")': 129,
+            '13" x 19" (Studio)': 129,
+            '300x200mm (A4)': 640,
+            '600x300mm': 1640,
+            '600x1200mm': 6200,
+          },
         },
       });
 
-      // Update variant images to R2 URLs
-      for (const v of existing.variants) {
-        await prisma.productVariant.update({
-          where: { id: v.id },
-          data: { images: imageUrls },
-        });
-      }
+      // Upsert the three variants: Matte Finish (129), Gloss Finish (149), and Aluminium Sublimation (640)
+      const matteVarId = `var_${item.product_id}_matte`;
+      const glossVarId = `var_${item.product_id}_gloss`;
+      const metalVarId = `var_${item.product_id}_metal`;
+
+      // Remove any extraneous variants
+      await prisma.productVariant.deleteMany({
+        where: {
+          productId,
+          id: { notIn: [matteVarId, glossVarId, metalVarId] },
+        },
+      });
+
+      await prisma.productVariant.upsert({
+        where: { id: matteVarId },
+        update: {
+          name: 'Matte Finish',
+          color: 'Matte Finish',
+          colorHex: '#121214',
+          price: 129,
+          images: imageUrls,
+          inStock: true,
+        },
+        create: {
+          id: matteVarId,
+          productId,
+          name: 'Matte Finish',
+          color: 'Matte Finish',
+          colorHex: '#121214',
+          price: 129,
+          images: imageUrls,
+          inStock: true,
+          stockQuantity: 100,
+          reorderThreshold: 5,
+        },
+      });
+
+      await prisma.productVariant.upsert({
+        where: { id: glossVarId },
+        update: {
+          name: 'Gloss Finish',
+          color: 'Gloss Finish',
+          colorHex: '#C45D3E',
+          price: 149,
+          images: imageUrls,
+          inStock: true,
+        },
+        create: {
+          id: glossVarId,
+          productId,
+          name: 'Gloss Finish',
+          color: 'Gloss Finish',
+          colorHex: '#C45D3E',
+          price: 149,
+          images: imageUrls,
+          inStock: true,
+          stockQuantity: 100,
+          reorderThreshold: 5,
+        },
+      });
+
+      await prisma.productVariant.upsert({
+        where: { id: metalVarId },
+        update: {
+          name: 'Aluminium Sublimation',
+          color: 'Aluminium Sublimation',
+          colorHex: '#94A3B8',
+          price: 640,
+          images: imageUrls,
+          inStock: true,
+        },
+        create: {
+          id: metalVarId,
+          productId,
+          name: 'Aluminium Sublimation',
+          color: 'Aluminium Sublimation',
+          colorHex: '#94A3B8',
+          price: 640,
+          images: imageUrls,
+          inStock: true,
+          stockQuantity: 100,
+          reorderThreshold: 5,
+        },
+      });
       updatedCount++;
     } else {
       await prisma.product.create({
@@ -307,26 +403,56 @@ export async function syncSinglePostersToDatabase() {
           customizable: true,
           featured: isFeatured,
           tags,
-          sizes: ['A6 (4.1" x 5.8")', 'A5 (5.8" x 8.3")', 'A4 (8.3" x 11.7")', 'A3 (11.7" x 16.5")', '13" x 19" (Studio)'],
+          sizes: [
+            'A6 (4.1" x 5.8")',
+            'A5 (5.8" x 8.3")',
+            'A4 (8.3" x 11.7")',
+            'A3 (11.7" x 16.5")',
+            '13" x 19" (Studio)',
+            '300x200mm (A4)',
+            '600x300mm',
+            '600x1200mm',
+          ],
+          sizePrices: {
+            'A6 (4.1" x 5.8")': 129,
+            'A5 (5.8" x 8.3")': 129,
+            'A4 (8.3" x 11.7")': 129,
+            'A3 (11.7" x 16.5")': 129,
+            '13" x 19" (Studio)': 129,
+            '300x200mm (A4)': 640,
+            '600x300mm': 1640,
+            '600x1200mm': 6200,
+          },
           variants: {
             create: [
               {
                 id: `var_${item.product_id}_matte`,
-                name: 'Archival Matte (300 GSM)',
-                color: 'Matte Gallery',
+                name: 'Matte Finish',
+                color: 'Matte Finish',
                 colorHex: '#121214',
-                price: basePrice,
+                price: 129,
                 images: imageUrls,
                 inStock: true,
                 stockQuantity: 100,
                 reorderThreshold: 5,
               },
               {
-                id: `var_${item.product_id}_lustre`,
-                name: 'Metallic Lustre (310 GSM)',
-                color: 'Lustre Studio',
+                id: `var_${item.product_id}_gloss`,
+                name: 'Gloss Finish',
+                color: 'Gloss Finish',
                 colorHex: '#C45D3E',
-                price: basePrice + 100,
+                price: 149,
+                images: imageUrls,
+                inStock: true,
+                stockQuantity: 100,
+                reorderThreshold: 5,
+              },
+              {
+                id: `var_${item.product_id}_metal`,
+                name: 'Aluminium Sublimation',
+                color: 'Aluminium Sublimation',
+                colorHex: '#94A3B8',
+                price: 640,
                 images: imageUrls,
                 inStock: true,
                 stockQuantity: 100,

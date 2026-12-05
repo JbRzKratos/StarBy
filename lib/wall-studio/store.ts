@@ -26,7 +26,6 @@ interface WallStudioState {
   activeSlotId: string | null;
   activeThemeSlug: string;
   viewMode: StudioViewMode;
-  cleanWallColor: string;
   roomScene: RoomSceneId;
   customRoomImageUrl: string | null;
   pricing: PriceBreakdown;
@@ -51,7 +50,6 @@ interface WallStudioActions {
   setActiveSlot: (slotId: string | null) => void;
   setActiveTheme: (themeSlug: string) => void;
   setViewMode: (mode: StudioViewMode) => void;
-  setCleanWallColor: (hex: string) => void;
   setRoomScene: (scene: RoomSceneId) => void;
   setCustomRoomImage: (url: string | null) => void;
 
@@ -119,7 +117,6 @@ export const useWallStudioStore = create<WallStudioState & WallStudioActions>()(
           activeSlotId: null,
           activeThemeSlug: 'all',
           viewMode: 'clean',
-          cleanWallColor: '#121214',
           roomScene: 'modern-living',
           customRoomImageUrl: null,
           pricing: initialPricing,
@@ -210,7 +207,6 @@ export const useWallStudioStore = create<WallStudioState & WallStudioActions>()(
           setActiveSlot: (slotId) => set({ activeSlotId: slotId }),
           setActiveTheme: (themeSlug) => set({ activeThemeSlug: themeSlug }),
           setViewMode: (viewMode) => set({ viewMode }),
-          setCleanWallColor: (cleanWallColor) => set({ cleanWallColor }),
           setRoomScene: (roomScene) => set({ roomScene }),
           setCustomRoomImage: (customRoomImageUrl) => set({ customRoomImageUrl }),
 
@@ -574,7 +570,6 @@ export const useWallStudioStore = create<WallStudioState & WallStudioActions>()(
         partialize: (state) => ({
           currentLayout: state.currentLayout,
           selections: state.selections,
-          cleanWallColor: state.cleanWallColor,
         }),
         onRehydrateStorage: () => (state) => {
           if (!state) return;

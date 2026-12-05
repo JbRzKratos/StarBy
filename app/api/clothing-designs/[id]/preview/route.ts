@@ -95,7 +95,9 @@ export async function GET(req: Request, { params }: RouteProps) {
               status: 200,
               headers: {
                 'Content-Type': contentType,
-                'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800',
+                'Cache-Control':
+                  'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800',
+                'CDN-Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800',
                 'Access-Control-Allow-Origin': '*',
                 'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
                 'Access-Control-Allow-Headers': '*',
@@ -121,11 +123,12 @@ export async function GET(req: Request, { params }: RouteProps) {
       'Content-Type': result.contentType,
       'Cache-Control': isPrivateAsset
         ? 'private, no-store, max-age=0'
-        : 'public, max-age=86400, stale-while-revalidate=604800',
+        : 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800',
       'X-Content-Type-Options': 'nosniff',
       ...(isPrivateAsset
         ? { 'X-Robots-Tag': 'noindex, nofollow' }
         : {
+            'CDN-Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800',
             'Access-Control-Allow-Origin': '*',
             'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
             'Access-Control-Allow-Headers': '*',

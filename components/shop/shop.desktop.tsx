@@ -56,7 +56,9 @@ function DesktopProductCard({
   const isSplitPoster = productType === 'split-posters';
   const [imgError, setImgError] = useState(false);
 
-  const fallbackImg = getR2AssetUrl('images/hero/posters.webp');
+  const fallbackImg = isSplitPoster
+    ? `/images/split-posters/${product.slug || 'stepped-3-split-poster'}.webp`
+    : getR2AssetUrl('posters/Fregoro_Studios_Batman_standing_on_Gothams_highest_rooftop_duri_33c23a87-b982-4d38-a47f-af0c820e944e.webp');
   const primaryImg = product.variants[0]?.images?.[0] || fallbackImg;
   const imgSrc = imgError ? fallbackImg : primaryImg;
 
@@ -324,7 +326,13 @@ export function ShopDesktop({
 
   const baseProducts = useMemo(() => {
     if (activeTab !== 'all') {
-      const filtered = products.filter((p) => p.categorySlug === activeTab && !isProductComingSoon(p));
+      const filtered = products.filter((p) => {
+        if (isProductComingSoon(p)) return false;
+        if (activeTab === 'posters') {
+          return p.categorySlug === 'posters' || p.categorySlug === 'split-posters';
+        }
+        return p.categorySlug === activeTab;
+      });
       return sortCatalogProducts(filtered, sortMethod);
     }
 
@@ -396,19 +404,27 @@ export function ShopDesktop({
 
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-6 overflow-x-auto hide-scrollbar pb-4 border-b border-smoke/20">
-              {shopTabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => handleTabClick(tab.id)}
-                  className={`font-mono text-[11px] uppercase tracking-widest pb-4 border-b-2 whitespace-nowrap transition-colors ${
-                    activeTab === tab.id
-                      ? 'border-bone text-bone'
-                      : 'border-transparent text-pearl hover:text-bone'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+              {shopTabs.map((tab) => {
+                const isSoon = isCategoryComingSoon(tab.id);
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => handleTabClick(tab.id)}
+                    className={`font-mono text-[11px] uppercase tracking-widest pb-4 border-b-2 whitespace-nowrap transition-colors inline-flex items-center gap-1.5 ${
+                      activeTab === tab.id
+                        ? 'border-bone text-bone'
+                        : 'border-transparent text-pearl hover:text-bone'
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    {isSoon && (
+                      <span className="px-1.5 py-0.5 rounded bg-[#ED9518]/15 border border-[#ED9518]/30 text-[#ED9518] text-[8px] font-bold tracking-wider">
+                        Soon
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Quick Filter Keyword Pills */}

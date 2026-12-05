@@ -27,9 +27,35 @@ export const PDF_FONTS = {
 } as const;
 
 /** Register the website typefaces on a PDFKit document. */
+type PdfFontBuffers = {
+  sans: Buffer;
+  sansBold: Buffer;
+  mono: Buffer;
+  monoBold: Buffer;
+};
+
+let cachedFontBuffers: PdfFontBuffers | null = null;
+
+/**
+ * Decoding the embedded TTFs costs roughly 390 KB of base64 work. A warm
+ * serverless instance only needs to do it once, so reuse the decoded Buffers
+ * across every invoice and shipping label it generates afterwards.
+ */
+function getFontBuffers(): PdfFontBuffers {
+  if (cachedFontBuffers) return cachedFontBuffers;
+  cachedFontBuffers = {
+    sans: Buffer.from(CLASH_DISPLAY_REGULAR_BASE64, 'base64'),
+    sansBold: Buffer.from(CLASH_DISPLAY_BOLD_BASE64, 'base64'),
+    mono: Buffer.from(JETBRAINS_MONO_REGULAR_BASE64, 'base64'),
+    monoBold: Buffer.from(JETBRAINS_MONO_MEDIUM_BASE64, 'base64'),
+  };
+  return cachedFontBuffers;
+}
+
 export function registerPdfFonts(doc: PDFKit.PDFDocument): void {
-  doc.registerFont(PDF_FONTS.sans, Buffer.from(CLASH_DISPLAY_REGULAR_BASE64, 'base64'));
-  doc.registerFont(PDF_FONTS.sansBold, Buffer.from(CLASH_DISPLAY_BOLD_BASE64, 'base64'));
-  doc.registerFont(PDF_FONTS.mono, Buffer.from(JETBRAINS_MONO_REGULAR_BASE64, 'base64'));
-  doc.registerFont(PDF_FONTS.monoBold, Buffer.from(JETBRAINS_MONO_MEDIUM_BASE64, 'base64'));
+  const fonts = getFontBuffers();
+  doc.registerFont(PDF_FONTS.sans, fonts.sans);
+  doc.registerFont(PDF_FONTS.sansBold, fonts.sansBold);
+  doc.registerFont(PDF_FONTS.mono, fonts.mono);
+  doc.registerFont(PDF_FONTS.monoBold, fonts.monoBold);
 }

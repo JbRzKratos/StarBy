@@ -1,13 +1,15 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Image as ImageIcon, Scan, LockKeyhole } from 'lucide-react';
 import { useWallStudioStore } from '@/lib/wall-studio/store';
 import {
   fitStage,
   getRoomCompositionBox,
+  getCompositionBounds,
   getArtworkChoices,
   ROOM_SCENE,
+  WALL_BACKGROUND_COLOR,
 } from '@/lib/wall-studio/scene-geometry';
 import { WallSlotItem } from './wall-slot-item';
 
@@ -17,7 +19,6 @@ export function WallCanvas() {
     selections,
     activeSlotId,
     viewMode,
-    cleanWallColor,
     setActiveSlot,
     isPickerOpen,
     toggleLockSlot,
@@ -37,19 +38,41 @@ export function WallCanvas() {
     observer.observe(viewport);
     return () => observer.disconnect();
   }, []);
+
+  const bounds = useMemo(() => getCompositionBounds(currentLayout), [currentLayout]);
+
+  const compositionAspect = useMemo(() => {
+    const w = bounds.width * currentLayout.wallWidthMm;
+    const h = bounds.height * currentLayout.wallHeightMm;
+    return h > 0 ? w / h : currentLayout.wallWidthMm / currentLayout.wallHeightMm;
+  }, [bounds, currentLayout]);
+
   const isRoom = showRoom && viewMode !== 'print-map' && !(isPickerOpen && space.width < 600);
-  const ratio = isRoom
-    ? ROOM_SCENE.width / ROOM_SCENE.height
-    : currentLayout.wallWidthMm / currentLayout.wallHeightMm;
+  const ratio = isRoom ? ROOM_SCENE.width / ROOM_SCENE.height : compositionAspect;
   const stage = fitStage(Math.max(1, space.width - 24), Math.max(1, space.height - 24), ratio);
-  const box = isRoom ? getRoomCompositionBox(currentLayout) : { x: 0, y: 0, width: 1, height: 1 };
+
+  const box = useMemo(() => {
+    if (isRoom) {
+      return getRoomCompositionBox(currentLayout);
+    }
+    // In Focus mode, zoom into the poster composition so it fills ~92% of stage
+    const padding = 0.04;
+    const width = (1 - 2 * padding) / bounds.width;
+    const height = (1 - 2 * padding) / bounds.height;
+    return {
+      x: padding - bounds.x * width,
+      y: padding - bounds.y * height,
+      width,
+      height,
+    };
+  }, [isRoom, currentLayout, bounds]);
   const choices = getArtworkChoices(currentLayout);
   const filled = currentLayout.slots.filter((slot) => !!selections[slot.id]?.imageUrl).length;
   return (
     <section
       aria-label="Your poster wall preview"
       className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
-      style={{ backgroundColor: cleanWallColor }}
+      style={{ backgroundColor: WALL_BACKGROUND_COLOR }}
     >
       <div className="flex shrink-0 items-center justify-between gap-2 px-3 pt-2 sm:px-6 sm:pt-3">
         <div className="flex items-center gap-1.5 text-[10px] text-white/65 sm:text-xs">
@@ -81,7 +104,7 @@ export function WallCanvas() {
       >
         <div
           className="relative shrink-0 overflow-hidden rounded-lg shadow-2xl"
-          style={{ ...stage, backgroundColor: isRoom ? '#e9e1d5' : cleanWallColor }}
+          style={{ ...stage, backgroundColor: WALL_BACKGROUND_COLOR }}
           data-wall-preview
         >
           {isRoom && (

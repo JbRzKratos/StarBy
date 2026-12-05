@@ -280,13 +280,24 @@ export function FeaturedProducts({ initialProducts }: { initialProducts: Product
                 role="tab"
                 aria-selected={activeTab === tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`font-mono text-caption uppercase tracking-widest px-4 py-2.5 rounded-full whitespace-nowrap transition-all ${
+                className={`font-mono text-caption uppercase tracking-widest px-4 py-2.5 rounded-full whitespace-nowrap transition-all inline-flex items-center gap-2 ${
                   activeTab === tab.id
                     ? 'bg-bone text-charcoal font-bold shadow-md'
                     : 'bg-smoke/10 text-pearl hover:text-bone hover:bg-smoke/20 border border-smoke/30'
                 }`}
               >
-                {tab.label}
+                <span>{tab.label}</span>
+                {COMING_SOON_SHOWCASES[tab.id] && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded text-[8px] font-bold tracking-wider uppercase ${
+                      activeTab === tab.id
+                        ? 'bg-charcoal text-[#ED9518]'
+                        : 'bg-[#ED9518]/15 border border-[#ED9518]/30 text-[#ED9518]'
+                    }`}
+                  >
+                    Soon
+                  </span>
+                )}
               </button>
             ))}
           </div>

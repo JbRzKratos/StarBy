@@ -22,6 +22,10 @@ const nextConfig = {
   // it is externalized below, trace those files so the PDF routes keep working
   // in Vercel's serverless bundle.
   experimental: {
+    // Explicit Turbopack configuration eliminates the "Webpack is configured while Turbopack is not" warning
+    turbo: {
+      resolveExtensions: ['.tsx', '.ts', '.jsx', '.js', '.mjs', '.json'],
+    },
     outputFileTracingIncludes: {
       '/api/**/*': ['./node_modules/pdfkit/js/data/**/*'],
     },

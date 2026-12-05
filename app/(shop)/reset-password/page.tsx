@@ -37,10 +37,10 @@ export default function ResetPasswordPage() {
       setMessage(error.message);
     } else {
       setStatus('success');
-      setMessage('Password updated successfully! Redirecting to login...');
+      setMessage('Password updated successfully! Redirecting to landing page...');
       setTimeout(() => {
-        router.push('/login');
-      }, 3000);
+        router.push('/?auth=success');
+      }, 1500);
     }
   };
 

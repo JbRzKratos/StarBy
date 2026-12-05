@@ -1,4 +1,5 @@
 import { notFound, redirect } from 'next/navigation';
+import { getEditionSlugForProduct } from '@/lib/limited-edition/catalog';
 import { products } from '@/data/products';
 import { isProductComingSoon } from '@/data/categories';
 import { ClothingMockupIframe } from '@/components/customizer/clothing-mockup-iframe';
@@ -71,6 +72,9 @@ export default async function CustomizePage({ params }: CustomizePageProps) {
   if (!product || !product.customizable) {
     notFound();
   }
+
+  const editionSlug = await getEditionSlugForProduct(product.id, product.slug);
+  if (editionSlug) redirect(`/limited-edition/${editionSlug}`);
 
   // If product is coming soon (e.g. cups, mugs, stationery, skins), redirect to drop detail page
   if (isProductComingSoon(product)) {

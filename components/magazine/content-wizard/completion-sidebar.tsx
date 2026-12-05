@@ -5,6 +5,7 @@ import Image from 'next/image';
 import type { MagazineTemplate, WizardContentMap } from '@/types/magazine';
 import type { TemplateWizardSchema } from '@/types/magazine';
 import { getPageCompletion } from '@/lib/magazine/wizard-schema';
+import { getPageThumbnail } from '@/lib/magazine/thumbnails';
 
 interface CompletionSidebarProps {
   template: MagazineTemplate;
@@ -74,18 +75,8 @@ export function CompletionSidebar({
           const isActive = index === currentPageIndex;
           const hasContent = pageSchema.elements.length > 0;
 
-          // Thumbnail: use the pristine page render if available, else spreadPreviews or coverImage
-          const bgEl = template.pages[index]?.elements.find(
-            (e) =>
-              e.placeholderKey === 'background-image' ||
-              (e.frame.x <= 1 && e.frame.y <= 1 && e.frame.width >= 99 && e.frame.height >= 99),
-          );
-          const rawBg = bgEl?.content ?? '';
-          const thumbSrc = rawBg.includes('_bg.png')
-            ? rawBg.replace('_bg.png', '_full.png')
-            : index === 0
-              ? template.coverImage
-              : (template.spreadPreviews?.[index - 1] ?? template.coverImage);
+          // Thumbnail: use high-resolution pristine render or fallback
+          const thumbSrc = getPageThumbnail(template.pages[index], template, index);
 
           return (
             <button
@@ -108,6 +99,7 @@ export function CompletionSidebar({
                   src={thumbSrc}
                   alt={pageSchema.pageLabel}
                   fill
+                  unoptimized
                   priority={index === 0}
                   className="object-cover"
                   sizes="36px"

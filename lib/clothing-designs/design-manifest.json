@@ -4390,10 +4390,10 @@
           "colorHint": "any",
           "originalPath": "Back.png",
           "originalObjectKey": "clothing-designs/design-080/original/Back.png",
-          "thumbnailObjectKey": "clothing-designs/design-080/previews/thumb_art-1.webp",
-          "previewObjectKey": "clothing-designs/design-080/previews/studio_art-1.webp",
-          "previewUrl": "/api/clothing-designs/design-080/preview?artId=art-1&type=thumbnail&v=v3",
-          "studioPreviewUrl": "/api/clothing-designs/design-080/preview?artId=art-1&type=studio&v=v3"
+          "thumbnailObjectKey": "clothing-designs/design-080/previews/thumb_art-1_v4.webp",
+          "previewObjectKey": "clothing-designs/design-080/previews/studio_art-1_v4.webp",
+          "previewUrl": "/api/clothing-designs/design-080/preview?artId=art-1&type=thumbnail&v=v4",
+          "studioPreviewUrl": "/api/clothing-designs/design-080/preview?artId=art-1&type=studio&v=v4"
         },
         {
           "id": "art-2",
@@ -4403,10 +4403,10 @@
           "colorHint": "any",
           "originalPath": "Front.png",
           "originalObjectKey": "clothing-designs/design-080/original/Front.png",
-          "thumbnailObjectKey": "clothing-designs/design-080/previews/thumb_art-2.webp",
-          "previewObjectKey": "clothing-designs/design-080/previews/studio_art-2.webp",
-          "previewUrl": "/api/clothing-designs/design-080/preview?artId=art-2&type=thumbnail&v=v3",
-          "studioPreviewUrl": "/api/clothing-designs/design-080/preview?artId=art-2&type=studio&v=v3"
+          "thumbnailObjectKey": "clothing-designs/design-080/previews/thumb_art-2_v4.webp",
+          "previewObjectKey": "clothing-designs/design-080/previews/studio_art-2_v4.webp",
+          "previewUrl": "/api/clothing-designs/design-080/preview?artId=art-2&type=thumbnail&v=v4",
+          "studioPreviewUrl": "/api/clothing-designs/design-080/preview?artId=art-2&type=studio&v=v4"
         }
       ],
       "defaultArtworkId": "art-2",
@@ -4415,8 +4415,8 @@
         "back",
         "front"
       ],
-      "previewUrl": "/api/clothing-designs/design-080/preview?artId=art-2&type=thumbnail&v=v3",
-      "studioPreviewUrl": "/api/clothing-designs/design-080/preview?artId=art-2&type=studio&v=v3",
+      "previewUrl": "/api/clothing-designs/design-080/preview?artId=art-2&type=thumbnail&v=v4",
+      "studioPreviewUrl": "/api/clothing-designs/design-080/preview?artId=art-2&type=studio&v=v4",
       "status": "active",
       "compatibleGarments": [
         "regular-t-shirt",

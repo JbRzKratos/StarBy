@@ -54,11 +54,14 @@ export const sizeData = {
   ] as ApparelSizeRow[],
 
   posters: [
-    { size: 'A6', chest: '4.1" × 5.8"', length: '10.5 × 14.8 cm' },
-    { size: 'A5', chest: '5.8" × 8.3"', length: '14.8 × 21.0 cm' },
-    { size: 'A4', chest: '8.3" × 11.7"', length: '21.0 × 29.7 cm' },
-    { size: 'A3', chest: '11.7" × 16.5"', length: '29.7 × 42.0 cm' },
-    { size: '13×19"', chest: '13.0" × 19.0"', length: '33.0 × 48.3 cm' },
+    { size: 'A6 (Paper)', chest: '4.1" × 5.8"', length: '10.5 × 14.8 cm' },
+    { size: 'A5 (Paper)', chest: '5.8" × 8.3"', length: '14.8 × 21.0 cm' },
+    { size: 'A4 (Paper)', chest: '8.3" × 11.7"', length: '21.0 × 29.7 cm' },
+    { size: 'A3 (Paper)', chest: '11.7" × 16.5"', length: '29.7 × 42.0 cm' },
+    { size: '13×19" (Paper)', chest: '13.0" × 19.0"', length: '33.0 × 48.3 cm' },
+    { size: '300×200mm (Aluminium A4)', chest: '11.8" × 7.9"', length: '30.0 × 20.0 cm' },
+    { size: '600×300mm (Aluminium)', chest: '23.6" × 11.8"', length: '60.0 × 30.0 cm' },
+    { size: '600×1200mm (Aluminium)', chest: '23.6" × 47.2"', length: '60.0 × 120.0 cm' },
   ],
   mugs: [
     { size: '11 oz', capacity: '325 ml', height: '9.5 cm', diameter: '8.2 cm' },

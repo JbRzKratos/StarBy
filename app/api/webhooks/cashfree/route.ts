@@ -1,3 +1,4 @@
+import { isEditionStockId } from '@/lib/limited-edition/shared';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { verifyCashfreeWebhookSignature } from '@/lib/cashfree';
@@ -171,22 +172,25 @@ export async function POST(req: Request) {
       return NextResponse.json({ received: true, orderNotFound: true });
     }
 
+    const hasEditionItems = order.items.some((item) => isEditionStockId(item.variantId));
+
     // 5. Process based on payment status
     const paymentStatus = paymentData?.payment_status || orderData?.order_status;
 
     if (paymentStatus === 'SUCCESS' || paymentStatus === 'PAID') {
       // ──── Payment Successful ────
       if (order.paymentStatus !== 'paid') {
-        await prisma.$transaction(async (tx) => {
-          // Update order
-          await tx.order.update({
-            where: { id: order.id },
+        const newlyPaid = await prisma.$transaction(async (tx) => {
+          const updated = await tx.order.updateMany({
+            where: { id: order.id, ...(hasEditionItems ? { paymentStatus: { not: 'paid' } } : {}) },
             data: {
               paymentStatus: 'paid',
               paymentGatewayPaymentId: paymentData?.cf_payment_id?.toString() || null,
               status: 'placed',
             },
           });
+
+          if (!updated.count) return false;
 
           // Status history
           await tx.orderStatusHistory.create({
@@ -201,7 +205,7 @@ export async function POST(req: Request) {
 
           // Decrement stock
           for (const item of order.items) {
-            if (item.variantId && item.variantId !== 'default') {
+            if (item.variantId && item.variantId !== 'default' && !isEditionStockId(item.variantId)) {
               await tx.productVariant.updateMany({
                 where: { id: item.variantId, stockQuantity: { gt: 0 } },
                 data: { stockQuantity: { decrement: item.quantity } },
@@ -227,7 +231,9 @@ export async function POST(req: Request) {
               payload: payload,
             },
           });
+          return true;
         });
+        if (!newlyPaid) return NextResponse.json({ received: true });
 
         // Send notifications (non-blocking, outside transaction)
         try {
@@ -235,7 +241,7 @@ export async function POST(req: Request) {
           const mappedItems = order.items.map((item) => ({
             id: item.id,
             name: item.productNameSnapshot || `Product #${item.productId}`,
-            variant: item.variantId,
+            variant: isEditionStockId(item.variantId) ? item.skuSnapshot || '' : item.variantId,
             size: item.size,
             quantity: item.quantity,
             unitPrice: item.unitPrice ?? (item.totalPrice ? item.totalPrice / item.quantity : 0),
@@ -288,6 +294,22 @@ export async function POST(req: Request) {
       paymentStatus === 'TERMINATED'
     ) {
       // ──── Payment Failed ────
+      if (hasEditionItems) {
+        // A failed attempt can be retried. The reservation is released only after the order expires unpaid.
+        const attemptEventId = `${eventId}_${paymentStatus}`;
+        await prisma.webhookEvent.upsert({
+          where: { provider_eventId: { provider: 'cashfree', eventId: attemptEventId } },
+          create: {
+            provider: 'cashfree',
+            eventId: attemptEventId,
+            eventType: `PAYMENT_${paymentStatus}`,
+            orderId: order.id,
+            payload,
+          },
+          update: {},
+        });
+        return NextResponse.json({ received: true });
+      }
       if (order.paymentStatus !== 'paid') {
         await prisma.$transaction(async (tx) => {
           await tx.order.update({

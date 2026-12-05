@@ -1,3 +1,4 @@
+import { isEditionStockId } from '@/lib/limited-edition/shared';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
@@ -164,7 +165,9 @@ export default async function AccountOrdersPage() {
                       const variant = product?.variants.find((v) => v.id === item.variantId);
                       const displayName =
                         item.productNameSnapshot || product?.name || `Product ${item.productId}`;
-                      const displayVariant = variant?.name || item.variantId;
+                      const displayVariant = isEditionStockId(item.variantId)
+                        ? item.skuSnapshot
+                        : variant?.name || item.variantId;
                       const itemPrice = item.unitPrice ?? item.totalPrice / item.quantity;
 
                       return (

@@ -1,3 +1,4 @@
+import { isEditionStockId } from '@/lib/limited-edition/shared';
 import { create } from 'zustand';
 import { devtools, persist, createJSONStorage } from 'zustand/middleware';
 import {
@@ -137,7 +138,7 @@ export const useCartStore = create<CartState & CartActions>()(
               return {
                 items: state.items.map((i) =>
                   isSameCartLine(i, item)
-                    ? { ...i, quantity: i.quantity + item.quantity }
+                    ? { ...(isEditionStockId(i.variantId) ? item : i), quantity: i.quantity + item.quantity }
                     : i,
                 ),
               };
@@ -183,9 +184,15 @@ export const useCartStore = create<CartState & CartActions>()(
 
             let changed = false;
             const updated = currentItems.map((item) => {
+              // Edition stock has its own price and is validated again by the
+              // checkout reservation; never replace it with the catalogue price.
+              if (
+                isEditionStockId(item.variantId) ||
+                Boolean(item.customization?.limitedEditionSlug)
+              ) {
+                return item;
+              }
               let livePrice: number | undefined;
-
-              // Check variants first
               if (item.variantId && data.variants?.[item.variantId]) {
                 livePrice = data.variants[item.variantId].price;
               } else if (item.productId && data.products?.[item.productId]) {

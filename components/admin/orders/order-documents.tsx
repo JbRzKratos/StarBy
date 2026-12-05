@@ -97,3 +97,25 @@ export function AdminPrintShippingLabelButton({
     </a>
   );
 }
+
+/** Open the 4×6 thermal invoice PDF directly in a new tab for printing on thermal printer. */
+export function AdminPrintInvoiceButton({
+  orderId,
+  className = '',
+  variant = 'outline',
+  label = 'Print Invoice',
+}: DocumentButtonProps) {
+  return (
+    <a
+      href={`/api/orders/${encodeURIComponent(orderId)}/invoice?print=1`}
+      target="_blank"
+      rel="noopener noreferrer"
+      title="Open the 4×6 thermal invoice PDF for printing on thermal printer"
+      onClick={(event) => event.stopPropagation()}
+      className={buttonClass(variant, className)}
+    >
+      <Printer className="w-3.5 h-3.5 text-slate-300" />
+      <span>{label}</span>
+    </a>
+  );
+}

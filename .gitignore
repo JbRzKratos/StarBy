@@ -121,7 +121,15 @@ temp/
 /public/images/hero-three-models.webp
 /public/images/hero-model-transparent.png
 /public/images/login_side_image.png
-/public/fonts/
+# Keep fonts tracked in Git (required for Next.js typography)
+!/public/fonts/
+!/public/fonts/**
+
+# Office & Spreadsheet data
+*.xlsx
+*.xls
+*.csv
+
 /public/textures/
 /public/3d models/
 /public/templates/

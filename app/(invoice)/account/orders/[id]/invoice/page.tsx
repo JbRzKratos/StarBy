@@ -151,6 +151,62 @@ export default async function InvoicePage({
           'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
       }}
     >
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+            @media print {
+              @page {
+                size: 100mm 150mm;
+                margin: 3mm;
+              }
+              html, body {
+                background: #FFFFFF !important;
+                color: #000000 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+              }
+              .print-thermal-sheet {
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 3mm !important;
+                margin: 0 !important;
+                border: 1.5px solid #000000 !important;
+                box-sizing: border-box !important;
+              }
+              /* Eliminate light gray text that dithers on thermal heads */
+              * {
+                color: #000000 !important;
+                border-color: #000000 !important;
+              }
+              .text-neutral-400,
+              .text-neutral-500,
+              .text-neutral-600,
+              .text-neutral-700,
+              .text-neutral-800,
+              .text-neutral-900 {
+                color: #000000 !important;
+                font-weight: 700 !important;
+              }
+              /* Keep inverted white text crisp inside black badges */
+              .bg-black,
+              .bg-black *,
+              [class*="bg-black"],
+              [class*="bg-black"] * {
+                background-color: #000000 !important;
+                color: #FFFFFF !important;
+              }
+              .border, .border-t, .border-b, .border-l, .border-r,
+              .border-2, .border-t-2, .border-b-2 {
+                border-color: #000000 !important;
+              }
+            }
+          `,
+        }}
+      />
+
       {/* Top Controls Bar (Hidden during printing) */}
       <div className="max-w-4xl mx-auto mb-6 print:hidden flex justify-between items-center bg-white border border-black/20 p-4 rounded-none shadow-sm">
         <Link
@@ -172,7 +228,7 @@ export default async function InvoicePage({
       </div>
 
       {/* Invoice Document Sheet */}
-      <div className="max-w-4xl mx-auto bg-white border-2 border-black p-8 sm:p-12 relative print:border-none print:p-0 print:w-full print:shadow-none">
+      <div className="max-w-4xl mx-auto bg-white border-2 border-black p-8 sm:p-12 relative print-thermal-sheet print:w-full print:shadow-none">
         {/* Subtle Corner Registration Marks (Print Luxury Accent) */}
         <div className="hidden sm:block print:hidden absolute top-2 left-2 text-[10px] font-mono text-black select-none opacity-40">
           +

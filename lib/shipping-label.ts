@@ -1,6 +1,6 @@
 import PDFDocument from 'pdfkit';
 import { BUSINESS_DETAILS, parseShippingAddress } from './business-details';
-import { drawBrandLogo, drawCode128B, drawRegistrationMarks, PRINT } from './pdf-branding';
+import { drawBrandLogo, drawCode128B, PRINT } from './pdf-branding';
 import { PDF_FONTS, registerPdfFonts } from './pdf-fonts';
 
 export interface ShippingLabelOrder {
@@ -41,9 +41,12 @@ function truncateToWidth(doc: PDFKit.PDFDocument, text: string, width: number): 
 /**
  * Generate a 4×6 inch (288 × 432 pt) courier shipping label.
  *
- * Engineered for high-contrast thermal and laser monochrome printing:
- * pure black (#000000) and white (#FFFFFF) with architectural framing,
- * inverted header badges, high-visibility sorting hubs, and scannable barcodes.
+ * Engineered specifically for direct thermal printers (203 / 300 DPI) and laser:
+ * - 100% pitch-black (#000000) and pure white (#FFFFFF) with zero halftone dithering.
+ * - Minimum font size 6.8pt bold, primary texts 8.5pt–12.5pt bold.
+ * - Heavyweight solid borders (0.8pt–1.5pt) that trigger sharp thermal pin firing.
+ * - Extra-tall scannable Code 128 barcode with generous quiet zones.
+ * - Fixed non-overlapping coordinate grids preventing text collision across all resolutions.
  */
 export async function generateShippingLabelPdf(order: ShippingLabelOrder): Promise<Buffer> {
   return new Promise((resolve, reject) => {
@@ -87,7 +90,7 @@ export async function generateShippingLabelPdf(order: ShippingLabelOrder): Promi
       const innerRight = 274;
       const innerWidth = innerRight - innerLeft; // 260 pt
 
-      // ── Outer Frame & Architectural Registration Marks ────────────────────
+      // ── Outer Framing Borders ─────────────────────────────────────────────
       doc
         .rect(outerLeft, 8, outerWidth, 416)
         .lineWidth(1.2)
@@ -95,263 +98,241 @@ export async function generateShippingLabelPdf(order: ShippingLabelOrder): Promi
         .stroke();
       doc
         .rect(outerLeft + 2, 10, outerWidth - 4, 412)
-        .lineWidth(0.4)
+        .lineWidth(0.8)
         .strokeColor(PRINT.black)
         .stroke();
 
-      drawRegistrationMarks(doc, outerLeft + 6, 14, outerWidth - 12, 404, 3.5);
-
-      // ── Header: Logo, Branding & Label Badge ──────────────────────────────
-      const logoWidth = 66;
+      // ── Header: Brand Logo & Inverted Shipping Label Badge ────────────────
+      const logoWidth = 60;
       drawBrandLogo(doc, innerLeft, 14, logoWidth);
 
       doc
         .font(PDF_FONTS.sansBold)
-        .fontSize(8.5)
+        .fontSize(9.5)
         .fillColor(PRINT.black)
-        .text('FREGORO STUDIOS', 86, 16, { characterSpacing: 0.4 });
-      doc
-        .font(PDF_FONTS.sans)
-        .fontSize(5)
-        .fillColor(PRINT.gray700)
-        .text('CUSTOM APPAREL & EDITORIAL', 86, 26, { characterSpacing: 0.3 });
-
-      // Inverted label badge
-      const headerRightW = 86;
-      const headerRightX = innerRight - headerRightW;
-      doc.rect(headerRightX, 14, headerRightW, 12).fill(PRINT.black);
+        .text('FREGORO STUDIOS', 78, 16, { characterSpacing: 0.3 });
       doc
         .font(PDF_FONTS.sansBold)
-        .fontSize(5.8)
+        .fontSize(7)
+        .fillColor(PRINT.black)
+        .text('CUSTOM APPAREL & EDITORIAL', 78, 27, { characterSpacing: 0.2 });
+
+      // Inverted label badge on top-right (no crosshair collision)
+      const badgeW = 96;
+      const badgeX = outerRight - 3 - badgeW;
+      doc.rect(badgeX, 14, badgeW, 14).fill(PRINT.black);
+      doc
+        .font(PDF_FONTS.sansBold)
+        .fontSize(7.5)
         .fillColor(PRINT.white)
-        .text('SHIPPING LABEL', headerRightX, 17, {
-          width: headerRightW,
+        .text('SHIPPING LABEL', badgeX, 17, {
+          width: badgeW,
           align: 'center',
-          characterSpacing: 0.6,
+          characterSpacing: 0.5,
         });
 
       doc
         .font(PDF_FONTS.monoBold)
-        .fontSize(6.5)
+        .fontSize(8)
         .fillColor(PRINT.black)
-        .text(truncateToWidth(doc, String(orderRef), headerRightW), headerRightX, 28, {
-          width: headerRightW,
+        .text(truncateToWidth(doc, String(orderRef), badgeW), badgeX, 31, {
+          width: badgeW,
           align: 'right',
           lineBreak: false,
         });
 
       doc
-        .moveTo(outerLeft, 42)
-        .lineTo(outerRight, 42)
-        .lineWidth(0.8)
+        .moveTo(outerLeft, 44)
+        .lineTo(outerRight, 44)
+        .lineWidth(1.0)
         .strokeColor(PRINT.black)
         .stroke();
 
       // ── FROM / Return Address Box ──────────────────────────────────────────
-      const fromY = 46;
-      const fromH = 58;
+      const fromY = 48;
+      const fromH = 50;
       doc
         .rect(outerLeft + 3, fromY, outerWidth - 6, fromH)
-        .lineWidth(0.6)
+        .lineWidth(0.8)
         .strokeColor(PRINT.black)
         .stroke();
 
       // Inverted FROM Header Tab
-      doc.rect(outerLeft + 3, fromY, outerWidth - 6, 11).fill(PRINT.black);
+      doc.rect(outerLeft + 3, fromY, outerWidth - 6, 12).fill(PRINT.black);
       doc
         .font(PDF_FONTS.sansBold)
-        .fontSize(5.2)
+        .fontSize(7)
         .fillColor(PRINT.white)
-        .text('FROM: FREGORO STUDIOS (IF UNDELIVERABLE RETURN TO SENDER)', innerLeft, fromY + 3, {
+        .text('FROM: FREGORO STUDIOS (SENDER / RETURN DISPATCH)', innerLeft, fromY + 2.5, {
           width: innerWidth,
-          characterSpacing: 0.4,
+          characterSpacing: 0.3,
         });
 
+      // Line 1: Brand & Contact Phone
+      doc
+        .font(PDF_FONTS.sansBold)
+        .fontSize(8.5)
+        .fillColor(PRINT.black)
+        .text('FREGORO STUDIOS', innerLeft, fromY + 15);
+      doc
+        .font(PDF_FONTS.sansBold)
+        .fontSize(8)
+        .fillColor(PRINT.black)
+        .text(`TEL: ${BUSINESS_DETAILS.phone}`, innerLeft + 120, fromY + 15, {
+          width: innerWidth - 120,
+          align: 'right',
+        });
+
+      // Line 2: Address Line 1 & Postal Hub
+      doc
+        .font(PDF_FONTS.sansBold)
+        .fontSize(7.5)
+        .fillColor(PRINT.black)
+        .text(
+          'Plot No: A-134, N.G.G.O Nagar, Selai Village, Thiruvallur - 631203',
+          innerLeft,
+          fromY + 26,
+          { width: innerWidth, lineBreak: false, ellipsis: true },
+        );
+
+      // Line 3: State & Studio Support Email
       doc
         .font(PDF_FONTS.sansBold)
         .fontSize(7)
         .fillColor(PRINT.black)
-        .text(BUSINESS_DETAILS.name.toUpperCase(), innerLeft, fromY + 14);
-
-      doc
-        .font(PDF_FONTS.sans)
-        .fontSize(5.6)
-        .fillColor(PRINT.ink)
-        .text(BUSINESS_DETAILS.addressLine1, innerLeft, fromY + 23, { width: innerWidth })
-        .text(BUSINESS_DETAILS.addressLine2, innerLeft, fromY + 30.5, { width: innerWidth });
-
-      doc
-        .font(PDF_FONTS.sansBold)
-        .fontSize(5.6)
-        .fillColor(PRINT.black)
         .text(
-          `TEL: ${BUSINESS_DETAILS.phone}   ·   EMAIL: ${BUSINESS_DETAILS.email}`,
+          `TAMIL NADU, INDIA  ·  EMAIL: ${BUSINESS_DETAILS.email}`,
           innerLeft,
-          fromY + 39,
-          { width: innerWidth },
+          fromY + 37,
+          { width: innerWidth, lineBreak: false, ellipsis: true },
         );
 
-      doc
-        .font(PDF_FONTS.mono)
-        .fontSize(4.8)
-        .fillColor(PRINT.gray700)
-        .text('HUB: SELAI VILLAGE, THIRUVALLUR - 631203, TAMIL NADU', innerLeft, fromY + 48, {
-          width: innerWidth,
-        });
-
       // ── SHIP TO / Deliver To Compartment ───────────────────────────────────
-      const shipY = 108;
-      const shipHeaderH = 13;
+      const shipY = 102;
+      const shipHeaderH = 14;
 
-      // Inverted SHIP TO Header
-      doc.rect(outerLeft + 3, shipY, outerWidth - 6, shipHeaderH).fill(PRINT.black);
-      doc
-        .font(PDF_FONTS.sansBold)
-        .fontSize(6.4)
-        .fillColor(PRINT.white)
-        .text('SHIP TO / DELIVER TO', innerLeft, shipY + 3.5, { characterSpacing: 0.6 });
-
-      // Recipient Name - Hero element for easy identification
-      const nameY = shipY + 18;
-      doc.font(PDF_FONTS.sansBold).fontSize(11.8).fillColor(PRINT.black);
-      const nameLine = truncateToWidth(doc, addr.name, innerWidth);
-      doc.text(nameLine, innerLeft, nameY, {
-        width: innerWidth,
-        lineBreak: false,
-        ellipsis: true,
-      });
-
-      // Street Address Block
-      const streetText = [addr.streetLine1, addr.streetLine2].filter(Boolean).join('\n');
-      const addressTop = nameY + 15;
-      const addressCap = 30;
-      let addressFont = 8.2;
-      let addressHeight = doc
-        .font(PDF_FONTS.sans)
-        .fontSize(addressFont)
-        .heightOfString(streetText, { width: innerWidth, lineGap: 1 });
-      if (addressHeight > addressCap) {
-        addressFont = 7.4;
-        addressHeight = doc
-          .font(PDF_FONTS.sans)
-          .fontSize(addressFont)
-          .heightOfString(streetText, { width: innerWidth, lineGap: 1 });
-      }
-
-      doc
-        .font(PDF_FONTS.sans)
-        .fontSize(addressFont)
-        .fillColor(PRINT.ink)
-        .text(streetText, innerLeft, addressTop, {
-          width: innerWidth,
-          height: addressCap,
-          ellipsis: true,
-          lineGap: 1,
-        });
-
-      // Destination Sorting Hub Line: City, State - PINCODE (High visibility for couriers)
-      const renderedAddressHeight = Math.min(addressHeight, addressCap);
-      const cityY = addressTop + renderedAddressHeight + 5;
+      const recipientName = addr.name || order.user?.fullName || 'Customer';
+      const streetText = [addr.streetLine1, addr.streetLine2].filter(Boolean).join(', ');
       const cityLineRaw = [addr.city, addr.state].filter(Boolean).join(', ');
       const cityLine = addr.zip
         ? `${cityLineRaw}${cityLineRaw ? ' - ' : ''}${addr.zip}`
         : cityLineRaw;
 
-      doc
-        .font(PDF_FONTS.sansBold)
-        .fontSize(10.6)
-        .fillColor(PRINT.black)
-        .text(truncateToWidth(doc, cityLine || addr.country, innerWidth), innerLeft, cityY, {
-          width: innerWidth,
-          lineBreak: false,
-          ellipsis: true,
-        });
+      const hasEmail = Boolean(addr.email && addr.email !== 'N/A');
+      const shipH = hasEmail ? 94 : 82;
 
-      const countryY = cityY + 13;
-      doc
-        .font(PDF_FONTS.sans)
-        .fontSize(6.2)
-        .fillColor(PRINT.gray700)
-        .text(addr.country || 'India', innerLeft, countryY);
-
-      // Phone & Email block
-      const phoneY = countryY + 9;
-      doc
-        .font(PDF_FONTS.sansBold)
-        .fontSize(9.2)
-        .fillColor(PRINT.black)
-        .text(
-          addr.phone ? `PHONE: ${addr.phone}` : 'PHONE: NOT PROVIDED',
-          innerLeft,
-          phoneY,
-          { width: innerWidth, lineBreak: false, ellipsis: true },
-        );
-
-      const emailY = phoneY + 11.5;
-      if (addr.email) {
-        doc
-          .font(PDF_FONTS.sans)
-          .fontSize(6.2)
-          .fillColor(PRINT.gray700)
-          .text(truncateToWidth(doc, addr.email, innerWidth), innerLeft, emailY, {
-            width: innerWidth,
-            lineBreak: false,
-            ellipsis: true,
-          });
-      }
-
-      const shipContentBottom = addr.email ? emailY + 8 : phoneY + 11;
-      const shipH = Math.max(106, shipContentBottom - shipY + 4);
+      // Outer compartment border
       doc
         .rect(outerLeft + 3, shipY, outerWidth - 6, shipH)
         .lineWidth(1.2)
         .strokeColor(PRINT.black)
         .stroke();
 
-      // ── Payment Status Strip ──────────────────────────────────────────────
-      const payY = shipY + shipH + 5;
-      const payH = 32;
+      // Inverted SHIP TO Header
+      doc.rect(outerLeft + 3, shipY, outerWidth - 6, shipHeaderH).fill(PRINT.black);
+      doc
+        .font(PDF_FONTS.sansBold)
+        .fontSize(8.5)
+        .fillColor(PRINT.white)
+        .text('SHIP TO / DELIVER TO', innerLeft, shipY + 3, { characterSpacing: 0.5 });
 
-      if (isCashOnDelivery) {
-        doc
-          .rect(outerLeft + 3, payY, outerWidth - 6, payH)
-          .lineWidth(1.2)
-          .strokeColor(PRINT.black)
-          .stroke();
-        doc.rect(outerLeft + 3, payY, outerWidth - 6, payH).fill(PRINT.wash);
+      // Recipient Name
+      doc
+        .font(PDF_FONTS.sansBold)
+        .fontSize(12)
+        .fillColor(PRINT.black)
+        .text(truncateToWidth(doc, recipientName, innerWidth), innerLeft, shipY + 18, {
+          width: innerWidth,
+          lineBreak: false,
+        });
 
-        doc
-          .font(PDF_FONTS.sansBold)
-          .fontSize(9.5)
-          .fillColor(PRINT.black)
-          .text('[ CASH ON DELIVERY ]', innerLeft, payY + 5.5);
-        doc
-          .font(PDF_FONTS.sansBold)
-          .fontSize(6.8)
-          .fillColor(PRINT.black)
-          .text(`COLLECT ${inr(order.total)} FROM CUSTOMER`, innerLeft, payY + 18.5);
+      // Street Address Block (one clean single line)
+      doc
+        .font(PDF_FONTS.sansBold)
+        .fontSize(8.5)
+        .fillColor(PRINT.black)
+        .text(truncateToWidth(doc, streetText, innerWidth), innerLeft, shipY + 34, {
+          width: innerWidth,
+          lineBreak: false,
+        });
 
-        doc
-          .font(PDF_FONTS.sans)
-          .fontSize(5)
-          .fillColor(PRINT.gray700)
-          .text('INVOICE VALUE', innerLeft, payY + 5.5, {
-            width: innerWidth,
-            align: 'right',
-          });
+      // Destination Sorting Hub Line: City, State - PINCODE
+      doc
+        .font(PDF_FONTS.sansBold)
+        .fontSize(12)
+        .fillColor(PRINT.black)
+        .text(truncateToWidth(doc, cityLine || addr.country, innerWidth), innerLeft, shipY + 48, {
+          width: innerWidth,
+          lineBreak: false,
+        });
+
+      // Phone & Country Row
+      doc
+        .font(PDF_FONTS.sansBold)
+        .fontSize(10)
+        .fillColor(PRINT.black)
+        .text(
+          addr.phone ? `PHONE: ${addr.phone}` : 'PHONE: NOT PROVIDED',
+          innerLeft,
+          shipY + 66,
+          { width: 175, lineBreak: false },
+        );
+
+      doc
+        .font(PDF_FONTS.sansBold)
+        .fontSize(8.5)
+        .fillColor(PRINT.black)
+        .text((addr.country || 'India').toUpperCase(), innerLeft + 180, shipY + 67.5, {
+          width: innerWidth - 180,
+          align: 'right',
+        });
+
+      if (hasEmail) {
         doc
           .font(PDF_FONTS.sansBold)
           .fontSize(7.5)
           .fillColor(PRINT.black)
-          .text(inr(order.total), innerLeft, payY + 13, {
+          .text(truncateToWidth(doc, `EMAIL: ${addr.email}`, innerWidth), innerLeft, shipY + 80, {
+            width: innerWidth,
+            lineBreak: false,
+          });
+      }
+
+      // ── Payment Status Strip ──────────────────────────────────────────────
+      const payY = shipY + shipH + 4;
+      const payH = 30;
+
+      if (isCashOnDelivery) {
+        doc
+          .rect(outerLeft + 3, payY, outerWidth - 6, payH)
+          .lineWidth(1.5)
+          .strokeColor(PRINT.black)
+          .stroke();
+
+        doc
+          .font(PDF_FONTS.sansBold)
+          .fontSize(10)
+          .fillColor(PRINT.black)
+          .text('[ CASH ON DELIVERY ]', innerLeft, payY + 4.5);
+        doc
+          .font(PDF_FONTS.sansBold)
+          .fontSize(7.5)
+          .fillColor(PRINT.black)
+          .text(`COLLECT ${inr(order.total)} FROM CUSTOMER`, innerLeft, payY + 17);
+
+        doc
+          .font(PDF_FONTS.sansBold)
+          .fontSize(7)
+          .fillColor(PRINT.black)
+          .text('DOORSTEP CASH', innerLeft, payY + 4.5, {
             width: innerWidth,
             align: 'right',
           });
         doc
-          .font(PDF_FONTS.sans)
-          .fontSize(4.8)
-          .fillColor(PRINT.gray700)
-          .text('DOORSTEP CASH', innerLeft, payY + 22, {
+          .font(PDF_FONTS.monoBold)
+          .fontSize(10)
+          .fillColor(PRINT.black)
+          .text(inr(order.total), innerLeft, payY + 14.5, {
             width: innerWidth,
             align: 'right',
           });
@@ -363,115 +344,109 @@ export async function generateShippingLabelPdf(order: ShippingLabelOrder): Promi
           .font(PDF_FONTS.sansBold)
           .fontSize(10)
           .fillColor(PRINT.white)
-          .text('[ PREPAID SHIPMENT ]', innerLeft, payY + 5.5, { characterSpacing: 0.5 });
+          .text('[ PREPAID SHIPMENT ]', innerLeft, payY + 4.5, { characterSpacing: 0.4 });
         doc
           .font(PDF_FONTS.sansBold)
-          .fontSize(6.6)
+          .fontSize(7.2)
           .fillColor(PRINT.white)
-          .text('ZERO AMOUNT DUE — DO NOT COLLECT CASH', innerLeft, payY + 18.5);
+          .text('ZERO AMOUNT DUE — DO NOT COLLECT CASH', innerLeft, payY + 17);
 
         doc
-          .font(PDF_FONTS.sans)
-          .fontSize(5)
-          .fillColor(PRINT.gray300)
-          .text('INVOICE VALUE', innerLeft, payY + 5.5, {
-            width: innerWidth,
-            align: 'right',
-          });
-        doc
           .font(PDF_FONTS.sansBold)
-          .fontSize(7.5)
+          .fontSize(7)
           .fillColor(PRINT.white)
-          .text(inr(order.total), innerLeft, payY + 13, {
+          .text('INVOICE VALUE', innerLeft, payY + 4.5, {
             width: innerWidth,
             align: 'right',
           });
         doc
-          .font(PDF_FONTS.sans)
-          .fontSize(4.8)
-          .fillColor(PRINT.gray300)
-          .text('PAID ONLINE', innerLeft, payY + 22, {
+          .font(PDF_FONTS.monoBold)
+          .fontSize(10)
+          .fillColor(PRINT.white)
+          .text(inr(order.total), innerLeft, payY + 14.5, {
             width: innerWidth,
             align: 'right',
           });
       }
 
       // ── Order Meta & Routing Strip ────────────────────────────────────────
-      const metaY = payY + payH + 5;
+      const metaY = payY + payH + 4;
       const metaH = 40;
-      const metaTopH = 22;
+      const metaTopH = 22; // Generous height preventing horizontal divider collision
       const metaWidth = outerWidth - 6;
-      const colW = metaWidth / 3;
+      const col1W = 106; // Order Ref column (wide enough for STB-YYYY-XXXXXX)
+      const col2W = 68;  // Items column
+      const col3W = metaWidth - col1W - col2W; // Order Date column
 
       doc
         .rect(outerLeft + 3, metaY, metaWidth, metaH)
-        .lineWidth(0.6)
+        .lineWidth(1.2)
         .strokeColor(PRINT.black)
         .stroke();
+
+      // Horizontal divider below order meta columns
       doc
         .moveTo(outerLeft + 3, metaY + metaTopH)
         .lineTo(outerRight - 3, metaY + metaTopH)
-        .lineWidth(0.4)
-        .strokeColor(PRINT.rule)
+        .lineWidth(1.0)
+        .strokeColor(PRINT.black)
         .stroke();
 
+      // Vertical dividers between columns
       doc
-        .moveTo(outerLeft + 3 + colW, metaY)
-        .lineTo(outerLeft + 3 + colW, metaY + metaTopH)
-        .lineWidth(0.4)
-        .strokeColor(PRINT.rule)
+        .moveTo(outerLeft + 3 + col1W, metaY)
+        .lineTo(outerLeft + 3 + col1W, metaY + metaTopH)
+        .lineWidth(1.0)
+        .strokeColor(PRINT.black)
         .stroke();
       doc
-        .moveTo(outerLeft + 3 + colW * 2, metaY)
-        .lineTo(outerLeft + 3 + colW * 2, metaY + metaTopH)
-        .lineWidth(0.4)
-        .strokeColor(PRINT.rule)
+        .moveTo(outerLeft + 3 + col1W + col2W, metaY)
+        .lineTo(outerLeft + 3 + col1W + col2W, metaY + metaTopH)
+        .lineWidth(1.0)
+        .strokeColor(PRINT.black)
         .stroke();
 
-      const meta = [
-        { label: 'ORDER REF', value: orderRef },
-        { label: 'ITEMS', value: String(itemCount || 1) },
-        { label: 'ORDER DATE', value: orderDate },
+      const columns = [
+        { label: 'ORDER REF', value: orderRef, x: outerLeft + 6, w: col1W - 6, isMono: true, size: 7.5 },
+        { label: 'ITEMS', value: `${itemCount || 1} UNIT(S)`, x: outerLeft + 6 + col1W, w: col2W - 6, isMono: true, size: 8 },
+        { label: 'ORDER DATE', value: orderDate, x: outerLeft + 6 + col1W + col2W, w: col3W - 6, isMono: false, size: 8 },
       ];
-      meta.forEach((entry, index) => {
-        const x = outerLeft + 8 + colW * index;
+
+      columns.forEach((entry) => {
         doc
           .font(PDF_FONTS.sansBold)
-          .fontSize(4.8)
-          .fillColor(PRINT.gray700)
-          .text(entry.label, x, metaY + 3.5);
-        doc
-          .font(PDF_FONTS.monoBold)
           .fontSize(6.8)
           .fillColor(PRINT.black)
-          .text(truncateToWidth(doc, String(entry.value), colW - 10), x, metaY + 10.5, {
-            width: colW - 10,
+          .text(entry.label, entry.x, metaY + 3);
+        doc
+          .font(entry.isMono ? PDF_FONTS.monoBold : PDF_FONTS.sansBold)
+          .fontSize(entry.size)
+          .fillColor(PRINT.black)
+          .text(truncateToWidth(doc, String(entry.value), entry.w), entry.x, metaY + 11.5, {
+            width: entry.w,
             lineBreak: false,
-            ellipsis: true,
           });
       });
 
-      const carrier = order.carrier || order.shippingCarrier || '';
+      const carrier = (order.carrier || order.shippingCarrier || 'Assigned Courier').toUpperCase();
       doc
-        .font(PDF_FONTS.sans)
-        .fontSize(5.4)
+        .font(PDF_FONTS.sansBold)
+        .fontSize(8)
         .fillColor(PRINT.black)
         .text(
-          `COURIER: ${carrier || 'Courier Assigned'}${
-            order.trackingNumber ? `   AWB: ${order.trackingNumber}` : ''
-          }`,
+          `COURIER: ${carrier}${order.trackingNumber ? `   AWB: ${order.trackingNumber}` : ''}`,
           innerLeft,
-          metaY + metaTopH + 5,
+          metaY + metaTopH + 4.5,
           { width: innerWidth, lineBreak: false, ellipsis: true },
         );
 
       // ── Scannable Barcode ──────────────────────────────────────────────────
-      const barcodeY = metaY + metaH + 7;
-      drawCode128B(doc, innerLeft, barcodeY, innerWidth, 25, String(orderRef));
-      const barcodeTextY = barcodeY + 27;
+      const barcodeY = metaY + metaH + 5;
+      drawCode128B(doc, innerLeft + 8, barcodeY, innerWidth - 16, 28, String(orderRef));
+      const barcodeTextY = barcodeY + 30;
       doc
         .font(PDF_FONTS.monoBold)
-        .fontSize(6.4)
+        .fontSize(8.5)
         .fillColor(PRINT.black)
         .text(`*${orderRef}*`, innerLeft, barcodeTextY, {
           width: innerWidth,
@@ -479,72 +454,78 @@ export async function generateShippingLabelPdf(order: ShippingLabelOrder): Promi
         });
 
       // ── Handling Advisory Strip ───────────────────────────────────────────
-      const handlingY = barcodeTextY + 10;
+      const handlingY = barcodeTextY + 11;
       doc
         .font(PDF_FONTS.sansBold)
-        .fontSize(5.4)
+        .fontSize(7)
         .fillColor(PRINT.black)
         .text(
-          '[ HANDLE WITH CARE · KEEP DRY · DO NOT BEND · BESPOKE PRINT & APPAREL ]',
+          '[ HANDLE WITH CARE · KEEP DRY · DO NOT BEND · FRAGILE ]',
           innerLeft,
           handlingY,
-          { width: innerWidth, align: 'center', characterSpacing: 0.4 },
+          { width: innerWidth, align: 'center' },
         );
 
       // ── RTO / Return Routing Instructions ─────────────────────────────────
-      const rtoY = handlingY + 8;
-      const rtoH = Math.max(34, 420 - rtoY);
+      const rtoY = handlingY + 10;
+      const rtoH = 418 - rtoY;
 
       doc
         .rect(outerLeft + 3, rtoY, outerWidth - 6, rtoH)
-        .lineWidth(0.6)
+        .lineWidth(0.8)
         .strokeColor(PRINT.black)
         .stroke();
 
-      // Top title
+      // Inverted RTO Title
+      doc.rect(outerLeft + 3, rtoY, outerWidth - 6, 12).fill(PRINT.black);
       doc
         .font(PDF_FONTS.sansBold)
-        .fontSize(5.2)
-        .fillColor(PRINT.black)
-        .text('RETURN / RTO INSTRUCTIONS (IF UNDELIVERABLE RETURN TO SENDER)', innerLeft, rtoY + 3.5, {
+        .fontSize(6.8)
+        .fillColor(PRINT.white)
+        .text('RETURN / RTO INSTRUCTIONS (IF UNDELIVERABLE RETURN TO SENDER)', innerLeft, rtoY + 2.5, {
           width: innerWidth,
-          characterSpacing: 0.3,
+          align: 'center',
         });
 
-      const rtoSplit = innerLeft + 168;
-      const rtoBodyTop = rtoY + 11;
+      // Split between instructions and helpline with ample width for email
+      const rtoSplit = innerLeft + 148;
+      const rtoBodyTop = rtoY + 15;
       doc
-        .moveTo(rtoSplit, rtoBodyTop)
-        .lineTo(rtoSplit, rtoY + rtoH - 4)
-        .lineWidth(0.35)
-        .strokeColor(PRINT.rule)
+        .moveTo(rtoSplit, rtoY + 12)
+        .lineTo(rtoSplit, rtoY + rtoH)
+        .lineWidth(0.8)
+        .strokeColor(PRINT.black)
         .stroke();
 
       doc
-        .font(PDF_FONTS.sans)
-        .fontSize(4.8)
-        .fillColor(PRINT.gray700)
+        .font(PDF_FONTS.sansBold)
+        .fontSize(6.8)
+        .fillColor(PRINT.black)
         .text(
-          'If the recipient is unavailable, refuses delivery, or the address is incomplete, initiate RTO and return parcel directly to sender at FROM address. Do not abandon.',
-          innerLeft,
+          'If recipient is unavailable, delivery is refused, or address is incomplete, please initiate RTO and return parcel to sender at FROM address. Do not abandon.',
+          innerLeft + 4,
           rtoBodyTop,
-          { width: 160, height: rtoH - 14, ellipsis: true, lineGap: 1 },
+          { width: 140, height: rtoH - 18, ellipsis: true, lineGap: 1.5 },
         );
 
       doc
         .font(PDF_FONTS.sansBold)
-        .fontSize(4.8)
+        .fontSize(7.5)
         .fillColor(PRINT.black)
-        .text('RTO HOTLINE', rtoSplit + 6, rtoBodyTop);
+        .text('RTO HELPLINE', rtoSplit + 6, rtoBodyTop);
       doc
         .font(PDF_FONTS.sansBold)
-        .fontSize(4.6)
+        .fontSize(8.5)
         .fillColor(PRINT.black)
-        .text(BUSINESS_DETAILS.phone, rtoSplit + 6, rtoBodyTop + 6)
-        .font(PDF_FONTS.sans)
-        .fontSize(4.4)
-        .fillColor(PRINT.gray700)
-        .text(BUSINESS_DETAILS.email, rtoSplit + 6, rtoBodyTop + 12);
+        .text(BUSINESS_DETAILS.phone, rtoSplit + 6, rtoBodyTop + 10);
+      doc
+        .font(PDF_FONTS.sansBold)
+        .fontSize(6.8)
+        .fillColor(PRINT.black)
+        .text(BUSINESS_DETAILS.email, rtoSplit + 6, rtoBodyTop + 22, {
+          width: innerRight - rtoSplit - 6,
+          lineBreak: false,
+        });
 
       doc.end();
     } catch (error) {

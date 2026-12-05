@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import { prisma } from '@/lib/prisma';
+import { getEditionLinks } from '@/lib/limited-edition/catalog';
 import {
   products as fallbackProducts,
   type Product,
@@ -78,14 +79,26 @@ export async function getLiveProducts(forceRefresh = false): Promise<Product[]> 
   }
 
   try {
-    const dbProducts = await prisma.product.findMany({
-      include: {
-        variants: {
-          orderBy: { name: 'asc' },
+    const [dbProducts, editionProducts] = await Promise.all([
+      prisma.product.findMany({
+        include: {
+          variants: {
+            orderBy: { name: 'asc' },
+          },
         },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+        orderBy: { createdAt: 'desc' },
+      }),
+      // Products assigned to a limited-edition drop are sold only through
+      // their drop page, never through normal catalogue cards/modals. The link
+      // list is shared with the product-page redirect and cached by tag.
+      getEditionLinks().catch(() => [] as Array<{ productId: string; designId: string | null }>),
+    ]);
+    // Hide only what the limited edition replaces: its design artwork, or the
+    // base product for non-apparel drops. A base apparel product stays in the
+    // normal catalogue; the edition is distinguished by its stock IDs.
+    const editionProductIds = new Set(
+      editionProducts.flatMap((row) => [row.designId || row.productId]),
+    );
 
     if (!dbProducts || dbProducts.length === 0) {
       const fallbackFiltered = filterOutDummyApparel(fallbackProducts);
@@ -111,18 +124,18 @@ export async function getLiveProducts(forceRefresh = false): Promise<Product[]> 
       const dbProduct = dbProductMap.get(fallback.id) || dbSlugMap.get(fallback.slug);
       if (!dbProduct) return fallback;
 
-      const dbVariantMap = new Map(dbProduct.variants.map((v) => [v.id, v]));
-
-      const updatedVariants: ProductVariant[] = fallback.variants.map((v) => {
-        const dbVariant = dbVariantMap.get(v.id);
-        if (!dbVariant) return v;
-        return {
-          ...v,
-          price: dbVariant.price,
-          inStock: dbVariant.inStock,
-          images: dbVariant.images && dbVariant.images.length > 0 ? dbVariant.images : v.images,
-        };
-      });
+      const updatedVariants: ProductVariant[] =
+        dbProduct.variants && dbProduct.variants.length > 0
+          ? dbProduct.variants.map((v) => ({
+              id: v.id,
+              name: v.name,
+              color: v.color,
+              colorHex: v.colorHex,
+              price: v.price,
+              images: v.images && v.images.length > 0 ? v.images : fallback.variants[0]?.images || [],
+              inStock: v.inStock,
+            }))
+          : fallback.variants;
 
       return {
         ...fallback,
@@ -170,7 +183,10 @@ export async function getLiveProducts(forceRefresh = false): Promise<Product[]> 
       }
     }
 
-    const filtered = filterOutDummyApparel(liveProducts);
+    const filtered = filterOutDummyApparel(liveProducts).filter(
+      (product) =>
+        !editionProductIds.has(product.id) && !(product.slug && editionProductIds.has(product.slug)),
+    );
     cachedProducts = filtered;
     lastFetchTime = now;
 
@@ -256,6 +272,7 @@ export const getLiveProductBySlug = memoize(async (slug: string): Promise<Produc
         featured: dbP.featured,
         tags: dbP.tags,
         sizes: dbP.sizes,
+        sizePrices: dbP.sizePrices as Record<string, number> | null,
         variants: dbP.variants.map((v) => ({
           id: v.id,
           name: v.name,

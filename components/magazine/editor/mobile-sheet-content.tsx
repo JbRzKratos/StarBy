@@ -10,6 +10,7 @@ import type {
 } from '@/types/magazine';
 import { PRESET_THEMES } from '@/types/magazine';
 import { MAGAZINE_TEMPLATES } from '@/data/magazineTemplates';
+import { getPageThumbnail } from '@/lib/magazine/thumbnails';
 
 // ─── 1. Add Sheet ─────────────────────────────────────────────────────────────
 
@@ -441,11 +442,20 @@ export function PagesSheetContent({
             >
               {/* Mini page mockup */}
               <div
-                className="w-full aspect-[3/4] rounded-lg mb-2 relative flex items-center justify-center overflow-hidden border border-[#F5F1EA]/10"
+                className="w-full aspect-[3/4] rounded-lg mb-2 relative flex items-center justify-center overflow-hidden border border-[#F5F1EA]/10 bg-[#0E0E10]"
                 style={{ backgroundColor: page.backgroundColor || '#0E0E10' }}
               >
-                <span className="text-[10px] font-mono text-[#F5F1EA]/40 select-none">
-                  {page.elements.length} elements
+                <img
+                  src={getPageThumbnail(page, doc, idx)}
+                  alt={`Page ${idx + 1}`}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                  onError={(e) => {
+                    (e.target as HTMLElement).style.display = 'none';
+                  }}
+                />
+                <span className="absolute bottom-1 right-1 px-1.5 py-0.5 bg-black/80 rounded text-[9px] font-mono font-bold text-white shadow">
+                  {idx + 1}
                 </span>
               </div>
 

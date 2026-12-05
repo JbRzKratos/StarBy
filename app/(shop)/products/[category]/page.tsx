@@ -8,8 +8,20 @@ import { SHOP_CATEGORIES } from '@/components/shop/shop.shared';
 import { Suspense } from 'react';
 import { getCatalogPage, type CatalogDesignEntry } from '@/lib/clothing-designs/catalog-page';
 
-// ISR: Cache statically for 60 seconds with on-demand admin revalidation
-export const revalidate = 60;
+// ISR: cached for 300 seconds when visited, or immediately refreshed by the
+// revalidatePath calls in the admin product actions.
+export const revalidate = 300;
+
+/**
+ * Prebuild the known storefront tabs at deploy time. Categories created later
+ * in the admin panel still render on demand, so new slugs keep working.
+ */
+export function generateStaticParams() {
+  const slugs = new Set<string>(['all']);
+  for (const category of staticCategories) slugs.add(category.slug);
+  for (const category of SHOP_CATEGORIES) slugs.add(category.id);
+  return Array.from(slugs).map((category) => ({ category }));
+}
 
 interface CategoryPageProps {
   params: { category: string };

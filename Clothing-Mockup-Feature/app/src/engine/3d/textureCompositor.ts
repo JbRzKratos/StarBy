@@ -52,6 +52,7 @@ export class TextureCompositor3D {
   private dragCacheCanvas: HTMLCanvasElement | null = null;
   private dragCacheCtx: CanvasRenderingContext2D | null = null;
   private draggingLayerId: string | null = null;
+  private lastGarmentConfig?: Garment3DConfig;
 
   constructor(resolution = 2048) {
     this.resolution = resolution;
@@ -859,6 +860,7 @@ export class TextureCompositor3D {
     _activeRegionId?: string
   ): void {
     this.draggingLayerId = layerId;
+    this.lastGarmentConfig = garmentConfig;
 
     if (!this.dragCacheCanvas || !this.dragCacheCtx) return;
 
@@ -954,10 +956,14 @@ export class TextureCompositor3D {
     const mode = layer.placementMode || 'atlas';
     if (mode === 'atlas') {
       this.renderAtlasLayer(layer, img, artCtx, width, height);
-    } else if (mode === 'region') {
-      // For region mode, we need the garment config re-use the full composite
-      // path as a fallback rather than staling it.
-      artCtx.drawImage(this.dragCacheCanvas, 0, 0);
+    } else if (mode === 'surface') {
+      this.renderSurfaceProjection(layer, img, artCtx);
+    } else if (mode === 'region' && this.lastGarmentConfig) {
+      const regionsMap = new Map<string, PrintableRegion3D>();
+      this.lastGarmentConfig.regions.forEach((r: PrintableRegion3D) => regionsMap.set(r.id, r));
+      this.renderRegionLayer(layer, img, artCtx, this.lastGarmentConfig, regionsMap, width, height);
+    } else {
+      this.renderAtlasLayer(layer, img, artCtx, width, height);
     }
 
     // 3. Light fold-modulation on just this layer (optional costs one extra drawImage)

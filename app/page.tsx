@@ -1,12 +1,15 @@
 import dynamic from 'next/dynamic';
 import { Navigation } from '@/components/layout/navigation';
 import { Footer } from '@/components/layout/footer';
+import { LimitedEditionFeature } from '@/components/home/limited-edition-feature';
 import { Hero } from '@/components/home/hero';
 import { TrustBadges } from '@/components/home/trust-badges';
 import { BentoGrid } from '@/components/home/bento-grid';
 import { FeaturedProducts } from '@/components/home/featured-products';
 import { GlobalOverlays } from '@/components/layout/global-overlays';
 import { getLiveProducts } from '@/lib/services/products-service';
+import { editionSummary, getFeaturedEdition } from '@/lib/limited-edition/catalog';
+import { getPositiveHomeReviews } from '@/lib/services/reviews-service';
 import type { Product } from '@/data/products';
 import { isProductComingSoon } from '@/data/categories';
 
@@ -120,8 +123,13 @@ const Testimonials = dynamic(
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const liveProducts = await getLiveProducts();
+  const [liveProducts, featuredEdition, homeReviews] = await Promise.all([
+    getLiveProducts(),
+    getFeaturedEdition(),
+    getPositiveHomeReviews(),
+  ]);
   const initialProducts = buildHomepageProducts(liveProducts);
+  const edition = featuredEdition ? editionSummary(featuredEdition) : null;
 
   return (
     <>
@@ -130,12 +138,13 @@ export default async function HomePage() {
       <main>
         <p className="sr-only">Fregoro Studios — Engineered Streetwear &amp; Design Objects</p>
         <Hero />
+        <LimitedEditionFeature edition={edition} />
         <TrustBadges />
         <FeaturedProducts initialProducts={initialProducts} />
         <BentoGrid />
         <SplitPosterTeaser />
         <StudioTeaser />
-        <Testimonials />
+        <Testimonials initialReviews={homeReviews} />
       </main>
       <Footer />
     </>

@@ -36,6 +36,7 @@ export function SplitPosterVisualizerMobile() {
   });
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [arOpen, setArOpen] = useState(false);
+  const [finish, setFinish] = useState<'matte' | 'gloss'>('matte');
   const [splitPrices, setSplitPrices] = useState<Record<string, number>>({});
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -62,50 +63,95 @@ export function SplitPosterVisualizerMobile() {
           id: 'prod_split_stepped_5',
           slug: 'stepped-5-split-poster',
           name: '5-Stepped Split Poster (44:21 Continuous Art)',
-          defaultPrice: 999,
+          defaultPrice: 249,
         };
       }
       return {
         id: 'prod_split_stepped_3',
         slug: 'stepped-3-split-poster',
         name: '3-Stepped Split Poster (19:11 Continuous Art)',
-        defaultPrice: 599,
+        defaultPrice: 137,
       };
     }
     if (layoutStyle === 'grid') {
+      const totalPanels = gridConfig.cols * gridConfig.rows;
+      const defaultPrice = totalPanels >= 9 ? 389 : totalPanels >= 6 ? 284 : 214;
       return {
         id: 'prod_split_grid_matrix',
         slug: 'grid-matrix-split-poster',
         name: `Grid ${gridConfig.cols}×${gridConfig.rows} Multi-Panel Split Poster`,
-        defaultPrice: 699,
+        defaultPrice,
       };
     }
     return {
       id: 'prod_split_classic_triptych',
       slug: 'classic-horizon-split-poster',
       name: `Classic ${panelCount}-Panel Horizon Split Poster`,
-      defaultPrice: 649,
+      defaultPrice: panelCount === 5 ? 249 : (panelCount === 4 ? 214 : 179),
     };
   }, [layoutStyle, panelCount, gridConfig]);
 
-  const currentPrice = useMemo(() => {
-    return (
-      splitPrices[currentSplitProduct.id] ??
-      splitPrices[currentSplitProduct.slug] ??
-      currentSplitProduct.defaultPrice
-    );
-  }, [splitPrices, currentSplitProduct]);
+  const currentBasePrice = useMemo(() => {
+    if (layoutStyle === 'stepped') {
+      if (panelCount === 5) {
+        return splitPrices['prod_split_stepped_5'] ?? 249;
+      }
+      return splitPrices['prod_split_stepped_3'] ?? 137;
+    }
+    if (layoutStyle === 'classic') {
+      if (panelCount === 5) return 249;
+      if (panelCount === 4) return 214;
+      return splitPrices['prod_split_classic_triptych'] ?? 179;
+    }
+    if (layoutStyle === 'grid') {
+      const totalPanels = gridConfig.cols * gridConfig.rows;
+      if (totalPanels >= 9) return 389;
+      if (totalPanels >= 6) return 284;
+      return 214;
+    }
+    return 179;
+  }, [layoutStyle, panelCount, gridConfig, splitPrices]);
+
+  const currentPrice = currentBasePrice + (finish === 'gloss' ? 20 : 0);
 
   const handleOrderPrint = () => {
+    let variantId = 'var_split_cl_matte';
+    if (layoutStyle === 'stepped') {
+      if (panelCount === 5) {
+        variantId = finish === 'gloss' ? 'var_split_s5_gloss' : 'var_split_s5_matte';
+      } else {
+        variantId = finish === 'gloss' ? 'var_split_s3_gloss' : 'var_split_s3_matte';
+      }
+    } else if (layoutStyle === 'classic') {
+      if (panelCount === 5) {
+        variantId = finish === 'gloss' ? 'var_split_cl5_gloss' : 'var_split_cl5_matte';
+      } else if (panelCount === 4) {
+        variantId = finish === 'gloss' ? 'var_split_cl4_gloss' : 'var_split_cl4_matte';
+      } else {
+        variantId = finish === 'gloss' ? 'var_split_cl_gloss' : 'var_split_cl_matte';
+      }
+    } else if (layoutStyle === 'grid') {
+      const totalPanels = gridConfig.cols * gridConfig.rows;
+      if (totalPanels >= 9) {
+        variantId = finish === 'gloss' ? 'var_split_grid_3x3_gloss' : 'var_split_grid_3x3_matte';
+      } else if (totalPanels >= 6) {
+        variantId = finish === 'gloss' ? 'var_split_grid_3x2_gloss' : 'var_split_grid_3x2_matte';
+      } else {
+        variantId = finish === 'gloss' ? 'var_split_grid_2x2_gloss' : 'var_split_grid_2x2_matte';
+      }
+    }
+
     addItem({
       productId: currentSplitProduct.id,
-      variantId: `var_${currentSplitProduct.slug}_default`,
+      variantId,
       name: `${currentSplitProduct.name} (${uploadedImage ? 'Custom Artwork' : 'Continuous Gallery'})`,
+      variant: finish === 'gloss' ? 'Gloss Finish' : 'Matte Finish',
       price: currentPrice,
       quantity: 1,
       image: uploadedImage || 'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/3 Split Poster.webp',
       customization: {
         isSplitPoster: true,
+        finish: finish === 'gloss' ? 'Gloss Finish' : 'Matte Finish',
         layoutStyle,
         orientation,
         panelCount,
@@ -362,6 +408,31 @@ export function SplitPosterVisualizerMobile() {
             </div>
           </div>
         )}
+
+        {/* Paper Finish Selector */}
+        <div className="flex items-center gap-3 shrink-0">
+          <span className="font-mono text-caption text-ash uppercase tracking-wider">Finish:</span>
+          <div className="flex border border-smoke rounded-md overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setFinish('matte')}
+              className={`px-3 py-1.5 font-mono text-caption uppercase tracking-wider transition-colors border-r border-smoke ${
+                finish === 'matte' ? 'bg-cobalt text-bone font-bold' : 'bg-graphite text-ash hover:text-pearl'
+              }`}
+            >
+              Matte Finish
+            </button>
+            <button
+              type="button"
+              onClick={() => setFinish('gloss')}
+              className={`px-3 py-1.5 font-mono text-caption uppercase tracking-wider transition-colors ${
+                finish === 'gloss' ? 'bg-cobalt text-bone font-bold' : 'bg-graphite text-ash hover:text-pearl'
+              }`}
+            >
+              Gloss Finish (+₹20)
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Visualizer Area */}
