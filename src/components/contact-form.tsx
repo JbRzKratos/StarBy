@@ -1,8 +1,9 @@
-﻿'use client';
+'use client';
 
 import { useState } from 'react';
 import { Send, CheckCircle2, AlertCircle, MessageCircle, RotateCcw } from 'lucide-react';
 import { getWhatsappLink } from '@/lib/whatsapp';
+import { getRuntimeApiBase } from '@/lib/api';
 
 export function ContactForm() {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
@@ -58,7 +59,7 @@ export function ContactForm() {
     }
 
     try {
-      const res = await fetch('/api/contact', {
+      const res = await fetch(`${getRuntimeApiBase()}/api/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

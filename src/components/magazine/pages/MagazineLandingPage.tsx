@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { MAGAZINE_TEMPLATE_CATALOG as INITIAL_TEMPLATES } from '@/data/magazineTemplates/catalog';
 import type { MagazineCategory, MagazineTemplateMeta } from '@/types/magazine';
+import { getRuntimeApiBase } from '@/lib/api';
 
 const CATEGORIES: Array<{ id: MagazineCategory | 'all'; label: string }> = [
   { id: 'all', label: 'All Templates' },
@@ -26,7 +27,7 @@ export default function MagazineStudioLanding() {
   const [dbTemplates, setDbTemplates] = useState<MagazineTemplateMeta[]>([]);
 
   useEffect(() => {
-    fetch('/api/admin/magazine-templates')
+    fetch(`${getRuntimeApiBase()}/api/admin/magazine-templates`)
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data)) setDbTemplates(data);

@@ -542,12 +542,13 @@ export function ShopMobile({
 
       {/* Filter Drawer (CSS-based animation using classes) */}
       <div
-        className={`fixed inset-0 bg-charcoal/80 backdrop-blur-sm z-50 transition-opacity duration-300 ${isFilterOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        data-mobile-filter-open={isFilterOpen ? 'true' : undefined}
+        className={`fixed inset-0 bg-charcoal/80 backdrop-blur-sm z-[115] transition-opacity duration-300 ${isFilterOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
           }`}
         onClick={() => setIsFilterOpen(false)}
       />
       <div
-        className={`fixed bottom-0 left-0 right-0 max-h-[85vh] max-h-[85dvh] overflow-y-auto hide-scrollbar bg-graphite border-t border-smoke/20 z-50 rounded-t-3xl p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] transition-transform duration-400 ease-out ${isFilterOpen
+        className={`fixed bottom-0 left-0 right-0 max-h-[85vh] max-h-[85dvh] overflow-y-auto hide-scrollbar bg-graphite border-t border-smoke/20 z-[120] rounded-t-3xl p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] transition-transform duration-400 ease-out ${isFilterOpen
             ? 'translate-y-0 pointer-events-auto'
             : 'translate-y-full pointer-events-none'
           }`}

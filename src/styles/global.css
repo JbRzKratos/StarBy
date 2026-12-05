@@ -102,6 +102,18 @@
   --color-border: #2A2A2F;
   --color-input: #2A2A2F;
   --color-ring: #3B5EFF;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+
+  --shadow-glow: 0 0 20px rgba(59, 94, 255, 0.15);
+  --shadow-glow-lg: 0 0 40px rgba(59, 94, 255, 0.25);
+  --shadow-elevated: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --shadow-elevated-lg: 0 16px 64px rgba(0, 0, 0, 0.5);
 }
 
 :root {
@@ -163,6 +175,23 @@
     html.cursor-ready:not(.cursor-hidden) iframe {
       cursor: none !important;
     }
+    html.cursor-ready body.ar-active,
+    html.cursor-ready body.ar-active * {
+      cursor: auto !important;
+    }
+  }
+
+  body.ar-active,
+  body.ar-active * {
+    cursor: auto !important;
+  }
+
+  body.ar-active main,
+  body.ar-active header:not(#xr-overlay header),
+  body.ar-active footer {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
   }
 
   .fregoro-cursor-ring {
@@ -297,12 +326,18 @@
   animation: fadeIn 0.25s ease-out forwards;
 }
 
-.hide-scrollbar::-webkit-scrollbar {
+.hide-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
   display: none;
 }
-.hide-scrollbar {
+.hide-scrollbar,
+.scrollbar-none {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -334,12 +369,50 @@
   contain-intrinsic-size: auto 1500px;
 }
 
+body.mockup-studio-active .host-navigation-bar,
+body.mockup-studio-active [data-host-nav],
+body.mockup-studio-active nav.pointer-events-auto,
 body.mockup-studio-active footer,
-body.mockup-studio-active .floating-whatsapp-btn,
-body.mockup-studio-active .floating-scroll-top-btn,
+body.mockup-studio-active div:has(> iframe[src*="tawk.to"]),
+body.mockup-studio-active div:has(iframe[src*="tawk.to"]),
+body.mockup-studio-active iframe[src*="tawk.to"],
+body.mockup-studio-active iframe[title*="chat" i],
+body.mockup-studio-active iframe[title*="tawk" i],
+body.mockup-studio-active #tawk-default-container,
+body.mockup-studio-active #tawk-bubble-container,
+body.mockup-studio-active .tawk-min-container,
+body.mockup-studio-active .tawk-button,
+body.mockup-studio-active .tawk-badge,
 body.mockup-studio-active [id*="tawk" i],
 body.mockup-studio-active [class*="tawk" i],
-body.mockup-studio-active iframe[src*="tawk.to"] {
+body.mockup-studio-active .widget-visible,
+body.mockup-studio-active .floating-whatsapp-btn,
+body.mockup-studio-active .floating-scroll-top-btn,
+body.clothing-modal-open div:has(> iframe[src*="tawk.to"]),
+body.clothing-modal-open div:has(iframe[src*="tawk.to"]),
+body.clothing-modal-open iframe[src*="tawk.to"],
+body.clothing-modal-open iframe[title*="chat" i],
+body.clothing-modal-open iframe[title*="tawk" i],
+body.clothing-modal-open #tawk-default-container,
+body.clothing-modal-open #tawk-bubble-container,
+body.clothing-modal-open .tawk-min-container,
+body.clothing-modal-open .tawk-button,
+body.clothing-modal-open .tawk-badge,
+body.clothing-modal-open [id*="tawk" i],
+body.clothing-modal-open [class*="tawk" i],
+body.clothing-modal-open .widget-visible,
+body.clothing-modal-open .floating-whatsapp-btn,
+body.clothing-modal-open .floating-scroll-top-btn,
+body.ar-active .floating-whatsapp-btn,
+body.ar-active .floating-scroll-top-btn,
+body.ar-active iframe[src*="tawk.to"],
+body.ar-active [id*="tawk" i],
+body.ar-active [class*="tawk" i],
+body:has([data-mobile-filter-open="true"]) .floating-whatsapp-btn,
+body:has([data-mobile-filter-open="true"]) .floating-scroll-top-btn,
+body:has([data-mobile-filter-open="true"]) iframe[src*="tawk.to"],
+body:has([data-mobile-filter-open="true"]) [id*="tawk" i],
+body:has([data-mobile-filter-open="true"]) [class*="tawk" i] {
   display: none !important;
   visibility: hidden !important;
   opacity: 0 !important;

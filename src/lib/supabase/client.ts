@@ -1,4 +1,4 @@
-import { api, API_BASE, getAuthToken, setAuthToken } from '@/lib/api';
+import { api, getAuthToken, getRuntimeApiBase, setAuthToken } from '@/lib/api';
 
 type ShimUser = {
   id: string;
@@ -119,7 +119,7 @@ export function createClient() {
         };
       },
       async resetPasswordForEmail(email: string, _options?: { redirectTo?: string }) {
-        const res = await fetch(`${API_BASE}/api/auth/forgot-password`, {
+        const res = await fetch(`${getRuntimeApiBase()}/api/auth/forgot-password`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email }),
@@ -129,7 +129,7 @@ export function createClient() {
       },
       async updateUser({ password }: { password?: string }) {
         if (!password) return { error: null };
-        const res = await fetch(`${API_BASE}/api/auth/reset-password`, {
+        const res = await fetch(`${getRuntimeApiBase()}/api/auth/reset-password`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

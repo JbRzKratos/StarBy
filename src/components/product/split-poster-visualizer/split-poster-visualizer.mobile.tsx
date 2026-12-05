@@ -7,6 +7,7 @@ import { gsap } from '@/lib/gsap-config';
 import { SplitPosterPanel } from '../split-poster-panel';
 import { ArRoomPreview } from '../ar-room-preview';
 import { usePrice } from '@/lib/hooks/usePrice';
+import { getRuntimeApiBase } from '@/lib/api';
 import { useCartStore } from '@/lib/stores/cart-store';
 import { useEffect } from 'react';
 import { ErrorBoundary } from '@/components/error-boundary';
@@ -48,7 +49,7 @@ export function SplitPosterVisualizerMobile() {
 
   // Fetch live split poster prices from DB
   useEffect(() => {
-    fetch('/api/products/prices')
+    fetch(`${getRuntimeApiBase()}/api/products/prices`)
       .then((res) => res.json())
       .then((data) => {
         if (data?.products) setSplitPrices(data.products);

@@ -1,11 +1,15 @@
-import type { EdgePagesContext } from '../../../src/lib/edge-r2-proxy';
+import { edgeJson, proxyApiToBackend, type EdgePagesContext } from '../../../src/lib/edge-r2-proxy';
 
-export const onRequestGet = async (_context: EdgePagesContext): Promise<Response> => {
-  return new Response(JSON.stringify({ ok: true, templates: [] }), {
-    status: 200,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Access-Control-Allow-Origin': '*',
-    },
-  });
+export const onRequest = async (context: EdgePagesContext): Promise<Response> => {
+  const proxied = await proxyApiToBackend(context);
+  if (proxied) return proxied;
+
+  if (context.request.method !== 'GET' && context.request.method !== 'HEAD') {
+    return edgeJson(
+      { ok: false, success: false, error: 'Backend API unavailable in standalone static mode. Configure API_URL.' },
+      503,
+    );
+  }
+
+  return edgeJson({ ok: true, templates: [] }, 200);
 };

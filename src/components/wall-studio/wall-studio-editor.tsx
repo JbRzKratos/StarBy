@@ -11,6 +11,7 @@ import { WallCanvas } from './wall-canvas';
 import { LayoutRail } from './layout-rail';
 import { PosterPickerDrawer } from './poster-picker-drawer';
 import { WallSummaryBar } from './wall-summary-bar';
+import { getRuntimeApiBase } from '@/lib/api';
 
 const CustomImageModal = dynamic(
   () => import('./custom-image-modal').then((m) => m.CustomImageModal),
@@ -51,7 +52,7 @@ export const WallStudioEditor: React.FC = () => {
   useEffect(() => {
     async function fetchLivePrices() {
       try {
-        const res = await fetch('/api/products/prices');
+        const res = await fetch(`${getRuntimeApiBase()}/api/products/prices`);
         if (res.ok) {
           const data = await res.json();
           if (data.wallLayouts) {

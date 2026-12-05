@@ -3,17 +3,21 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import products from '@/data/products.json';
 import { ClothingMockupIframe } from '@/components/customizer/ClothingMockupIframe';
 import { SimpleCustomizerIsland } from '@/components/customizer/SimpleCustomizerIsland';
+import type { Product } from '@/data/products';
 
 export function getStaticPaths() {
-  const paths = [
+  const paths: Array<{
+    params: { productId: string };
+    props: { mode: '2d' | '3d'; product: Product | null };
+  }> = [
     {
       params: { productId: 'clothing-mockup' },
-      props: { mode: '3d' as const, product: null },
+      props: { mode: '3d', product: null },
     },
   ];
 
   const seen = new Set<string>(['clothing-mockup']);
-  for (const p of products) {
+  for (const p of products as unknown as Product[]) {
     const isApparel = ['tees', 'oversized-tees', 'hoodies'].includes(p.categorySlug);
     for (const key of [p.slug, p.id]) {
       if (key && !seen.has(key)) {
@@ -21,7 +25,7 @@ export function getStaticPaths() {
         paths.push({
           params: { productId: key },
           props: {
-            mode: isApparel ? ('3d' as const) : ('2d' as const),
+            mode: isApparel ? '3d' : '2d',
             product: p,
           },
         });

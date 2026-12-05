@@ -199,7 +199,7 @@ export default function MyMagazinesDashboard() {
 
                 <div className="pt-3 border-t border-[#F5F1EA]/5 space-y-2">
                   <Link
-                    href={`/magazine/editor/${doc.id}`}
+                    href={`/magazine/editor?projectId=${encodeURIComponent(doc.id)}`}
                     className="block py-2.5 rounded-lg bg-[#0057FF] hover:bg-[#0046CC] font-mono text-xs font-bold text-white uppercase text-center transition-colors"
                   >
                     Edit

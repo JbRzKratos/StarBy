@@ -18,6 +18,7 @@ const ClothingProductModal = dynamic(
 import Link from 'next/link';
 import { PlainApparelCard } from './plain-apparel-card';
 import { plainApparelProducts } from '@/data/plain-apparel-products';
+import { getRuntimeApiBase } from '@/lib/api';
 
 import type { Product } from '@/data/products';
 
@@ -106,9 +107,29 @@ export function ClothingDesignsGallery({
         return;
       }
 
+      const garmentFilter = category === 'hoodies' ? 'hoodie' : '';
+      const applyStaticFallback = async () => {
+        try {
+          const { getStaticCatalogPage } = await import('@/lib/clothing-designs/catalog-page');
+          const staticData = getStaticCatalogPage({
+            page: targetPage,
+            limit: 24,
+            garment: garmentFilter || null,
+            q: searchQuery || null,
+            theme: currentTheme && currentTheme !== 'all' ? currentTheme : null,
+          });
+          const entries = staticData.designs as unknown as ClothingDesignEntry[];
+          setDesigns((prev) => (resetList ? entries : [...prev, ...entries]));
+          setTotalPages(staticData.totalPages);
+          setTotalCount(staticData.total);
+          setPage(targetPage);
+        } catch {
+          // Ignore static fallback error
+        }
+      };
+
       setIsLoading(true);
       try {
-        const garmentFilter = category === 'hoodies' ? 'hoodie' : '';
         const params = new URLSearchParams({
           page: targetPage.toString(),
           limit: '24',
@@ -117,18 +138,21 @@ export function ClothingDesignsGallery({
         if (searchQuery) params.set('q', searchQuery);
         if (currentTheme && currentTheme !== 'all') params.set('theme', currentTheme);
 
-        const res = await fetch(`/api/clothing-designs?${params.toString()}`);
+        const res = await fetch(`${getRuntimeApiBase()}/api/clothing-designs?${params.toString()}`);
         if (res.ok) {
           const data = await res.json();
-          if (data.success) {
+          if (data.success && Array.isArray(data.designs)) {
             setDesigns((prev) => (resetList ? data.designs : [...prev, ...data.designs]));
             setTotalPages(data.totalPages);
             setTotalCount(data.total);
             setPage(targetPage);
+            return;
           }
         }
+        await applyStaticFallback();
       } catch (err) {
         console.error('[ClothingDesignsGallery] Fetch error:', err);
+        await applyStaticFallback();
       } finally {
         setIsLoading(false);
       }

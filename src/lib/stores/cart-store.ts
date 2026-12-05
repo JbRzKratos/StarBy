@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { devtools, persist, createJSONStorage } from 'zustand/middleware';
-import { API_BASE, api, openOverlay, resolveMediaUrl } from '@/lib/api';
+import { api, getRuntimeApiBase, openOverlay, resolveMediaUrl } from '@/lib/api';
 import { isEditionStockId } from '@/lib/limited-edition/shared';
 import {
   getArtworkCharge,
@@ -208,7 +208,7 @@ export const useCartStore = create<CartState & CartActions>()(
           const items = get().items;
           if (items.length === 0) return;
           try {
-            const res = await fetch(`${API_BASE}/api/products/prices`);
+            const res = await fetch(`${getRuntimeApiBase()}/api/products/prices`);
             if (!res.ok) return;
             const data = await res.json();
             if (!data?.products) return;

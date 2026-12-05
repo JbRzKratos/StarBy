@@ -23,6 +23,7 @@ import {
 import { runPreflightCheck } from '@/lib/magazine/preflight';
 import { uploadMagazinePrintPdf } from '@/lib/magazine/upload-print-pdf';
 import { TopToolbar } from './top-toolbar';
+import { getRuntimeApiBase } from '@/lib/api';
 import { LeftPanel } from './left-panel';
 import { CanvasWorkspace } from './canvas-workspace';
 import { RightInspector } from './right-inspector';
@@ -98,7 +99,7 @@ export function MagazineEditor({ initialDocument, templateId }: MagazineEditorPr
     void (async () => {
       try {
         const res = await fetch(
-          `/api/admin/magazine-templates?id=${encodeURIComponent(templateId)}&full=1`,
+          `${getRuntimeApiBase()}/api/admin/magazine-templates?id=${encodeURIComponent(templateId)}&full=1`,
           { cache: 'no-store' },
         );
         if (!res.ok) return;
@@ -787,7 +788,7 @@ export function MagazineEditor({ initialDocument, templateId }: MagazineEditorPr
     let dynamicName: string | null = null;
     try {
       const checkId = doc.templateId || 'prod_mag_01';
-      const pRes = await fetch(`/api/products/prices?id=${encodeURIComponent(checkId)}`);
+      const pRes = await fetch(`${getRuntimeApiBase()}/api/products/prices?id=${encodeURIComponent(checkId)}`);
       if (pRes.ok) {
         const pData = await pRes.json();
         if (pData?.product?.basePrice !== undefined) {

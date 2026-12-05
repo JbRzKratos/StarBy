@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useWallStudioStore } from '@/lib/wall-studio/store';
 import { X, Copy, Check, Sparkles } from 'lucide-react';
+import { getRuntimeApiBase } from '@/lib/api';
 
 export const ShareWallModal: React.FC = () => {
   const { isShareModalOpen, closeShareModal, currentLayout, getSnapshot } = useWallStudioStore();
@@ -17,7 +18,7 @@ export const ShareWallModal: React.FC = () => {
     setIsGenerating(true);
     try {
       const snapshot = getSnapshot();
-      const res = await fetch('/api/wall-studio/saved', {
+      const res = await fetch(`${getRuntimeApiBase()}/api/wall-studio/saved`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

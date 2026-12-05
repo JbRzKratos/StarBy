@@ -1,6 +1,7 @@
 import type { SlotSelection } from './types';
 import { wallPreviewImageUrl } from './preview-image';
 import { WALL_BACKGROUND_COLOR } from './scene-geometry';
+import { getRuntimeApiBase } from '@/lib/api';
 
 async function preload(url: string) {
   await new Promise<void>((resolve, reject) => {
@@ -64,7 +65,7 @@ export async function captureWallPreview(
   data.append('file', blob, 'wall-preview.jpg');
   data.append('pixelWidth', String(canvas.width));
   data.append('pixelHeight', String(canvas.height));
-  const response = await fetch('/api/wall-studio/upload', { method: 'POST', body: data });
+  const response = await fetch(`${getRuntimeApiBase()}/api/wall-studio/upload`, { method: 'POST', body: data });
   const result = await response.json();
   if (!response.ok || !result.success || !result.publicUrl)
     throw new Error('Could not save your wall preview. Please try again.');

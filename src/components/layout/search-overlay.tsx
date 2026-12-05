@@ -6,6 +6,7 @@ import { gsap } from '@/lib/gsap-config';
 import { useSearchStore } from '@/lib/stores/search-store';
 import type { Product } from '@/data/products';
 import { usePrice } from '@/lib/hooks/usePrice';
+import { getRuntimeApiBase } from '@/lib/api';
 import { isProductComingSoon, isCategoryComingSoon } from '@/data/categories';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -56,15 +57,28 @@ export function SearchOverlay() {
     let cancelled = false;
     setCatalogLoading(true);
 
-    fetch('/api/products')
-      .then((res) => res.json())
-      .then((data) => {
-        if (!cancelled && data.success && Array.isArray(data.products)) {
+    const applyFallbackCatalog = async () => {
+      try {
+        const { products } = await import('@/data/products');
+        if (!cancelled) setAllProducts(products);
+      } catch {
+        // Ignore
+      }
+    };
+
+    fetch(`${getRuntimeApiBase()}/api/products`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then(async (data) => {
+        if (cancelled) return;
+        if (data && Array.isArray(data.products) && data.products.length > 0) {
           setAllProducts(data.products);
+        } else {
+          await applyFallbackCatalog();
         }
       })
-      .catch((err) => {
+      .catch(async (err) => {
         console.warn('[search-overlay] Error fetching live products:', err);
+        await applyFallbackCatalog();
       })
       .finally(() => {
         if (!cancelled) setCatalogLoading(false);

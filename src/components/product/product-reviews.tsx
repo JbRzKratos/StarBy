@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { getAuthToken, getRuntimeApiBase } from '@/lib/api';
 
 interface Review {
   id: string;
@@ -33,7 +34,7 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
 
   const fetchReviews = useCallback(async () => {
     try {
-      const res = await fetch(`/api/products/${productId}/reviews`);
+      const res = await fetch(`${getRuntimeApiBase()}/api/products/${productId}/reviews`);
       const data = await res.json();
       if (data.success) {
         setReviews(data.reviews);
@@ -62,9 +63,13 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
     setError(null);
 
     try {
-      const res = await fetch(`/api/products/${productId}/reviews`, {
+      const token = getAuthToken();
+      const res = await fetch(`${getRuntimeApiBase()}/api/products/${productId}/reviews`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ rating, title, text }),
       });
       const data = await res.json();

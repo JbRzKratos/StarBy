@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { getRuntimeApiBase } from '@/lib/api';
 
 interface TrackResult {
   status: string;
@@ -15,11 +16,23 @@ interface TrackResult {
 
 function TrackOrderContent() {
   const searchParams = useSearchParams();
-  const initialOrderId = searchParams.get('orderId') || '';
+  const initialOrderId =
+    searchParams.get('orderId') ||
+    searchParams.get('order_id') ||
+    (typeof window !== 'undefined'
+      ? decodeURIComponent(window.location.pathname.match(/\/account\/orders\/([^/]+)\/track/)?.[1] || '')
+      : '');
   const initialEmail = searchParams.get('email') || '';
 
   const [orderId, setOrderId] = useState(initialOrderId);
   const [email, setEmail] = useState(initialEmail);
+
+  useEffect(() => {
+    if (!orderId && typeof window !== 'undefined') {
+      const m = window.location.pathname.match(/\/account\/orders\/([^/]+)\/track/);
+      if (m?.[1]) setOrderId(decodeURIComponent(m[1]));
+    }
+  }, [orderId]);
   const [tracking, setTracking] = useState(false);
   const [result, setResult] = useState<TrackResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +44,7 @@ function TrackOrderContent() {
     setResult(null);
 
     try {
-      const res = await fetch('/api/track', {
+      const res = await fetch(`${getRuntimeApiBase()}/api/track`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ orderId: targetOrderId.trim(), email: targetEmail.trim() }),

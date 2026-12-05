@@ -115,9 +115,20 @@ productsRouter.get('/products', (c) => {
   const category = c.req.query('category')?.toLowerCase().trim();
   const featured = c.req.query('featured');
   const q = c.req.query('q')?.toLowerCase().trim();
+  const idsParam = c.req.query('ids')?.trim();
   const limit = Number(c.req.query('limit') || 0);
 
   let items = productsData as Array<Record<string, unknown>>;
+
+  if (idsParam) {
+    const idSet = new Set(
+      idsParam
+        .split(',')
+        .map((id) => id.trim())
+        .filter(Boolean),
+    );
+    items = items.filter((p) => idSet.has(String(p.id || '')));
+  }
 
   if (category && category !== 'all') {
     items = items.filter(
@@ -143,6 +154,8 @@ productsRouter.get('/products', (c) => {
   }
 
   return c.json({
+    success: true,
+    ok: true,
     products: items,
     total: items.length,
   });

@@ -1,6 +1,13 @@
-import { DEFAULT_R2_PUBLIC_URL, type EdgePagesContext } from '../../../src/lib/edge-r2-proxy';
+import {
+  DEFAULT_R2_PUBLIC_URL,
+  proxyApiToBackend,
+  type EdgePagesContext,
+} from '../../../src/lib/edge-r2-proxy';
 
 export const onRequest = async (context: EdgePagesContext): Promise<Response> => {
+  const proxied = await proxyApiToBackend(context);
+  if (proxied) return proxied;
+
   const url = new URL(context.request.url);
   const src = url.searchParams.get('src') || '';
   const r2Base = (context.env.PUBLIC_R2_PUBLIC_URL || DEFAULT_R2_PUBLIC_URL).replace(/\/+$/, '');

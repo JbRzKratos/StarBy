@@ -5,6 +5,7 @@ import { useGSAP } from '@gsap/react';
 import { gsap } from '@/lib/gsap-config';
 import { useWishlistStore } from '@/lib/stores/wishlist-store';
 import { usePrice } from '@/lib/hooks/usePrice';
+import { getRuntimeApiBase } from '@/lib/api';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Product } from '@/data/products';
@@ -50,21 +51,37 @@ export function WishlistDrawer() {
     let cancelled = false;
     setWishlistLoading(true);
 
-    fetch(`/api/products?ids=${encodeURIComponent(items.join(','))}`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (cancelled || !data.success || !Array.isArray(data.products)) return;
-        const byId = new Map<string, Product>(
-          (data.products as Product[]).map((product) => [product.id, product]),
-        );
-        setSavedProducts(
-          items
-            .map((id) => byId.get(id))
-            .filter((product): product is Product => Boolean(product)),
-        );
+    const resolveSaved = (list: Product[]) => {
+      const byId = new Map<string, Product>(list.map((product) => [product.id, product]));
+      setSavedProducts(
+        items
+          .map((id) => byId.get(id))
+          .filter((product): product is Product => Boolean(product)),
+      );
+    };
+
+    const applyFallbackWishlist = async () => {
+      try {
+        const { products } = await import('@/data/products');
+        if (!cancelled) resolveSaved(products);
+      } catch {
+        // Ignore
+      }
+    };
+
+    fetch(`${getRuntimeApiBase()}/api/products?ids=${encodeURIComponent(items.join(','))}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then(async (data) => {
+        if (cancelled) return;
+        if (data && Array.isArray(data.products)) {
+          resolveSaved(data.products as Product[]);
+        } else {
+          await applyFallbackWishlist();
+        }
       })
-      .catch((err) => {
+      .catch(async (err) => {
         console.warn('[wishlist-drawer] Failed to load wishlist products:', err);
+        await applyFallbackWishlist();
       })
       .finally(() => {
         if (!cancelled) setWishlistLoading(false);

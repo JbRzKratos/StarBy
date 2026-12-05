@@ -6,6 +6,7 @@ import Image from 'next/image';
 import type { Product } from '@/data/products';
 import { isProductComingSoon } from '@/data/categories';
 import { getR2AssetUrl } from '@/lib/r2-public';
+import { getRuntimeApiBase } from '@/lib/api';
 import { ProductCard } from '@/components/product/product-card';
 import dynamic from 'next/dynamic';
 import type { ClothingDesignEntry } from '@/lib/clothing-designs/types';
@@ -231,7 +232,7 @@ export function FeaturedProducts({ initialProducts }: { initialProducts: Product
     if (!waitlistEmail || !waitlistEmail.includes('@')) return;
     setWaitlistLoading(true);
     try {
-      const res = await fetch('/api/newsletter', {
+      const res = await fetch(`${getRuntimeApiBase()}/api/newsletter`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: waitlistEmail }),

@@ -10,6 +10,7 @@ import { getWizardSchema, getPageCompletion } from '@/lib/magazine/wizard-schema
 import { useCartStore } from '@/lib/stores/cart-store';
 import { generateMagazinePdf } from '@/lib/magazine/pdf-generator';
 import { uploadMagazinePrintPdf } from '@/lib/magazine/upload-print-pdf';
+import { getRuntimeApiBase } from '@/lib/api';
 
 function ReviewInner() {
   const searchParams = useSearchParams();
@@ -25,7 +26,7 @@ function ReviewInner() {
   const [liveMagPrice, setLiveMagPrice] = useState<number | null>(null);
 
   useEffect(() => {
-    fetch('/api/products/prices')
+    fetch(`${getRuntimeApiBase()}/api/products/prices`)
       .then((res) => res.json())
       .then((data) => {
         if (data?.products) {

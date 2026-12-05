@@ -644,7 +644,7 @@ studiosRouter.get('/clothing-designs', async (c) => {
     };
   });
 
-  return c.json({ ok: true, page, limit, total, totalPages, designs: sanitized });
+  return c.json({ success: true, ok: true, page, limit, total, totalPages, designs: sanitized });
 });
 
 // ── Wall Studio Persistence & Upload ─────────────────────────────────────────

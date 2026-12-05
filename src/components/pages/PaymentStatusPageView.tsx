@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useCartStore } from '@/lib/stores/cart-store';
 import { FregoroLogo } from '@/components/ui/fregoro-logo';
+import { getRuntimeApiBase } from '@/lib/api';
 
 function PaymentStatusContent() {
   const searchParams = useSearchParams();
@@ -53,7 +54,7 @@ function PaymentStatusContent() {
 
     async function checkPayment() {
       try {
-        const res = await fetch('/api/verify-payment', {
+        const res = await fetch(`${getRuntimeApiBase()}/api/verify-payment`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ cashfreeOrderId: orderId, attempt: pollCount }),
@@ -197,13 +198,13 @@ function PaymentStatusContent() {
                     </span>
                     <div className="flex gap-3">
                       <Link
-                        href={`/account/orders/${orderDetails.orderId}/invoice`}
+                        href={`/account/orders/invoice?id=${encodeURIComponent(orderDetails.orderId)}`}
                         className="font-mono text-xs text-[#0057FF] hover:underline uppercase tracking-wider font-bold"
                       >
                         Tax Invoice ↗
                       </Link>
                       <Link
-                        href={`/account/orders/${orderDetails.orderId}/track`}
+                        href={`/account/orders/track?orderId=${encodeURIComponent(orderDetails.orderId)}`}
                         className="font-mono text-xs text-emerald-400 hover:underline uppercase tracking-wider font-bold"
                       >
                         Track Order ↗

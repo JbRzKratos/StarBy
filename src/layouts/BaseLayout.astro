@@ -22,6 +22,17 @@ const {
 } = Astro.props;
 
 const currentPath = Astro.url.pathname;
+const siteOrigin = (Astro.site?.toString() || 'https://fregorostudios.com').replace(/\/+$/, '');
+const canonicalUrl = `${siteOrigin}${currentPath === '/index.html' ? '/' : currentPath}`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.brand.name,
+  url: siteOrigin,
+  logo: 'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/images/fregoro-logo.png',
+  description: site.brand.description,
+  sameAs: [],
+};
 const isLanding = currentPath === '/' || currentPath === '/index.html';
 const isFullBleedStudio =
   currentPath.startsWith('/wall-studio') ||
@@ -41,10 +52,23 @@ const hideFloatingActions = isFullBleedStudio || currentPath.startsWith('/custom
     <meta name="theme-color" content="#0E0E0F" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={site.brand.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <link rel="preconnect" href="https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev" crossorigin="anonymous" />
+    <link rel="dns-prefetch" href="https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev" />
     <link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/icon-256.png" sizes="256x256" type="image/png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body class="min-h-screen flex flex-col bg-charcoal text-bone antialiased">
     <TopProgressBar client:load />

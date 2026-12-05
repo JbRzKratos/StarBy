@@ -8,7 +8,12 @@ export function InvoiceViewerIsland() {
   const [error, setError] = React.useState('');
 
   React.useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get('id');
+    const params = new URLSearchParams(window.location.search);
+    let id = params.get('id');
+    if (!id) {
+      const m = window.location.pathname.match(/\/account\/orders\/([^/]+)\/invoice/);
+      if (m?.[1]) id = decodeURIComponent(m[1]);
+    }
     if (!id) {
       setError('Missing ?id= order reference.');
       return;

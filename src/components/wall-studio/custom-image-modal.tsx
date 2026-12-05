@@ -6,6 +6,7 @@ import { assessImageResolution } from '@/lib/wall-studio/split-engine';
 import type { ResolutionAssessment } from '@/lib/wall-studio/split-engine';
 import type { CropData } from '@/lib/wall-studio/types';
 import { X, Upload, ZoomIn, RotateCw, CheckCircle, AlertTriangle, Sparkles } from 'lucide-react';
+import { getRuntimeApiBase } from '@/lib/api';
 
 export const CustomImageModal: React.FC = () => {
   const {
@@ -77,7 +78,7 @@ export const CustomImageModal: React.FC = () => {
       });
 
       // 1. Request presigned URL from server (bypasses Vercel 4.5MB payload limit)
-      const presignRes = await fetch('/api/wall-studio/upload', {
+      const presignRes = await fetch(`${getRuntimeApiBase()}/api/wall-studio/upload`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -130,7 +131,7 @@ export const CustomImageModal: React.FC = () => {
         formData.append('isSplit', isSplit ? 'true' : 'false');
         formData.append('panelCount', String(panelCount));
 
-        const res = await fetch('/api/wall-studio/upload', {
+        const res = await fetch(`${getRuntimeApiBase()}/api/wall-studio/upload`, {
           method: 'POST',
           body: formData,
         });

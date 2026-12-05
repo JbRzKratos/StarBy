@@ -7,13 +7,38 @@ import { fileURLToPath } from 'node:url';
 function adminSpaFallbackPlugin() {
   const rewrite = (req) => {
     const raw = req.url || '';
-    const pathname = raw.split('?')[0];
+    const [pathname, qs] = raw.split('?');
+    const suffix = qs ? `?${qs}` : '';
     if (
       (pathname === '/admin' || pathname.startsWith('/admin/')) &&
       !pathname.startsWith('/admin/assets/') &&
       !/\.[a-zA-Z0-9]+$/.test(pathname)
     ) {
-      req.url = '/admin/index.html';
+      req.url = `/admin/index.html${suffix}`;
+      return;
+    }
+    if (pathname.startsWith('/magazine/editor/') && !/\.[a-zA-Z0-9]+$/.test(pathname)) {
+      req.url = `/magazine/editor/index.html${suffix}`;
+      return;
+    }
+    if (pathname.startsWith('/bulk-orders/request/') && !/\.[a-zA-Z0-9]+$/.test(pathname)) {
+      req.url = `/bulk-orders/request/index.html${suffix}`;
+      return;
+    }
+    if (pathname.startsWith('/wall/share/') && !/\.[a-zA-Z0-9]+$/.test(pathname)) {
+      req.url = `/wall/share/index.html${suffix}`;
+      return;
+    }
+    if (pathname.startsWith('/wall-studio/share/') && !/\.[a-zA-Z0-9]+$/.test(pathname)) {
+      req.url = `/wall-studio/share/index.html${suffix}`;
+      return;
+    }
+    if (/^\/account\/orders\/[^/]+\/invoice\/?$/.test(pathname)) {
+      req.url = `/account/orders/invoice/index.html${suffix}`;
+      return;
+    }
+    if (/^\/account\/orders\/[^/]+\/track\/?$/.test(pathname)) {
+      req.url = `/account/orders/track/index.html${suffix}`;
     }
   };
   return {

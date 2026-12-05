@@ -6,6 +6,7 @@ import { useCartStore } from '@/lib/stores/cart-store';
 import { usePrice } from '@/lib/hooks/usePrice';
 import { products } from '@/data/products';
 import { createClient } from '@/lib/supabase/client';
+import { getRuntimeApiBase } from '@/lib/api';
 
 type Step = 'shipping' | 'payment' | 'review';
 
@@ -109,7 +110,7 @@ export default function CheckoutPage() {
     setCouponMsg('Validating...');
     setIsCouponError(false);
     try {
-      const res = await fetch('/api/coupons/validate', {
+      const res = await fetch(`${getRuntimeApiBase()}/api/coupons/validate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code: couponCode }),
@@ -185,7 +186,7 @@ export default function CheckoutPage() {
         couponCode: appliedCoupon || undefined,
       };
 
-      const res = await fetch('/api/checkout', {
+      const res = await fetch(`${getRuntimeApiBase()}/api/checkout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

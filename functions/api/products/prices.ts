@@ -1,9 +1,19 @@
 import productsData from '../../../src/data/products.json';
 import wallLayoutsData from '../../../src/data/wall-studio/layouts.json';
 import prebuiltWallsData from '../../../src/data/wall-studio/prebuilt.json';
-import type { EdgePagesContext } from '../../../src/lib/edge-r2-proxy';
+import { proxyApiToBackend, type EdgePagesContext } from '../../../src/lib/edge-r2-proxy';
 
-export const onRequestGet = async (_context: EdgePagesContext): Promise<Response> => {
+export const onRequest = async (context: EdgePagesContext): Promise<Response> => {
+  const proxied = await proxyApiToBackend(context);
+  if (proxied) return proxied;
+
+  if (context.request.method !== 'GET' && context.request.method !== 'HEAD') {
+    return new Response(JSON.stringify({ success: false, error: 'Method not allowed' }), {
+      status: 405,
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    });
+  }
+
   const products: Record<string, number> = {};
   const wallLayouts: Record<string, number> = {};
 

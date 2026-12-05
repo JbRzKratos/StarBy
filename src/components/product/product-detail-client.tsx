@@ -13,6 +13,7 @@ import { SizeSelector } from './size-selector';
 import { ProductReviews } from './product-reviews';
 import { useWishlistStore } from '@/lib/stores/wishlist-store';
 import { usePrice } from '@/lib/hooks/usePrice';
+import { getRuntimeApiBase } from '@/lib/api';
 import type { ClothingDesignEntry } from '@/lib/clothing-designs/types';
 import {
   APPAREL_CONFIG,
@@ -318,7 +319,7 @@ export function ProductDetailClient({
     setNotifyLoading(true);
     setNotifyError('');
     try {
-      const res = await fetch('/api/newsletter', {
+      const res = await fetch(`${getRuntimeApiBase()}/api/newsletter`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: notifyEmail }),

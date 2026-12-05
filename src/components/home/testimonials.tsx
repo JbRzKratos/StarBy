@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import type { HomeReviewItem } from '@/lib/services/reviews-service';
+import { getRuntimeApiBase } from '@/lib/api';
 
 interface TestimonialsProps {
   initialReviews?: HomeReviewItem[];
@@ -14,7 +15,7 @@ export function Testimonials({ initialReviews = [] }: TestimonialsProps) {
   // Re-fetch on client mount to ensure instant freshness when reviews are newly posted
   useEffect(() => {
     let isMounted = true;
-    fetch('/api/reviews/home', { cache: 'no-store' })
+    fetch(`${getRuntimeApiBase()}/api/reviews/home`, { cache: 'no-store' })
       .then((res) => res.json())
       .then((data) => {
         if (isMounted && data.success && Array.isArray(data.reviews)) {

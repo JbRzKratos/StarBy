@@ -5,8 +5,75 @@ export interface EdgePagesContext {
   env: {
     ASSETS?: { fetch: (input: RequestInfo | Request) => Promise<Response> };
     PUBLIC_R2_PUBLIC_URL?: string;
+    API_URL?: string;
+    BACKEND_URL?: string;
+    PUBLIC_API_URL?: string;
   };
   params: Record<string, string | string[] | undefined>;
+}
+
+const API_CORS_HEADERS: Record<string, string> = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-cart-session',
+};
+
+export function edgeJson(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      ...API_CORS_HEADERS,
+    },
+  });
+}
+
+export async function proxyApiToBackend(context: EdgePagesContext): Promise<Response | null> {
+  const rawBase =
+    context.env.API_URL || context.env.BACKEND_URL || context.env.PUBLIC_API_URL || '';
+  const backendBase = rawBase.replace(/\/+$/, '');
+  if (!backendBase) return null;
+
+  const reqUrl = new URL(context.request.url);
+  let targetUrl: URL;
+  try {
+    targetUrl = new URL(`${reqUrl.pathname}${reqUrl.search}`, backendBase);
+  } catch {
+    return null;
+  }
+
+  // Prevent recursive self-calls if PUBLIC_API_URL points at the Pages origin itself
+  if (targetUrl.origin === reqUrl.origin) return null;
+
+  const headers = new Headers(context.request.headers);
+  headers.set('x-forwarded-host', reqUrl.host);
+  headers.set('x-forwarded-proto', reqUrl.protocol.replace(':', ''));
+  headers.delete('host');
+
+  const method = context.request.method.toUpperCase();
+  const init: RequestInit = {
+    method,
+    headers,
+    redirect: 'manual',
+  };
+  if (method !== 'GET' && method !== 'HEAD' && context.request.body) {
+    init.body = context.request.body;
+  }
+
+  try {
+    const upstreamRes = await fetch(targetUrl.toString(), init);
+    const resHeaders = new Headers(upstreamRes.headers);
+    for (const [k, v] of Object.entries(API_CORS_HEADERS)) {
+      if (!resHeaders.has(k)) resHeaders.set(k, v);
+    }
+    return new Response(upstreamRes.body, {
+      status: upstreamRes.status,
+      statusText: upstreamRes.statusText,
+      headers: resHeaders,
+    });
+  } catch {
+    return null;
+  }
 }
 
 const CORS_HEADERS: Record<string, string> = {

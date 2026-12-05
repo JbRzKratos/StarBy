@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCartStore } from '@/lib/stores/cart-store';
 import type { UploadedPdfInspection } from '@/types/magazine';
+import { getRuntimeApiBase } from '@/lib/api';
 
 export default function UploadPdfPortalPage() {
   const router = useRouter();
@@ -24,7 +25,7 @@ export default function UploadPdfPortalPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    fetch('/api/products/prices')
+    fetch(`${getRuntimeApiBase()}/api/products/prices`)
       .then((res) => res.json())
       .then((data) => {
         if (data?.variants?.['v_mag_16p']?.price) {
@@ -70,7 +71,7 @@ export default function UploadPdfPortalPage() {
 
       // 1. Direct presigned R2 upload (supports the full 50MB limit).
       try {
-        const presignRes = await fetch('/api/magazine/upload-pdf', {
+        const presignRes = await fetch(`${getRuntimeApiBase()}/api/magazine/upload-pdf`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -100,7 +101,7 @@ export default function UploadPdfPortalPage() {
       if (!printPdfUrl && file.size <= 4 * 1024 * 1024) {
         const formData = new FormData();
         formData.append('file', file);
-        const proxyRes = await fetch('/api/magazine/upload-pdf', {
+        const proxyRes = await fetch(`${getRuntimeApiBase()}/api/magazine/upload-pdf`, {
           method: 'POST',
           body: formData,
         });

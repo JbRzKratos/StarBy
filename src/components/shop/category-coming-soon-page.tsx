@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useGSAP } from '@gsap/react';
 import { gsap, ScrollTrigger } from '@/lib/gsap-config';
 import { getR2AssetUrl } from '@/lib/r2-public';
+import { getRuntimeApiBase } from '@/lib/api';
 
 export interface ComingSoonConcept {
   id: string;
@@ -595,7 +596,7 @@ export function CategoryComingSoonPage({ category }: { category: string }) {
     setErrorMsg('');
 
     try {
-      const res = await fetch('/api/newsletter', {
+      const res = await fetch(`${getRuntimeApiBase()}/api/newsletter`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),

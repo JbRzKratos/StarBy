@@ -29,6 +29,36 @@ export function ArRoomPreview({ panels, isOpen, onClose }: ArRoomPreviewProps) {
   React.useEffect(() => setMounted(true), []);
 
   React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const win = window as unknown as {
+      Tawk_API?: { hideWidget?: () => void; showWidget?: () => void };
+    };
+    if (isOpen) {
+      document.body.classList.add('ar-active');
+      try {
+        win.Tawk_API?.hideWidget?.();
+      } catch {
+        // Ignore
+      }
+    } else {
+      document.body.classList.remove('ar-active');
+      try {
+        win.Tawk_API?.showWidget?.();
+      } catch {
+        // Ignore
+      }
+    }
+    return () => {
+      document.body.classList.remove('ar-active');
+      try {
+        win.Tawk_API?.showWidget?.();
+      } catch {
+        // Ignore
+      }
+    };
+  }, [isOpen]);
+
+  React.useEffect(() => {
     if (!isOpen || !cameraActive) return;
     let stream: MediaStream | null = null;
     navigator.mediaDevices
@@ -56,8 +86,8 @@ export function ArRoomPreview({ panels, isOpen, onClose }: ArRoomPreviewProps) {
   const cols = isGrid ? Math.max(...panels.map((p) => (p.gridCol ?? 0) + 1)) : panels.length;
 
   return createPortal(
-    <div className="fixed inset-0 z-[99995] bg-black/95 flex flex-col">
-      <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-white/10 bg-[#0E0E10]">
+    <div id="xr-overlay" className="fixed inset-0 z-[99995] bg-black/95 flex flex-col">
+      <header className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-white/10 bg-[#0E0E10]">
         <div className="flex items-center gap-2 font-mono text-xs text-white">
           <Sparkles className="w-4 h-4 text-[#3B5EFF]" />
           <span className="uppercase tracking-widest font-bold">Room Wall Preview</span>
@@ -84,7 +114,7 @@ export function ArRoomPreview({ panels, isOpen, onClose }: ArRoomPreviewProps) {
             <X className="w-4 h-4" />
           </button>
         </div>
-      </div>
+      </header>
 
       <div className={`relative flex-1 overflow-hidden flex items-center justify-center p-6 ${wallBg}`}>
         {cameraActive && (
@@ -122,7 +152,7 @@ export function ArRoomPreview({ panels, isOpen, onClose }: ArRoomPreviewProps) {
         </div>
       </div>
 
-      <div className="px-6 py-4 bg-[#0E0E10] border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+      <div className="px-4 sm:px-6 py-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] bg-[#0E0E10] border-t border-white/10 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <div className="flex items-center gap-2">
           {(['concrete', 'gallery', 'charcoal'] as const).map((tone) => (
             <button

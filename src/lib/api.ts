@@ -178,7 +178,7 @@ export interface AuthUser {
 async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const sessionId = getCartSessionId();
   const token = getAuthToken();
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(`${getRuntimeApiBase()}${path}`, {
     ...init,
     headers: {
       'Content-Type': 'application/json',
