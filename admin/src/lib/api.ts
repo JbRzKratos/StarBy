@@ -48,7 +48,7 @@ export async function adminFetch<T = any>(path: string, init: RequestInit = {}):
 }
 
 export interface AdminUser {
-  id: number;
+  id: number | string;
   email: string;
   fullName: string;
   phone: string;

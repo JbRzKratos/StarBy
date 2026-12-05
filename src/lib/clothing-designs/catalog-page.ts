@@ -1,7 +1,7 @@
-import designManifest from '@/data/clothing-designs/design-manifest.json';
-import initialPlacements from '@/data/clothing-designs/custom-placements.json';
-import productsData from '@/data/products.json';
-import { getR2AssetUrl } from '@/lib/r2-public';
+import designManifest from '../../data/clothing-designs/design-manifest.json';
+import initialPlacements from '../../data/clothing-designs/custom-placements.json';
+import productsData from '../../data/products.json';
+import { getR2AssetUrl } from '../r2-public';
 import type { SavedPlacementItem } from './types';
 
 export interface CatalogArtworkOption {

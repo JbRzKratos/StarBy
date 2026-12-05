@@ -169,7 +169,7 @@ export interface CartResponse {
 }
 
 export interface AuthUser {
-  id: number;
+  id: number | string;
   email: string;
   fullName: string;
   phone: string;

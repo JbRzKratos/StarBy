@@ -8,6 +8,14 @@ export interface EdgePagesContext {
     API_URL?: string;
     BACKEND_URL?: string;
     PUBLIC_API_URL?: string;
+    SUPABASE_URL?: string;
+    PUBLIC_SUPABASE_URL?: string;
+    NEXT_PUBLIC_SUPABASE_URL?: string;
+    SUPABASE_ANON_KEY?: string;
+    PUBLIC_SUPABASE_ANON_KEY?: string;
+    NEXT_PUBLIC_SUPABASE_ANON_KEY?: string;
+    SUPABASE_SERVICE_ROLE_KEY?: string;
+    SUPERADMIN_EMAILS?: string;
   };
   params: Record<string, string | string[] | undefined>;
 }

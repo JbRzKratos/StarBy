@@ -10,6 +10,7 @@ import {
   proxyApiToBackend,
   type EdgePagesContext,
 } from '../../src/lib/edge-r2-proxy';
+import { handleEdgeSupabaseAuth } from '../../src/lib/edge-supabase-auth';
 
 export const onRequest = async (context: EdgePagesContext): Promise<Response> => {
   if (context.request.method === 'OPTIONS') {
@@ -27,10 +28,13 @@ export const onRequest = async (context: EdgePagesContext): Promise<Response> =>
   const proxied = await proxyApiToBackend(context);
   if (proxied) return proxied;
 
-  // Standalone Cloudflare Pages edge fallback for read-only storefront endpoints.
+  // Standalone Cloudflare Pages edge fallback for Supabase Auth and read-only storefront endpoints.
   const url = new URL(context.request.url);
   const path = url.pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '');
   const method = context.request.method.toUpperCase();
+
+  const authResponse = await handleEdgeSupabaseAuth(context, path, method);
+  if (authResponse) return authResponse;
 
   if (method === 'GET' || method === 'HEAD') {
     if (path === 'health') {
