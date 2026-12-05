@@ -273,7 +273,7 @@ export function OrdersPage() {
                         <td className="px-4 py-4">
                           <AdminBadge
                             variant={o.paymentStatus === 'paid' ? 'paid' : 'pending'}
-                            label={`${o.paymentStatus} · ${o.paymentProvider || 'Cashfree'}`}
+                            label={`${o.paymentStatus} · ${o.paymentProvider || 'Razorpay'}`}
                           />
                         </td>
                         <td className="px-4 py-4 text-right font-bold text-white">

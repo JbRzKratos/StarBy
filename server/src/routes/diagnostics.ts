@@ -2,8 +2,12 @@ import { Hono } from 'hono';
 import { sql } from 'drizzle-orm';
 import { db } from '../db';
 import { products, users } from '../db/schema';
-import { isR2Configured, listR2Objects } from '../services/r2';
+import { getR2PublicUrl, isR2Configured, listR2Objects } from '../services/r2';
 import { getEmailConfigStatus } from '../services/email';
+import { getRazorpayCredentials } from '../services/razorpay';
+import { isSupabaseConfigured } from '../services/supabase';
+import { appConfig } from '../config/env';
+import { getPostgresSql } from '../db';
 
 export const diagnosticsRouter = new Hono();
 
@@ -22,16 +26,20 @@ diagnosticsRouter.get('/', async (c) => {
   }
 
   const emailConfig = getEmailConfigStatus();
+  const rzpConfig = getRazorpayCredentials();
   const envCheck = {
-    R2_ACCOUNT_ID: Boolean(process.env.R2_ACCOUNT_ID),
-    R2_ACCESS_KEY_ID: Boolean(process.env.R2_ACCESS_KEY_ID),
-    R2_SECRET_ACCESS_KEY: Boolean(process.env.R2_SECRET_ACCESS_KEY),
-    R2_BUCKET_NAME: process.env.R2_BUCKET_NAME || 'not_set',
-    PUBLIC_R2_PUBLIC_URL:
-      process.env.PUBLIC_R2_PUBLIC_URL || process.env.NEXT_PUBLIC_R2_PUBLIC_URL || 'not_set',
+    R2_ACCOUNT_ID: Boolean(appConfig.r2.accountId),
+    R2_ACCESS_KEY_ID: Boolean(appConfig.r2.accessKeyId),
+    R2_SECRET_ACCESS_KEY: Boolean(appConfig.r2.secretAccessKey),
+    R2_BUCKET_NAME: appConfig.r2.bucketName || 'not_set',
+    R2_PUBLIC_URL: getR2PublicUrl('').replace(/\/+$/, ''),
     RESEND_API_KEY: emailConfig.hasApiKey,
     EMAIL_FROM: emailConfig.fromEmail,
-    PUBLIC_SITE_URL: process.env.PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || 'not_set',
+    SITE_URL: appConfig.siteUrl,
+    SUPABASE_AUTH: isSupabaseConfigured(),
+    SUPABASE_POSTGRES: Boolean(getPostgresSql()),
+    RAZORPAY_CONFIGURED: rzpConfig.configured,
+    TAWKTO_CONFIGURED: Boolean(appConfig.support.tawktoPropertyId),
   };
 
   let dbStatus = 'untested';

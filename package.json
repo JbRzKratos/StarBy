@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "@astrojs/react": "latest",
-    "@cashfreepayments/cashfree-js": "^1.0.7",
     "@gravity-ui/icons": "^2.24.1",
     "@gsap/react": "^2.1.2",
     "@tailwindcss/vite": "latest",

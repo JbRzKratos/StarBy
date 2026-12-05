@@ -1,8 +1,12 @@
 import { eq } from 'drizzle-orm';
-import { db } from '../db';
+import { db, getPostgresSql } from '../db';
 import { orderItems, orders, type ShippingAddressJson } from '../db/schema';
 import { clearCart, getCartWithItems } from './cart';
-import { createCashfreeOrder, fetchCashfreeOrderStatus } from './cashfree';
+import {
+  createRazorpayOrder,
+  fetchRazorpayOrderStatus,
+  verifyRazorpayPaymentSignature,
+} from './razorpay';
 
 function generatePublicOrderId() {
   const year = new Date().getFullYear();
@@ -26,9 +30,9 @@ export function calculateCouponDiscount(couponCode: string | undefined, subtotal
 export interface CheckoutInput {
   sessionId: string;
   userId?: number | null;
+  supabaseUserId?: string | null;
   customer: ShippingAddressJson;
   couponCode?: string;
-  returnUrlBase: string;
 }
 
 export async function initiateCheckout(input: CheckoutInput) {
@@ -61,7 +65,7 @@ export async function initiateCheckout(input: CheckoutInput) {
       shippingFee: cart.shippingFee,
       total: finalTotal,
       currency: 'INR',
-      paymentProvider: 'cashfree',
+      paymentProvider: 'razorpay',
       paymentStatus: 'pending',
       orderStatus: 'pending_payment',
     })
@@ -84,49 +88,92 @@ export async function initiateCheckout(input: CheckoutInput) {
     })),
   );
 
-  const returnUrl = `${input.returnUrlBase.replace(/\/+$/, '')}/payment/status?order_id=${encodeURIComponent(publicOrderId)}`;
-
-  const cfOrder = await createCashfreeOrder({
-    order_id: publicOrderId,
-    order_amount: finalTotal,
-    order_currency: 'INR',
-    customer_details: {
-      customer_id: input.sessionId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'guest',
-      customer_name: input.customer.name,
-      customer_email: input.customer.email,
-      customer_phone: input.customer.phone,
+  const rzpOrder = await createRazorpayOrder({
+    amountInInr: finalTotal,
+    currency: 'INR',
+    receipt: publicOrderId,
+    notes: {
+      publicOrderId,
+      customerEmail: input.customer.email,
+      customerName: input.customer.name,
     },
-    order_meta: {
-      return_url: returnUrl,
-    },
-    order_note: `Fregoro Studios Order ${publicOrderId}`,
   });
 
   await db
     .update(orders)
     .set({
-      cfOrderId: cfOrder.cf_order_id,
-      paymentSessionId: cfOrder.payment_session_id,
+      cfOrderId: rzpOrder.id,
+      paymentSessionId: rzpOrder.id,
       updatedAt: new Date(),
     })
     .where(eq(orders.id, createdOrder.id));
 
+  // Mirror to Supabase Postgres when DATABASE_URL is configured
+  const sql = getPostgresSql();
+  if (sql) {
+    try {
+      const pgOrderId = `ord_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+      await sql`
+        INSERT INTO public."Order" (
+          id, "userId", total, status, "paymentStatus", "shippingAddress",
+          "couponCode", discount, "shippingMethod", currency,
+          "paymentGatewayOrderId", "paymentProvider", "publicOrderId",
+          "shippingFee", subtotal, tax, "createdAt", "updatedAt"
+        ) VALUES (
+          ${pgOrderId}, ${input.supabaseUserId || null}, ${finalTotal},
+          'pending_payment', 'pending', ${JSON.stringify(input.customer)}::jsonb,
+          ${appliedCoupon}, ${discount}, 'standard', 'INR',
+          ${rzpOrder.id}, 'razorpay', ${publicOrderId},
+          ${cart.shippingFee}, ${cart.subtotal}, 0, NOW(), NOW()
+        )
+      `;
+      for (const item of cart.items) {
+        const pgItemId = `oi_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+        await sql`
+          INSERT INTO public."OrderItem" (
+            id, "orderId", "productId", "variantId", quantity, price, size,
+            customization, "productNameSnapshot", "skuSnapshot", "totalPrice", "unitPrice", "createdAt"
+          ) VALUES (
+            ${pgItemId}, ${pgOrderId}, ${item.productId}, ${item.variantId || null},
+            ${item.quantity}, ${item.unitPrice}, ${item.size || 'Standard'},
+            ${JSON.stringify(item.customization || {})}::jsonb,
+            ${item.productName}, ${item.variantName || null},
+            ${item.unitPrice * item.quantity}, ${item.unitPrice}, NOW()
+          )
+        `;
+      }
+    } catch (err) {
+      console.warn('[Order] Supabase Postgres order sync skipped:', err);
+    }
+  }
+
   return {
     publicOrderId,
+    razorpayOrderId: rzpOrder.id,
+    razorpayKeyId: rzpOrder.keyId,
+    amount: rzpOrder.amount,
     total: finalTotal,
     discount,
-    currency: 'INR',
-    paymentSessionId: cfOrder.payment_session_id,
-    cfOrderId: cfOrder.cf_order_id,
-    environment: cfOrder.environment,
+    currency: rzpOrder.currency,
+    mode: rzpOrder.mode,
+    customer: {
+      name: input.customer.name,
+      email: input.customer.email,
+      contact: input.customer.phone,
+    },
   };
 }
 
-export async function verifyAndFinalizePayment(publicOrderId: string) {
+export async function verifyAndFinalizePayment(params: {
+  orderId: string;
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+  razorpaySignature?: string;
+}) {
   const existing = await db
     .select()
     .from(orders)
-    .where(eq(orders.publicOrderId, publicOrderId))
+    .where(eq(orders.publicOrderId, params.orderId))
     .limit(1);
 
   const order = existing[0];
@@ -135,39 +182,69 @@ export async function verifyAndFinalizePayment(publicOrderId: string) {
   }
 
   if (order.paymentStatus === 'paid') {
-    const items = await db
-      .select()
-      .from(orderItems)
-      .where(eq(orderItems.orderId, order.id));
+    const items = await db.select().from(orderItems).where(eq(orderItems.orderId, order.id));
     return { order, items };
   }
 
-  const cfStatus = await fetchCashfreeOrderStatus(publicOrderId);
+  let isPaid = false;
+  let isFailed = false;
+  let resolvedPaymentId: string | null = params.razorpayPaymentId || null;
 
-  const isPaid = cfStatus.order_status === 'PAID';
-  const isFailed =
-    cfStatus.order_status === 'EXPIRED' || cfStatus.order_status === 'TERMINATED';
+  if (params.razorpayOrderId && params.razorpayPaymentId && params.razorpaySignature) {
+    const validSig = verifyRazorpayPaymentSignature({
+      razorpayOrderId: params.razorpayOrderId,
+      razorpayPaymentId: params.razorpayPaymentId,
+      razorpaySignature: params.razorpaySignature,
+    });
+    if (!validSig) {
+      throw new Error('Invalid Razorpay payment signature.');
+    }
+    isPaid = true;
+  } else {
+    const gatewayOrderId = params.razorpayOrderId || order.cfOrderId || '';
+    if (gatewayOrderId) {
+      const rzpStatus = await fetchRazorpayOrderStatus(gatewayOrderId);
+      isPaid = rzpStatus.status === 'paid';
+      isFailed = rzpStatus.status === 'failed' || rzpStatus.status === 'expired';
+      if (rzpStatus.paymentId) resolvedPaymentId = rzpStatus.paymentId;
+    }
+  }
+
+  const nextPaymentStatus = isPaid ? 'paid' : isFailed ? 'failed' : 'pending';
+  const nextOrderStatus = isPaid ? 'placed' : isFailed ? 'cancelled' : 'pending_payment';
 
   const [updated] = await db
     .update(orders)
     .set({
-      paymentStatus: isPaid ? 'paid' : isFailed ? 'failed' : 'pending',
-      orderStatus: isPaid ? 'placed' : isFailed ? 'cancelled' : 'pending_payment',
-      cfPaymentId: cfStatus.cf_payment_id ?? order.cfPaymentId,
+      paymentStatus: nextPaymentStatus,
+      orderStatus: nextOrderStatus,
+      cfPaymentId: resolvedPaymentId ?? order.cfPaymentId,
       updatedAt: new Date(),
     })
     .where(eq(orders.id, order.id))
     .returning();
 
+  const sql = getPostgresSql();
+  if (sql) {
+    try {
+      await sql`
+        UPDATE public."Order"
+        SET "paymentStatus" = ${nextPaymentStatus},
+            status = ${nextOrderStatus},
+            "paymentGatewayPaymentId" = COALESCE(${resolvedPaymentId}, "paymentGatewayPaymentId"),
+            "updatedAt" = NOW()
+        WHERE "publicOrderId" = ${order.publicOrderId}
+      `;
+    } catch (err) {
+      console.warn('[Order] Supabase Postgres payment update skipped:', err);
+    }
+  }
+
   if (isPaid) {
     await clearCart(order.sessionId);
   }
 
-  const items = await db
-    .select()
-    .from(orderItems)
-    .where(eq(orderItems.orderId, order.id));
-
+  const items = await db.select().from(orderItems).where(eq(orderItems.orderId, order.id));
   return { order: updated, items };
 }
 
@@ -178,12 +255,58 @@ export async function getOrderByPublicId(publicOrderId: string) {
     .where(eq(orders.publicOrderId, publicOrderId))
     .limit(1);
 
-  if (!existing[0]) return null;
+  if (existing[0]) {
+    const items = await db.select().from(orderItems).where(eq(orderItems.orderId, existing[0].id));
+    return { order: existing[0], items };
+  }
 
-  const items = await db
-    .select()
-    .from(orderItems)
-    .where(eq(orderItems.orderId, existing[0].id));
+  const sql = getPostgresSql();
+  if (!sql) return null;
 
-  return { order: existing[0], items };
+  const pgRows = await sql`
+    SELECT * FROM public."Order" WHERE "publicOrderId" = ${publicOrderId} LIMIT 1
+  `;
+  const pgOrder = pgRows[0];
+  if (!pgOrder) return null;
+
+  const pgItems = await sql`
+    SELECT * FROM public."OrderItem" WHERE "orderId" = ${pgOrder.id}
+  `;
+  const addr = (pgOrder.shippingAddress || {}) as ShippingAddressJson;
+  return {
+    order: {
+      id: String(pgOrder.id),
+      publicOrderId: String(pgOrder.publicOrderId),
+      customerName: addr.name || 'Customer',
+      customerEmail: addr.email || '',
+      customerPhone: addr.phone || '',
+      shippingAddress: addr,
+      couponCode: pgOrder.couponCode || null,
+      discount: Number(pgOrder.discount || 0),
+      subtotal: Number(pgOrder.subtotal || 0),
+      shippingFee: Number(pgOrder.shippingFee || 0),
+      total: Number(pgOrder.total || 0),
+      currency: String(pgOrder.currency || 'INR'),
+      paymentProvider: String(pgOrder.paymentProvider || 'razorpay'),
+      paymentStatus: String(pgOrder.paymentStatus || 'pending'),
+      orderStatus: String(pgOrder.status || 'placed'),
+      shippingMethod: String(pgOrder.shippingMethod || 'standard'),
+      carrier: pgOrder.carrier || null,
+      trackingNumber: pgOrder.trackingNumber || null,
+      trackingUrl: pgOrder.trackingUrl || null,
+      tax: Number(pgOrder.tax || 0),
+      createdAt: pgOrder.createdAt,
+    },
+    items: pgItems.map((it) => ({
+      id: String(it.id),
+      productId: String(it.productId || ''),
+      productName: String(it.productNameSnapshot || 'Product'),
+      variantName: String(it.skuSnapshot || ''),
+      size: String(it.size || 'Standard'),
+      unitPrice: Number(it.unitPrice ?? it.price ?? 0),
+      quantity: Number(it.quantity || 1),
+      totalPrice: Number(it.totalPrice ?? it.price ?? 0),
+      customization: it.customization || null,
+    })),
+  };
 }

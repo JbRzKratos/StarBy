@@ -121,7 +121,7 @@ export const orders = pgTable('orders', {
   shippingFee: integer('shipping_fee').default(0).notNull(),
   total: integer('total').notNull(),
   currency: text('currency').default('INR').notNull(),
-  paymentProvider: text('payment_provider').default('cashfree').notNull(),
+  paymentProvider: text('payment_provider').default('razorpay').notNull(),
   paymentStatus: text('payment_status').default('pending').notNull(),
   orderStatus: text('order_status').default('pending_payment').notNull(),
   shippingMethod: text('shipping_method').default('standard').notNull(),

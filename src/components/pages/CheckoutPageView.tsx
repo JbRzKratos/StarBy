@@ -6,7 +6,8 @@ import { useCartStore } from '@/lib/stores/cart-store';
 import { usePrice } from '@/lib/hooks/usePrice';
 import { products } from '@/data/products';
 import { createClient } from '@/lib/supabase/client';
-import { getRuntimeApiBase } from '@/lib/api';
+import { getRuntimeApiBase, getAuthToken } from '@/lib/api';
+import { openRazorpayCheckout } from '@/lib/razorpay-client';
 
 type Step = 'shipping' | 'payment' | 'review';
 
@@ -182,13 +183,17 @@ export default function CheckoutPage() {
           country: 'India',
           phone: shippingAddress.phone || undefined,
         },
-        paymentMethod: 'cashfree',
+        paymentMethod: 'razorpay',
         couponCode: appliedCoupon || undefined,
       };
 
+      const token = getAuthToken();
       const res = await fetch(`${getRuntimeApiBase()}/api/checkout`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify(payload),
       });
 
@@ -196,10 +201,13 @@ export default function CheckoutPage() {
         success: boolean;
         message?: string;
         errors?: Record<string, string[]>;
-        cashfreeOrderId?: string;
         orderId?: string;
-        paymentSessionId?: string;
-        cashfreeEnvironment?: string;
+        publicOrderId?: string;
+        razorpayOrderId?: string;
+        razorpayKeyId?: string;
+        amount?: number;
+        currency?: string;
+        customer?: { name?: string; email?: string; contact?: string };
       };
 
       try {
@@ -227,43 +235,64 @@ export default function CheckoutPage() {
         return;
       }
 
-      if (!data.paymentSessionId) {
-        setCheckoutError('Payment session could not be initialized. Please try again.');
+      const targetOrderId = data.publicOrderId || data.orderId || '';
+      if (!data.razorpayOrderId || !data.razorpayKeyId || !targetOrderId) {
+        setCheckoutError('Razorpay payment session could not be initialized. Please try again.');
         setLoading(false);
         submittingRef.current = false;
         return;
       }
 
-      // Cashfree PG v3 Hosted Checkout:
-      // Cashfree's official checkout endpoint receives payment_session_id via HTTP POST.
-      // This immediately opens Cashfree's secure payment gateway with full support for:
-      // UPI (Google Pay, PhonePe, Paytm, QR code), Cards, Net Banking, and Wallets.
-      // Completely avoids third-party script injection failures, ad-blocker stalls, and mobile iframe issues.
-      const checkoutUrl =
-        data.cashfreeEnvironment === 'production'
-          ? 'https://api.cashfree.com/pg/view/sessions/checkout'
-          : 'https://sandbox.cashfree.com/pg/view/sessions/checkout';
-
-      const form = document.createElement('form');
-      form.method = 'POST';
-      form.action = checkoutUrl;
-      form.target = '_self';
-      form.style.display = 'none';
-
-      const sessionInput = document.createElement('input');
-      sessionInput.type = 'hidden';
-      sessionInput.name = 'payment_session_id';
-      sessionInput.value = data.paymentSessionId;
-      form.appendChild(sessionInput);
-
-      document.body.appendChild(form);
-      form.submit();
-
-      // Safety timeout: if browser fails to unload within 10 seconds, reset loading state
-      setTimeout(() => {
-        setLoading(false);
-        submittingRef.current = false;
-      }, 10000);
+      await openRazorpayCheckout({
+        key: data.razorpayKeyId,
+        amount: data.amount || Math.max(100, Math.round(finalTotal * 100)),
+        currency: data.currency || 'INR',
+        name: 'Fregoro Studios',
+        description: `Order ${targetOrderId}`,
+        order_id: data.razorpayOrderId,
+        prefill: {
+          name: data.customer?.name || fullName,
+          email: data.customer?.email || shippingAddress.email,
+          contact: data.customer?.contact || shippingAddress.phone,
+        },
+        onSuccess: async (paymentResponse) => {
+          try {
+            const verifyRes = await fetch(`${getRuntimeApiBase()}/api/verify-payment`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                orderId: targetOrderId,
+                razorpay_order_id: paymentResponse.razorpay_order_id,
+                razorpay_payment_id: paymentResponse.razorpay_payment_id,
+                razorpay_signature: paymentResponse.razorpay_signature,
+              }),
+            });
+            const verifyData = (await verifyRes.json().catch(() => ({}))) as {
+              success?: boolean;
+              status?: string;
+            };
+            const qs = new URLSearchParams({
+              order_id: targetOrderId,
+              razorpay_order_id: paymentResponse.razorpay_order_id,
+              razorpay_payment_id: paymentResponse.razorpay_payment_id,
+              razorpay_signature: paymentResponse.razorpay_signature,
+              ...(verifyData.status ? { payment_status: verifyData.status } : {}),
+            });
+            window.location.href = `/payment/status?${qs.toString()}`;
+          } catch {
+            window.location.href = `/payment/status?order_id=${encodeURIComponent(targetOrderId)}`;
+          }
+        },
+        onFailed: (reason) => {
+          setCheckoutError(reason || 'Payment failed. Your cart is kept intact.');
+          setLoading(false);
+          submittingRef.current = false;
+        },
+        onDismiss: () => {
+          setLoading(false);
+          submittingRef.current = false;
+        },
+      });
     } catch (err) {
       console.error('Checkout execution error:', err);
       const msg = err instanceof Error ? err.message : 'Unknown error';
@@ -486,7 +515,7 @@ export default function CheckoutPage() {
                         Online Payment (UPI, Credit/Debit Cards, Netbanking, Wallets)
                       </span>
                       <span className="font-mono text-caption text-pearl block mt-0.5">
-                        Secured via Cashfree Payments
+                        Secured via Razorpay Payments
                       </span>
                     </div>
                   </div>
@@ -521,7 +550,7 @@ export default function CheckoutPage() {
                     {shippingAddress.state} {shippingAddress.pinCode}
                   </p>
                   <p>
-                    <strong>Payment Method:</strong> Online Payment (Cashfree)
+                    <strong>Payment Method:</strong> Online Payment (Razorpay)
                   </p>
                   <p>
                     <strong>Items ({cartItems.length}):</strong>

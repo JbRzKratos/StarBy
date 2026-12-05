@@ -1,0 +1,51 @@
+import { Hono } from 'hono';
+import { appConfig } from '../config/env';
+import { getPostgresSql } from '../db';
+import { getRazorpayCredentials } from '../services/razorpay';
+
+export const publicConfigRouter = new Hono();
+
+/**
+ * Exposes non-secret storefront configuration resolved entirely on the backend
+ * so the Astro site and Admin SPA only require the backend API URL.
+ */
+publicConfigRouter.get('/public', async (c) => {
+  const rzp = getRazorpayCredentials();
+  let storeName = 'Fregoro Studios';
+  let contactEmail = appConfig.email.contactEmail;
+
+  const sql = getPostgresSql();
+  if (sql) {
+    try {
+      const rows = await sql`
+        SELECT "storeName", "contactEmail"
+        FROM public."StoreSettings"
+        WHERE id = 'singleton'
+        LIMIT 1
+      `;
+      if (rows[0]) {
+        if (typeof rows[0].storeName === 'string' && rows[0].storeName.trim()) {
+          storeName = rows[0].storeName.trim();
+        }
+        if (typeof rows[0].contactEmail === 'string' && rows[0].contactEmail.trim()) {
+          contactEmail = rows[0].contactEmail.trim();
+        }
+      }
+    } catch {
+      // Fallback safely to env defaults when DB is offline
+    }
+  }
+
+  return c.json({
+    ok: true,
+    siteUrl: appConfig.siteUrl,
+    r2PublicUrl: appConfig.r2.publicUrl,
+    whatsappNumber: appConfig.support.whatsappNumber,
+    tawktoPropertyId: appConfig.support.tawktoPropertyId,
+    tawktoWidgetId: appConfig.support.tawktoWidgetId,
+    razorpayKeyId: rzp.configured ? rzp.keyId : '',
+    razorpayConfigured: rzp.configured,
+    storeName,
+    contactEmail,
+  });
+});

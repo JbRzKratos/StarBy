@@ -1,9 +1,7 @@
 import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
 import { z } from 'zod';
-import { eq } from 'drizzle-orm';
-import { db } from '../db';
-import { sessions } from '../db/schema';
+import { getActorFromRequest } from '../middleware/auth';
 import { addItemToCart, getCartWithItems } from '../services/cart';
 import {
   getOrderByPublicId,
@@ -27,7 +25,6 @@ const addressShape = z.object({
 const checkoutSchema = z.object({
   sessionId: z.string().min(1).optional(),
   couponCode: z.string().optional(),
-  returnUrlBase: z.string().url().optional(),
   customer: addressShape.optional(),
   address: addressShape.optional(),
   items: z
@@ -51,24 +48,9 @@ checkoutRouter.post('/checkout', zValidator('json', checkoutSchema), async (c) =
     return c.json({ ok: false, success: false, message: 'Customer shipping address is required' }, 400);
   }
 
-  const sessionId =
-    body.sessionId || c.req.header('x-cart-session') || 'guest-default';
+  const sessionId = body.sessionId || c.req.header('x-cart-session') || 'guest-default';
+  const actor = await getActorFromRequest(c.req.header('authorization'));
 
-  const authHeader = c.req.header('authorization');
-  let userId: number | null = null;
-  if (authHeader?.startsWith('Bearer ')) {
-    const token = authHeader.slice(7).trim();
-    const found = await db
-      .select()
-      .from(sessions)
-      .where(eq(sessions.token, token))
-      .limit(1);
-    if (found[0] && found[0].expiresAt > new Date()) {
-      userId = found[0].userId;
-    }
-  }
-
-  // If caller posted direct items (e.g. Zustand cart on main's CheckoutView) and DB cart is empty, seed DB cart
   if (Array.isArray(body.items) && body.items.length > 0) {
     const existingCart = await getCartWithItems(sessionId);
     if (!existingCart.items.length) {
@@ -90,44 +72,48 @@ checkoutRouter.post('/checkout', zValidator('json', checkoutSchema), async (c) =
     }
   }
 
-  const returnUrlBase =
-    body.returnUrlBase ||
-    c.req.header('origin') ||
-    process.env.PUBLIC_SITE_URL ||
-    'http://localhost:4321';
-
   try {
     const result = await initiateCheckout({
       sessionId,
-      userId,
+      userId: actor?.id ?? null,
+      supabaseUserId: actor?.supabaseId ?? null,
       couponCode: body.couponCode,
       customer,
-      returnUrlBase,
     });
     return c.json(
       {
         ok: true,
         success: true,
         orderId: result.publicOrderId,
-        cashfreeOrderId: result.publicOrderId,
-        cashfreeEnvironment: result.environment,
         ...result,
       },
       201,
     );
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Checkout failed';
-    return c.json({ ok: false, success: false, message, error: message }, 400);
+    const status = /not configured/i.test(message) ? 503 : 400;
+    return c.json({ ok: false, success: false, message, error: message }, status);
   }
 });
 
 const verifySchema = z.object({
-  orderId: z.string().min(1).optional(),
-  cashfreeOrderId: z.string().min(1).optional(),
+  orderId: z.string().min(1),
+  razorpay_order_id: z.string().optional(),
+  razorpay_payment_id: z.string().optional(),
+  razorpay_signature: z.string().optional(),
+  razorpayOrderId: z.string().optional(),
+  razorpayPaymentId: z.string().optional(),
+  razorpaySignature: z.string().optional(),
 });
 
-async function handleVerify(orderIdRaw: string) {
-  const result = await verifyAndFinalizePayment(orderIdRaw);
+async function handleVerify(payload: z.infer<typeof verifySchema>) {
+  const result = await verifyAndFinalizePayment({
+    orderId: payload.orderId,
+    razorpayOrderId: payload.razorpay_order_id || payload.razorpayOrderId,
+    razorpayPaymentId: payload.razorpay_payment_id || payload.razorpayPaymentId,
+    razorpaySignature: payload.razorpay_signature || payload.razorpaySignature,
+  });
+
   return {
     ok: true,
     success: true,
@@ -139,37 +125,23 @@ async function handleVerify(orderIdRaw: string) {
   };
 }
 
-checkoutRouter.post(
-  '/payments/verify',
-  zValidator('json', verifySchema),
-  async (c) => {
-    const body = c.req.valid('json');
-    const id = body.orderId || body.cashfreeOrderId;
-    if (!id) return c.json({ ok: false, success: false, message: 'orderId required' }, 400);
-    try {
-      return c.json(await handleVerify(id));
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Payment verification failed';
-      return c.json({ ok: false, success: false, status: 'failed', message, error: message }, 400);
-    }
-  },
-);
+checkoutRouter.post('/payments/verify', zValidator('json', verifySchema), async (c) => {
+  try {
+    return c.json(await handleVerify(c.req.valid('json')));
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Payment verification failed';
+    return c.json({ ok: false, success: false, status: 'failed', message, error: message }, 400);
+  }
+});
 
-checkoutRouter.post(
-  '/verify-payment',
-  zValidator('json', verifySchema),
-  async (c) => {
-    const body = c.req.valid('json');
-    const id = body.cashfreeOrderId || body.orderId;
-    if (!id) return c.json({ ok: false, success: false, message: 'cashfreeOrderId required' }, 400);
-    try {
-      return c.json(await handleVerify(id));
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Payment verification failed';
-      return c.json({ ok: false, success: false, status: 'failed', message, error: message }, 400);
-    }
-  },
-);
+checkoutRouter.post('/verify-payment', zValidator('json', verifySchema), async (c) => {
+  try {
+    return c.json(await handleVerify(c.req.valid('json')));
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Payment verification failed';
+    return c.json({ ok: false, success: false, status: 'failed', message, error: message }, 400);
+  }
+});
 
 checkoutRouter.post('/track', async (c) => {
   const body = await c.req.json().catch(() => ({}));

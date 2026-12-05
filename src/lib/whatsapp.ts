@@ -1,6 +1,7 @@
+import { getCachedPublicConfig } from './public-config';
+
 export function getWhatsappNumber(): string {
-  const raw = (import.meta.env.PUBLIC_WHATSAPP_NUMBER as string | undefined)?.replace(/[^0-9]/g, '');
-  return raw || '918680991921';
+  return getCachedPublicConfig().whatsappNumber || '918680991921';
 }
 
 export function getWhatsappLink(message: string): string {

@@ -1,8 +1,10 @@
 import { Hono } from 'hono';
 import crypto from 'node:crypto';
 import { eq } from 'drizzle-orm';
-import { db } from '../db';
-import { emailEvents } from '../db/schema';
+import { appConfig } from '../config/env';
+import { db, getPostgresSql } from '../db';
+import { emailEvents, orders } from '../db/schema';
+import { verifyRazorpayWebhookSignature } from '../services/razorpay';
 
 export const webhooksRouter = new Hono();
 
@@ -35,13 +37,75 @@ function verifySvixSignature(
   }
 }
 
+webhooksRouter.post('/razorpay', async (c) => {
+  const rawBody = await c.req.text();
+  const signature = c.req.header('x-razorpay-signature') || '';
+
+  if (appConfig.razorpay.webhookSecret && !verifyRazorpayWebhookSignature(rawBody, signature)) {
+    return c.json({ ok: false, error: 'Invalid Razorpay webhook signature' }, 401);
+  }
+
+  let event: {
+    event?: string;
+    payload?: {
+      payment?: { entity?: { id?: string; order_id?: string; status?: string } };
+      order?: { entity?: { id?: string; receipt?: string; status?: string } };
+    };
+  };
+  try {
+    event = JSON.parse(rawBody);
+  } catch {
+    return c.json({ ok: false, error: 'Invalid JSON payload' }, 400);
+  }
+
+  const eventType = String(event.event || '');
+  const paymentEntity = event.payload?.payment?.entity;
+  const orderEntity = event.payload?.order?.entity;
+  const gatewayOrderId = paymentEntity?.order_id || orderEntity?.id || '';
+  const paymentId = paymentEntity?.id || null;
+
+  if (gatewayOrderId) {
+    const isPaid = eventType === 'payment.captured' || eventType === 'order.paid';
+    const isFailed = eventType === 'payment.failed';
+
+    if (isPaid || isFailed) {
+      const paymentStatus = isPaid ? 'paid' : 'failed';
+      const orderStatus = isPaid ? 'placed' : 'cancelled';
+
+      await db
+        .update(orders)
+        .set({
+          paymentStatus,
+          orderStatus,
+          ...(paymentId ? { cfPaymentId: paymentId } : {}),
+          updatedAt: new Date(),
+        })
+        .where(eq(orders.cfOrderId, gatewayOrderId));
+
+      const sql = getPostgresSql();
+      if (sql) {
+        await sql`
+          UPDATE public."Order"
+          SET "paymentStatus" = ${paymentStatus},
+              status = ${orderStatus},
+              "paymentGatewayPaymentId" = COALESCE(${paymentId}, "paymentGatewayPaymentId"),
+              "updatedAt" = NOW()
+          WHERE "paymentGatewayOrderId" = ${gatewayOrderId}
+        `.catch(() => {});
+      }
+    }
+  }
+
+  return c.json({ received: true });
+});
+
 webhooksRouter.post('/resend', async (c) => {
   try {
     const rawBody = await c.req.text();
     const svixId = c.req.header('svix-id') || '';
     const svixTimestamp = c.req.header('svix-timestamp') || '';
     const svixSignature = c.req.header('svix-signature') || '';
-    const webhookSecret = process.env.RESEND_WEBHOOK_SECRET;
+    const webhookSecret = appConfig.email.resendWebhookSecret;
 
     if (webhookSecret) {
       if (!svixId || !svixTimestamp || !svixSignature) {
@@ -117,6 +181,17 @@ webhooksRouter.post('/resend', async (c) => {
               updatedAt: new Date(),
             })
             .where(eq(emailEvents.id, found[0].id));
+        }
+
+        const sql = getPostgresSql();
+        if (sql) {
+          await sql`
+            UPDATE public."EmailEvent"
+            SET status = ${mappedStatus},
+                error = COALESCE(${errorReason}, error),
+                "updatedAt" = NOW()
+            WHERE "providerMessageId" = ${emailId}
+          `.catch(() => {});
         }
       }
     }

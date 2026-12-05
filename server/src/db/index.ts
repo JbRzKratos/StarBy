@@ -1,26 +1,61 @@
 import { PGlite } from '@electric-sql/pglite';
 import { drizzle } from 'drizzle-orm/pglite';
+import postgres from 'postgres';
 import * as schema from './schema';
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, unlinkSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { sql } from 'drizzle-orm';
+import { appConfig } from '../config/env';
 import categoriesSeed from '../../../src/data/categories.json';
 import productsSeed from '../../../src/data/products.json';
 import wallLayoutsSeed from '../../../src/data/wall-studio/layouts.json';
 
+export type PostgresSql = ReturnType<typeof postgres>;
+let pgSql: PostgresSql | null = null;
+
+/**
+ * Returns the shared Supabase Postgres pool when `DATABASE_URL` is configured,
+ * or `null` when running offline with local PGlite only.
+ */
+export function getPostgresSql(): PostgresSql | null {
+  if (!appConfig.databaseUrl) return null;
+  if (!pgSql) {
+    pgSql = postgres(appConfig.databaseUrl, {
+      prepare: false,
+      ssl: 'require',
+      max: 10,
+      idle_timeout: 20,
+      connect_timeout: 10,
+    });
+  }
+  return pgSql;
+}
+
 const dataDir = resolve(process.cwd(), 'data', 'pglite');
 mkdirSync(dataDir, { recursive: true });
+const stalePidFile = resolve(dataDir, 'postmaster.pid');
+if (existsSync(stalePidFile)) {
+  try {
+    unlinkSync(stalePidFile);
+  } catch {
+    // Ignore if locked by active local process
+  }
+}
 
 export const client = new PGlite(dataDir);
 export const db = drizzle(client, { schema });
 
 let initialized = false;
+let initPromise: Promise<void> | null = null;
 
 /**
  * Ensures all PGlite tables exist on startup without requiring manual migration steps.
  */
 export async function ensureDatabaseReady() {
   if (initialized) return;
+  if (initPromise) return initPromise;
+  initPromise = (async () => {
+    try {
 
   await client.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -530,8 +565,13 @@ export async function ensureDatabaseReady() {
     );
   `);
 
-  await seedInitialAdminData();
-  initialized = true;
+      await seedInitialAdminData();
+      initialized = true;
+    } finally {
+      initPromise = null;
+    }
+  })();
+  return initPromise;
 }
 
 async function seedInitialAdminData() {

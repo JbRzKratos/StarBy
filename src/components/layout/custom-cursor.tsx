@@ -554,7 +554,7 @@ export function CustomCursor() {
 
       try {
         // Accessing contentDocument on cross-origin iframes (e.g. Tawk.to,
-        // Cashfree) throws SecurityError. If it is already complete we can
+        // Razorpay) throws SecurityError. If it is already complete we can
         // attach immediately; the load listener above covers navigation.
         if (iframe.contentDocument?.readyState === 'complete') {
           attachBridge();

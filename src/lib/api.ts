@@ -2,9 +2,7 @@ export const API_BASE =
   (import.meta.env.PUBLIC_API_URL as string | undefined)?.replace(/\/+$/, '') ||
   'http://localhost:4000';
 
-export const R2_PUBLIC_URL =
-  (import.meta.env.PUBLIC_R2_PUBLIC_URL as string | undefined)?.replace(/\/+$/, '') ||
-  'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev';
+export const R2_PUBLIC_URL = 'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev';
 
 const R2_DIRECT_PREFIXES = [
   '/plain-mockups/',

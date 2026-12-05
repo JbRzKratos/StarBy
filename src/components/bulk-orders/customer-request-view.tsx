@@ -105,7 +105,7 @@ export function CustomerRequestView({ requestId }: CustomerRequestViewProps) {
     }
   }, [requestId, fetchRequest]);
 
-  // If redirecting back from Cashfree with ?paid=true
+  // If redirecting back with ?paid=true
   useEffect(() => {
     if (paidParam === 'true') {
       setActionAlert({
@@ -177,9 +177,25 @@ export function CustomerRequestView({ requestId }: CustomerRequestViewProps) {
 
       if (result.paymentUrl) {
         window.location.href = result.paymentUrl;
-      } else if (result.paymentSessionId) {
-        // Cashfree SDK fallback
-        window.location.href = `https://payments.cashfree.com/order/#${result.paymentSessionId}`;
+      } else if (result.razorpayOrderId && result.razorpayKeyId) {
+        const { openRazorpayCheckout } = await import('@/lib/razorpay-client');
+        await openRazorpayCheckout({
+          key: result.razorpayKeyId,
+          amount: result.amount || Math.max(100, Math.round((data.quotes?.[0]?.total || 0) * 100)),
+          currency: result.currency || 'INR',
+          name: 'Fregoro Studios Bulk Order',
+          description: `Request ${data.requestNumber || data.id}`,
+          order_id: result.razorpayOrderId,
+          prefill: result.customer,
+          onSuccess: () => {
+            window.location.href = `${window.location.pathname}?paid=true`;
+          },
+          onFailed: (reason) => {
+            setActionAlert({ type: 'error', text: reason });
+            setIsPaying(false);
+          },
+          onDismiss: () => setIsPaying(false),
+        });
       } else {
         throw new Error('Payment gateway session could not be established');
       }
@@ -644,7 +660,7 @@ export function CustomerRequestView({ requestId }: CustomerRequestViewProps) {
                       ) : (
                         <>
                           <CreditCard className="w-4 h-4" />
-                          <span>Pay Approved Quote (Cashfree)</span>
+                          <span>Pay Approved Quote (Razorpay)</span>
                         </>
                       )}
                     </button>

@@ -13,6 +13,7 @@ import {
 } from '../db/schema';
 import { getUserFromRequest, isSuperAdminEmail } from './auth';
 import { sendBulkOrderEmails } from '../services/email';
+import { createRazorpayOrder } from '../services/razorpay';
 import {
   generatePresignedUploadUrl,
   getR2PublicUrl,
@@ -605,12 +606,56 @@ bulkOrdersRouter.post('/:code/quote', async (c) => {
   return c.json({ success: true, quote, message: `Quote v${version} published` }, 201);
 });
 
-bulkOrdersRouter.post('/:code/checkout', (c) => {
-  return c.json(
-    {
-      success: false,
-      message: 'Online bulk order checkout is being migrated to Razorpay. Your approved quote is safe — contact our team for manual invoice payment.',
-    },
-    501,
-  );
+bulkOrdersRouter.post('/:code/checkout', async (c) => {
+  const found = await findBulkRequestByIdentifier(c.req.param('code'));
+  if (!found) {
+    return c.json({ success: false, message: 'Bulk order request not found' }, 404);
+  }
+
+  const [latestQuote] = await db
+    .select()
+    .from(bulkOrderQuotes)
+    .where(eq(bulkOrderQuotes.requestId, found.id))
+    .orderBy(desc(bulkOrderQuotes.version))
+    .limit(1);
+
+  if (!latestQuote || latestQuote.total <= 0) {
+    return c.json(
+      { success: false, message: 'No active quote found for this bulk order request.' },
+      400,
+    );
+  }
+
+  try {
+    const rzpOrder = await createRazorpayOrder({
+      amountInInr: latestQuote.total,
+      currency: 'INR',
+      receipt: `BLK-${found.requestCode}`.slice(0, 40),
+      notes: {
+        bulkRequestCode: found.requestCode,
+        customerEmail: found.contactEmail,
+      },
+    });
+
+    return c.json({
+      success: true,
+      razorpayOrderId: rzpOrder.id,
+      razorpayKeyId: rzpOrder.keyId,
+      amount: rzpOrder.amount,
+      currency: rzpOrder.currency,
+      total: latestQuote.total,
+      requestCode: found.requestCode,
+      customer: {
+        name: found.contactName,
+        email: found.contactEmail,
+        contact: found.contactPhone,
+      },
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Unable to initiate Razorpay payment';
+    return c.json(
+      { success: false, message },
+      /not configured/i.test(message) ? 503 : 400,
+    );
+  }
 });

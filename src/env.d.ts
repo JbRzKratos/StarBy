@@ -1,7 +1,9 @@
 /// <reference types="astro/client" />
 
-declare module '@cashfreepayments/cashfree-js' {
-  export function load(options: { mode: 'sandbox' | 'production' }): Promise<{
-    checkout(options: { paymentSessionId: string; redirectTarget?: string }): Promise<unknown>;
-  }>;
+interface ImportMetaEnv {
+  readonly PUBLIC_API_URL?: string;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
 }

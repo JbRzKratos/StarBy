@@ -3,9 +3,11 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import { usePublicConfig } from '@/lib/use-public-config';
 
 export function FloatingActions() {
   const pathname = usePathname();
+  const { whatsappNumber } = usePublicConfig();
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   const isExcludedRoute =
@@ -72,11 +74,7 @@ export function FloatingActions() {
       {/* WhatsApp Floating Button - Bottom Left */}
       <div className="floating-whatsapp-btn fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] left-4 sm:bottom-6 sm:left-6 z-[90]">
         <Link
-          href={
-            import.meta.env.PUBLIC_WHATSAPP_NUMBER
-              ? `https://wa.me/${import.meta.env.PUBLIC_WHATSAPP_NUMBER}`
-              : 'https://wa.me/918680991921'
-          }
+          href={`https://wa.me/${whatsappNumber || '918680991921'}`}
           target="_blank"
           rel="noopener noreferrer"
           className="w-11 h-11 sm:w-14 sm:h-14 bg-[#25D366] rounded-full flex items-center justify-center text-white shadow-xl pointer-events-auto hover:bg-[#20bd5a] transition-transform hover:scale-105"

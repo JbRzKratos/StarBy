@@ -13,7 +13,10 @@ function PaymentStatusContent() {
   const clearCart = useCartStore((s) => s.clearCart);
 
   const orderId =
-    searchParams.get('order_id') || searchParams.get('orderId') || searchParams.get('cf_order_id');
+    searchParams.get('order_id') || searchParams.get('orderId') || searchParams.get('razorpay_order_id');
+  const razorpayOrderId = searchParams.get('razorpay_order_id') || undefined;
+  const razorpayPaymentId = searchParams.get('razorpay_payment_id') || undefined;
+  const razorpaySignature = searchParams.get('razorpay_signature') || undefined;
   const [status, setStatus] = useState<'verifying' | 'paid' | 'pending' | 'failed'>('verifying');
   const [failureType, setFailureType] = useState<'cancelled' | 'declined' | 'expired' | 'error'>(
     'error',
@@ -33,7 +36,7 @@ function PaymentStatusContent() {
       return;
     }
 
-    // Check if Cashfree return URL query parameters explicitly indicate drop/cancellation
+    // Check if return URL query parameters explicitly indicate drop/cancellation
     const txStatus = (
       searchParams.get('txStatus') ||
       searchParams.get('payment_status') ||
@@ -57,7 +60,13 @@ function PaymentStatusContent() {
         const res = await fetch(`${getRuntimeApiBase()}/api/verify-payment`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ cashfreeOrderId: orderId, attempt: pollCount }),
+          body: JSON.stringify({
+            orderId,
+            ...(razorpayOrderId ? { razorpay_order_id: razorpayOrderId } : {}),
+            ...(razorpayPaymentId ? { razorpay_payment_id: razorpayPaymentId } : {}),
+            ...(razorpaySignature ? { razorpay_signature: razorpaySignature } : {}),
+            attempt: pollCount,
+          }),
         });
 
         const data = await res.json();
@@ -87,7 +96,7 @@ function PaymentStatusContent() {
             setStatus('failed');
             setFailureType('cancelled');
             setErrorMessage(
-              'No payment confirmation was received from Cashfree. Your cart has been kept intact so you can retry checkout.',
+              'No payment confirmation was received from Razorpay. Your cart has been kept intact so you can retry checkout.',
             );
           }
         } else {
@@ -127,7 +136,7 @@ function PaymentStatusContent() {
                 Verifying Payment
               </h1>
               <p className="font-mono text-sm text-[#F5F1EA]/60 mt-2">
-                Securing live confirmation from Cashfree gateway…
+                Securing live confirmation from Razorpay gateway…
               </p>
             </div>
             <p className="font-mono text-xs text-[#F5F1EA]/40">
@@ -256,7 +265,7 @@ function PaymentStatusContent() {
               </h1>
               <p className="font-mono text-sm text-[#F5F1EA]/70 mt-3 leading-relaxed">
                 Your bank or payment provider is confirming the transaction. Your order status will
-                update automatically once verified by Cashfree.
+                update automatically once verified by Razorpay.
               </p>
             </div>
 

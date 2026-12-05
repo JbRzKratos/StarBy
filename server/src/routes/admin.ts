@@ -35,7 +35,8 @@ import {
   sendOrderStatusUpdateEmail,
 } from '../services/email';
 import { MAGAZINE_TEMPLATE_CATALOG } from '../../../src/data/magazineTemplates/catalog';
-import { handleSupabaseAdminApi } from '../../../src/lib/supabase-admin-api';
+import { getPostgresSql } from '../db';
+import { handlePostgresAdminApi } from '../services/admin';
 
 export const adminRouter = new Hono();
 
@@ -94,15 +95,13 @@ adminRouter.get('/me', async (c) => {
 });
 
 adminRouter.use('*', async (c, next) => {
-  const dbUrl = (process.env.DATABASE_URL || process.env.DIRECT_URL || '').trim();
-  if (!dbUrl || c.req.path === '/api/admin/me') {
+  if (!getPostgresSql() || c.req.path === '/api/admin/me') {
     return next();
   }
   const staff = await getStaff(c);
   const relPath = c.req.path.replace(/^\/api\//, '').replace(/\/+$/, '');
   try {
-    const res = await handleSupabaseAdminApi({
-      dbUrl,
+    const res = await handlePostgresAdminApi({
       path: relPath,
       method: c.req.method.toUpperCase(),
       actor: staff,

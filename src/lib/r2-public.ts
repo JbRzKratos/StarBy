@@ -1,13 +1,14 @@
-const R2_PUBLIC_URL =
-  ((typeof import.meta !== 'undefined'
-    ? ((import.meta as unknown as { env?: Record<string, string | undefined> }).env
-        ?.PUBLIC_R2_PUBLIC_URL as string | undefined)
-    : undefined)?.replace(/\/+$/, '')) ||
-  'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev';
+import { getCachedPublicConfig } from './public-config';
+
+const DEFAULT_R2_PUBLIC_URL = 'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev';
+
+function getBaseR2Url(): string {
+  return (getCachedPublicConfig().r2PublicUrl || DEFAULT_R2_PUBLIC_URL).replace(/\/+$/, '');
+}
 
 export function getR2PublicUrl(objectKey: string): string {
   const cleanKey = String(objectKey || '').replace(/^\/+/, '');
-  return `${R2_PUBLIC_URL}/${cleanKey}`;
+  return `${getBaseR2Url()}/${cleanKey}`;
 }
 
 export function getR2AssetUrl(assetPath: string): string {
@@ -21,5 +22,5 @@ export function getR2AssetUrl(assetPath: string): string {
     return assetPath;
   }
   const cleanPath = assetPath.replace(/^\/+/, '');
-  return `${R2_PUBLIC_URL}/${cleanPath}`;
+  return `${getBaseR2Url()}/${cleanPath}`;
 }

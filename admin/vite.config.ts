@@ -9,6 +9,7 @@ const API_TARGET = process.env.PUBLIC_API_URL || 'http://localhost:4000';
 
 export default defineConfig({
   base: '/admin/',
+  envPrefix: ['VITE_', 'PUBLIC_'],
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

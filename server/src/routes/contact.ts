@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
 import { z } from 'zod';
-import { db } from '../db';
+import { db, getPostgresSql } from '../db';
 import { contactSubmissions, newsletterSubscribers } from '../db/schema';
 import { sendContactEmails } from '../services/email';
 
@@ -20,10 +20,7 @@ contactRouter.post('/contact', zValidator('json', contactSchema), async (c) => {
   const data = c.req.valid('json');
   const [inserted] = await db
     .insert(contactSubmissions)
-    .values({
-      ...data,
-      emailStatus: 'pending',
-    })
+    .values({ ...data, emailStatus: 'pending' })
     .returning();
 
   const emailRes = await sendContactEmails({
@@ -38,6 +35,21 @@ contactRouter.post('/contact', zValidator('json', contactSchema), async (c) => {
     console.warn('[Contact] Email dispatch error:', err);
     return { adminSent: false, customerSent: false, error: 'Email dispatch failed' };
   });
+
+  const sql = getPostgresSql();
+  if (sql) {
+    const pgId = `cnt_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+    const emailStatus = emailRes.adminSent || emailRes.customerSent ? 'sent' : 'failed';
+    await sql`
+      INSERT INTO public."ContactSubmission" (
+        id, name, email, phone, company, subject, message, status, "emailStatus", "emailError", "createdAt", "updatedAt"
+      ) VALUES (
+        ${pgId}, ${data.name}, ${data.email}, ${data.phone || null}, ${data.company || null},
+        ${data.subject}, ${data.message}, 'new', ${emailStatus},
+        ${emailStatus === 'failed' ? 'Check Resend configuration' : null}, NOW(), NOW()
+      )
+    `.catch(() => {});
+  }
 
   return c.json(
     {
@@ -56,13 +68,30 @@ const newsletterSchema = z.object({
 
 contactRouter.post('/newsletter', zValidator('json', newsletterSchema), async (c) => {
   const email = c.req.valid('json').email.toLowerCase();
+  const sql = getPostgresSql();
+
+  if (sql) {
+    const existingPg = await sql`
+      SELECT id FROM public."NewsletterSubscriber" WHERE LOWER(email) = ${email} LIMIT 1
+    `.catch(() => []);
+    if (existingPg[0]) {
+      return c.json({ ok: false, success: false, message: 'This email is already subscribed.' }, 400);
+    }
+    const id = `nl_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+    await sql`
+      INSERT INTO public."NewsletterSubscriber" (id, email, "createdAt")
+      VALUES (${id}, ${email}, NOW())
+      ON CONFLICT DO NOTHING
+    `.catch(() => {});
+  }
+
   const inserted = await db
     .insert(newsletterSubscribers)
     .values({ email })
     .onConflictDoNothing({ target: newsletterSubscribers.email })
     .returning({ id: newsletterSubscribers.id });
 
-  if (!inserted[0]) {
+  if (!sql && !inserted[0]) {
     return c.json({ ok: false, success: false, message: 'This email is already subscribed.' }, 400);
   }
   return c.json({ ok: true, success: true, email, message: 'Successfully subscribed!' }, 201);

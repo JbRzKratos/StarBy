@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Script from 'next/script';
+import { usePublicConfig } from '@/lib/use-public-config';
 
 interface TawkApi {
   hideWidget?: () => void;
@@ -34,8 +35,9 @@ declare global {
 
 export function TawkToWidget() {
   const pathname = usePathname();
-  const propertyId = import.meta.env.PUBLIC_TAWKTO_PROPERTY_ID || '';
-  const widgetId = import.meta.env.PUBLIC_TAWKTO_WIDGET_ID || 'default';
+  const publicConfig = usePublicConfig();
+  const propertyId = publicConfig.tawktoPropertyId || '';
+  const widgetId = publicConfig.tawktoWidgetId || 'default';
 
   const [isReadyToLoad, setIsReadyToLoad] = useState(false);
 
@@ -176,9 +178,11 @@ export function TawkToWidget() {
     // Initial sync
     syncWidgetVisibility();
 
-    // Optionally set visitor attributes if logged in with Supabase.
-    // Never download the Supabase SDK for anonymous visitors.
-    if (!document.cookie.includes('-auth-token')) return;
+    // Optionally set visitor attributes if logged in via backend session.
+    const hasToken =
+      Boolean(localStorage.getItem('fregoro_auth_token')) ||
+      document.cookie.includes('-auth-token');
+    if (!hasToken) return;
 
     import('@/lib/supabase/client')
       .then(({ createClient }) => {
