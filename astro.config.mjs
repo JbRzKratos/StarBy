@@ -4,6 +4,35 @@ import tailwindcss from '@tailwindcss/vite';
 import u1webcore from 'u1webcore/astro';
 import { fileURLToPath } from 'node:url';
 
+function adminSpaFallbackPlugin() {
+  const rewrite = (req) => {
+    const raw = req.url || '';
+    const pathname = raw.split('?')[0];
+    if (
+      (pathname === '/admin' || pathname.startsWith('/admin/')) &&
+      !pathname.startsWith('/admin/assets/') &&
+      !/\.[a-zA-Z0-9]+$/.test(pathname)
+    ) {
+      req.url = '/admin/index.html';
+    }
+  };
+  return {
+    name: 'admin-spa-fallback',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        rewrite(req);
+        next();
+      });
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        rewrite(req);
+        next();
+      });
+    },
+  };
+}
+
 const R2_PUBLIC_URL =
   process.env.PUBLIC_R2_PUBLIC_URL ||
   'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev';
@@ -37,7 +66,7 @@ export default defineConfig({
   output: 'static',
   integrations: [react(), u1webcore()],
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), adminSpaFallbackPlugin()],
     resolve: {
       alias: {
         'next/link': fileURLToPath(new URL('./src/lib/shims/next-link.tsx', import.meta.url)),

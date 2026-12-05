@@ -18,6 +18,7 @@ import {
   Truck,
   Send,
 } from 'lucide-react';
+import { getRuntimeApiBase, getAuthToken, getCartSessionId } from '@/lib/api';
 import {
   BULK_ORDER_TYPES,
   PRINTING_METHODS,
@@ -117,7 +118,7 @@ export function BulkOrderForm({ initialOrderType }: BulkOrderFormProps) {
   useEffect(() => {
     async function loadCatalog() {
       try {
-        const res = await fetch('/api/bulk-orders/apparel-options');
+        const res = await fetch(`${getRuntimeApiBase()}/api/bulk-orders/apparel-options`);
         const data = await res.json();
         if (data.success && Array.isArray(data.apparelTypes)) {
           setApparelCatalog(data.apparelTypes);
@@ -391,8 +392,13 @@ export function BulkOrderForm({ initialOrderType }: BulkOrderFormProps) {
       uploadFormData.append('file', file);
       uploadFormData.append('placement', placement);
 
-      const res = await fetch('/api/bulk-orders/upload', {
+      const token = getAuthToken();
+      const res = await fetch(`${getRuntimeApiBase()}/api/bulk-orders/upload`, {
         method: 'POST',
+        headers: {
+          'x-cart-session': getCartSessionId(),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: uploadFormData,
       });
 
@@ -457,9 +463,14 @@ export function BulkOrderForm({ initialOrderType }: BulkOrderFormProps) {
     setSubmitError(null);
 
     try {
-      const res = await fetch('/api/bulk-orders', {
+      const token = getAuthToken();
+      const res = await fetch(`${getRuntimeApiBase()}/api/bulk-orders`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-cart-session': getCartSessionId(),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify(formData),
       });
 

@@ -1,3 +1,5 @@
+import { getRuntimeApiBase, getCartSessionId } from '@/lib/api';
+
 /**
  * Upload a browser-generated magazine print PDF.
  *
@@ -13,9 +15,12 @@ export async function uploadMagazinePrintPdf(
   const fileName = filename.toLowerCase().endsWith('.pdf') ? filename : `${filename}.pdf`;
 
   try {
-    const presignRes = await fetch('/api/magazine/upload-pdf', {
+    const presignRes = await fetch(`${getRuntimeApiBase()}/api/magazine/upload-pdf`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-cart-session': getCartSessionId(),
+      },
       body: JSON.stringify({
         fileName,
         fileType: 'application/pdf',
@@ -42,8 +47,9 @@ export async function uploadMagazinePrintPdf(
     try {
       const formData = new FormData();
       formData.append('file', pdfBlob, fileName);
-      const proxyRes = await fetch('/api/magazine/upload-pdf', {
+      const proxyRes = await fetch(`${getRuntimeApiBase()}/api/magazine/upload-pdf`, {
         method: 'POST',
+        headers: { 'x-cart-session': getCartSessionId() },
         body: formData,
       });
       if (proxyRes.ok) {

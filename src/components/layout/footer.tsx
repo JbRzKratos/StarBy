@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { FregoroLogo } from '@/components/ui/fregoro-logo';
+import { getRuntimeApiBase } from '@/lib/api';
 
 const footerLinks = {
   shop: [
@@ -68,7 +69,7 @@ export function Footer() {
                   setNewsletterLoading(true);
                   setNewsletterMsg(null);
                   try {
-                    const res = await fetch('/api/newsletter', {
+                    const res = await fetch(`${getRuntimeApiBase()}/api/newsletter`, {
                       method: 'POST',
                       headers: { 'Content-Type': 'application/json' },
                       body: JSON.stringify({ email }),

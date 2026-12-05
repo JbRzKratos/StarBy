@@ -3,9 +3,21 @@ import { zValidator } from '@hono/zod-validator';
 import { z } from 'zod';
 import { eq } from 'drizzle-orm';
 import { db } from '../db';
-import { sessions, users } from '../db/schema';
+import { passwordResetTokens, sessions, users } from '../db/schema';
+import { sendPasswordResetEmail, sendWelcomeMemberEmail, getEmailBaseUrl } from '../services/email';
 
 export const authRouter = new Hono();
+
+export const SUPER_ADMIN_EMAILS = new Set(
+  (process.env.SUPERADMIN_EMAILS || 'gokul30sep@gmail.com')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean),
+);
+
+export function isSuperAdminEmail(email?: string | null): boolean {
+  return Boolean(email && SUPER_ADMIN_EMAILS.has(email.trim().toLowerCase()));
+}
 
 export async function getUserFromRequest(authHeader?: string) {
   if (!authHeader?.startsWith('Bearer ')) return null;
@@ -20,6 +32,7 @@ export async function getUserFromRequest(authHeader?: string) {
         email: users.email,
         fullName: users.fullName,
         phone: users.phone,
+        role: users.role,
         createdAt: users.createdAt,
       },
     })
@@ -32,7 +45,15 @@ export async function getUserFromRequest(authHeader?: string) {
     return null;
   }
 
-  return found[0].user;
+  const u = found[0].user;
+  const superAdmin = isSuperAdminEmail(u.email);
+  const role = superAdmin ? 'ADMIN' : u.role || 'CUSTOMER';
+  return {
+    ...u,
+    role,
+    isAdmin: superAdmin,
+    isStaff: role === 'STAFF' || superAdmin,
+  };
 }
 
 const signupSchema = z.object({
@@ -57,6 +78,7 @@ authRouter.post('/signup', zValidator('json', signupSchema), async (c) => {
   }
 
   const passwordHash = await Bun.password.hash(password);
+  const initialRole = isSuperAdminEmail(cleanEmail) ? 'ADMIN' : 'CUSTOMER';
   const [created] = await db
     .insert(users)
     .values({
@@ -64,12 +86,14 @@ authRouter.post('/signup', zValidator('json', signupSchema), async (c) => {
       passwordHash,
       fullName,
       phone,
+      role: initialRole,
     })
     .returning({
       id: users.id,
       email: users.email,
       fullName: users.fullName,
       phone: users.phone,
+      role: users.role,
       createdAt: users.createdAt,
     });
 
@@ -77,7 +101,16 @@ authRouter.post('/signup', zValidator('json', signupSchema), async (c) => {
   const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 30);
   await db.insert(sessions).values({ token, userId: created.id, expiresAt });
 
-  return c.json({ ok: true, token, user: created }, 201);
+  const isAdmin = isSuperAdminEmail(created.email);
+  sendWelcomeMemberEmail(created.email, created.fullName).catch(() => {});
+  return c.json(
+    {
+      ok: true,
+      token,
+      user: { ...created, isAdmin, isStaff: isAdmin || created.role === 'STAFF' },
+    },
+    201,
+  );
 });
 
 const loginSchema = z.object({
@@ -109,6 +142,8 @@ authRouter.post('/login', zValidator('json', loginSchema), async (c) => {
   const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 30);
   await db.insert(sessions).values({ token, userId: user.id, expiresAt });
 
+  const superAdmin = isSuperAdminEmail(user.email);
+  const role = superAdmin ? 'ADMIN' : user.role || 'CUSTOMER';
   return c.json({
     ok: true,
     token,
@@ -117,6 +152,9 @@ authRouter.post('/login', zValidator('json', loginSchema), async (c) => {
       email: user.email,
       fullName: user.fullName,
       phone: user.phone,
+      role,
+      isAdmin: superAdmin,
+      isStaff: superAdmin || role === 'STAFF',
       createdAt: user.createdAt,
     },
   });
@@ -141,31 +179,92 @@ const resetRequestSchema = z.object({
 });
 
 authRouter.post('/forgot-password', zValidator('json', resetRequestSchema), async (c) => {
-  const { email } = c.req.valid('json');
+  const cleanEmail = c.req.valid('json').email.toLowerCase();
+  const found = await db.select().from(users).where(eq(users.email, cleanEmail)).limit(1);
+
+  if (found[0]) {
+    const token = crypto.randomUUID();
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+    await db.insert(passwordResetTokens).values({
+      userId: found[0].id,
+      email: cleanEmail,
+      token,
+      expiresAt,
+    });
+    const resetLink = `${getEmailBaseUrl()}/reset-password?token=${encodeURIComponent(token)}&email=${encodeURIComponent(cleanEmail)}`;
+    sendPasswordResetEmail(cleanEmail, resetLink, found[0].fullName).catch(() => {});
+  }
+
   return c.json({
     ok: true,
-    message: `If an account exists for ${email.toLowerCase()}, password reset instructions have been sent.`,
+    message: `If an account exists for ${cleanEmail}, password reset instructions have been sent.`,
   });
 });
 
 const resetConfirmSchema = z.object({
-  email: z.string().trim().email(),
+  email: z.string().trim().email().optional(),
+  token: z.string().min(10).optional(),
   newPassword: z.string().min(6),
 });
 
 authRouter.post('/reset-password', zValidator('json', resetConfirmSchema), async (c) => {
-  const { email, newPassword } = c.req.valid('json');
-  const cleanEmail = email.toLowerCase();
-  const passwordHash = await Bun.password.hash(newPassword);
+  const { email, token, newPassword } = c.req.valid('json');
+  let targetEmail = email?.toLowerCase();
 
+  if (token) {
+    const rows = await db
+      .select()
+      .from(passwordResetTokens)
+      .where(eq(passwordResetTokens.token, token))
+      .limit(1);
+    const rec = rows[0];
+    if (!rec || rec.usedAt || rec.expiresAt < new Date()) {
+      return c.json({ ok: false, error: 'Reset link is invalid or expired.' }, 400);
+    }
+    targetEmail = rec.email.toLowerCase();
+    await db
+      .update(passwordResetTokens)
+      .set({ usedAt: new Date() })
+      .where(eq(passwordResetTokens.id, rec.id));
+  }
+
+  if (!targetEmail) {
+    return c.json({ ok: false, error: 'Email or valid reset token is required.' }, 400);
+  }
+
+  const passwordHash = await Bun.password.hash(newPassword);
   const updated = await db
     .update(users)
     .set({ passwordHash })
-    .where(eq(users.email, cleanEmail))
+    .where(eq(users.email, targetEmail))
     .returning({ id: users.id });
 
   if (!updated[0]) {
     return c.json({ ok: false, error: 'Account not found.' }, 404);
   }
   return c.json({ ok: true, message: 'Password updated successfully.' });
+});
+
+authRouter.get('/confirm', async (c) => {
+  const type = c.req.query('type') || '';
+  const token = c.req.query('token') || c.req.query('token_hash') || '';
+  const email = c.req.query('email') || '';
+
+  if (type === 'recovery') {
+    return c.json({
+      ok: true,
+      redirect: `/reset-password?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`,
+    });
+  }
+
+  if (email && (type === 'signup' || type === 'email')) {
+    sendWelcomeMemberEmail(email).catch(() => {});
+  }
+
+  return c.json({
+    ok: true,
+    verified: true,
+    welcome: true,
+    email,
+  });
 });

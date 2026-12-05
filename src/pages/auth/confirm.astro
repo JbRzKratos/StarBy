@@ -1,0 +1,41 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Verifying Account — Fregoro Studios">
+  <div class="min-h-[70vh] flex flex-col items-center justify-center px-6 text-center bg-[#090A0D] text-[#F5F1EA]">
+    <div class="w-10 h-10 rounded-full border-2 border-[#ED9518] border-t-transparent animate-spin mb-5"></div>
+    <h1 class="text-2xl font-bold font-display mb-2">Verifying your Fregoro Studios link...</h1>
+    <p id="confirm-status" class="text-sm font-mono text-[#8C8C96]">Please wait a moment.</p>
+  </div>
+  <script>
+    import { getRuntimeApiBase } from '@/lib/api';
+    (async () => {
+      const sp = new URLSearchParams(window.location.search);
+      const type = sp.get('type') || '';
+      const token = sp.get('token') || sp.get('token_hash') || '';
+      const email = sp.get('email') || '';
+      const next = sp.get('next') || '/';
+
+      if (type === 'recovery') {
+        const target = new URL('/reset-password', window.location.origin);
+        if (token) target.searchParams.set('token', token);
+        if (email) target.searchParams.set('email', email);
+        window.location.replace(target.toString());
+        return;
+      }
+
+      try {
+        await fetch(
+          `${getRuntimeApiBase()}/api/auth/confirm?${sp.toString()}`,
+        );
+      } catch {}
+
+      const dest = new URL(next.startsWith('/') ? next : '/', window.location.origin);
+      dest.searchParams.set('verified', 'true');
+      dest.searchParams.set('welcome', 'true');
+      if (email) dest.searchParams.set('email', email);
+      window.location.replace(dest.toString());
+    })();
+  </script>
+</BaseLayout>

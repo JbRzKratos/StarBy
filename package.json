@@ -7,7 +7,9 @@
     "dev": "bun run scripts/dev-all.ts",
     "dev:web": "astro dev",
     "dev:api": "bun run --cwd server dev",
-    "build": "astro build",
+    "dev:admin": "bun run --cwd admin dev",
+    "build": "bun run build:admin && astro build",
+    "build:admin": "bun run --cwd admin build",
     "preview": "astro preview",
     "check": "astro check",
     "typecheck": "tsc --noEmit"

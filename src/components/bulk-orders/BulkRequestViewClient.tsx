@@ -8,7 +8,11 @@ export function BulkRequestViewClient() {
 
   React.useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const id = params.get('id') || params.get('requestId');
+    let id = params.get('id') || params.get('requestId');
+    if (!id) {
+      const m = window.location.pathname.match(/\/bulk-orders\/request\/([^/?#]+)/);
+      if (m?.[1]) id = decodeURIComponent(m[1]);
+    }
     setRequestId(id ? id.trim() : null);
     setChecked(true);
   }, []);

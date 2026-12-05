@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { API_BASE } from '@/lib/api';
+import { getRuntimeApiBase } from '@/lib/api';
 import { getLayoutById } from '@/lib/wall-studio/layouts-data';
 import { Layers, Ruler, ArrowRight, Sparkles, ShoppingBag } from 'lucide-react';
 
@@ -14,12 +14,16 @@ export function SharedWallViewer() {
 
   React.useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
-    const id = sp.get('id');
+    let id = sp.get('id');
+    if (!id) {
+      const m = window.location.pathname.match(/\/wall(?:-studio)?\/share\/([^/?#]+)/);
+      if (m?.[1]) id = decodeURIComponent(m[1]);
+    }
     if (!id) {
       setLoading(false);
       return;
     }
-    fetch(`${API_BASE}/api/wall-studio/saved/${encodeURIComponent(id)}`)
+    fetch(`${getRuntimeApiBase()}/api/wall-studio/saved/${encodeURIComponent(id)}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.wall) setSavedWall(d.wall);

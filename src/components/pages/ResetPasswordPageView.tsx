@@ -3,19 +3,30 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { api } from '@/lib/api';
 
 export default function ResetPasswordPage() {
   const router = useRouter();
   const [password, setPassword] = useState('');
+  const [tokenParam, setTokenParam] = useState<string | null>(null);
+  const [emailParam, setEmailParam] = useState<string>('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
 
-  // When clicking the link in the email, Supabase sets the session in the hash or URL.
-  // We need a session to update the password.
   useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const t = sp.get('token');
+    const em = sp.get('email') || '';
+    if (t) {
+      setTokenParam(t);
+      setEmailParam(em);
+      return;
+    }
     const supabase = createClient();
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!session) {
+      if (session?.user?.email) {
+        setEmailParam(session.user.email);
+      } else {
         setStatus('error');
         setMessage('Invalid or expired reset link. Please request a new one.');
       }
@@ -27,20 +38,22 @@ export default function ResetPasswordPage() {
     setStatus('loading');
     setMessage('');
 
-    const supabase = createClient();
-    const { error } = await supabase.auth.updateUser({
-      password: password,
-    });
-
-    if (error) {
-      setStatus('error');
-      setMessage(error.message);
-    } else {
+    try {
+      if (tokenParam) {
+        await api.resetPassword(emailParam, password, tokenParam);
+      } else {
+        const supabase = createClient();
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw new Error(error.message);
+      }
       setStatus('success');
       setMessage('Password updated successfully! Redirecting to landing page...');
       setTimeout(() => {
         router.push('/?auth=success');
       }, 1500);
+    } catch (err: any) {
+      setStatus('error');
+      setMessage(err?.message || 'Failed to update password.');
     }
   };
 

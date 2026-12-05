@@ -337,10 +337,10 @@ export const api = {
       body: JSON.stringify({ email }),
     }),
 
-  resetPassword: (email: string, newPassword: string) =>
+  resetPassword: (email: string, newPassword: string, token?: string) =>
     apiFetch<{ ok: boolean; message: string }>('/api/auth/reset-password', {
       method: 'POST',
-      body: JSON.stringify({ email, newPassword }),
+      body: JSON.stringify({ ...(email ? { email } : {}), ...(token ? { token } : {}), newPassword }),
     }),
 
   // Account & Wishlist

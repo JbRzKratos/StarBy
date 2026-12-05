@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { getRuntimeApiBase, getAuthToken, getCartSessionId } from '@/lib/api';
 import {
   CheckCircle2,
   Clock,
@@ -68,7 +69,13 @@ export function CustomerRequestView({ requestId }: CustomerRequestViewProps) {
     try {
       setIsLoading(true);
       setError(null);
-      const res = await fetch(`/api/bulk-orders/${requestId}`);
+      const token = getAuthToken();
+      const res = await fetch(`${getRuntimeApiBase()}/api/bulk-orders/${encodeURIComponent(requestId)}`, {
+        headers: {
+          'x-cart-session': getCartSessionId(),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
       const json = await res.json();
       if (!res.ok || !json.success) {
         throw new Error(json.message || 'Bulk request not found');
@@ -114,11 +121,19 @@ export function CustomerRequestView({ requestId }: CustomerRequestViewProps) {
     setIsAccepting(true);
     setActionAlert(null);
     try {
-      const res = await fetch(`/api/bulk-orders/${data.requestNumber || data.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'accept_quote' }),
-      });
+      const token = getAuthToken();
+      const res = await fetch(
+        `${getRuntimeApiBase()}/api/bulk-orders/${encodeURIComponent(data.requestNumber || data.id)}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-cart-session': getCartSessionId(),
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({ action: 'accept_quote' }),
+        },
+      );
       const result = await res.json();
       if (!res.ok || !result.success) {
         throw new Error(result.message || 'Failed to accept quote');
@@ -144,9 +159,17 @@ export function CustomerRequestView({ requestId }: CustomerRequestViewProps) {
     setIsPaying(true);
     setActionAlert(null);
     try {
-      const res = await fetch(`/api/bulk-orders/${data.requestNumber || data.id}/checkout`, {
-        method: 'POST',
-      });
+      const token = getAuthToken();
+      const res = await fetch(
+        `${getRuntimeApiBase()}/api/bulk-orders/${encodeURIComponent(data.requestNumber || data.id)}/checkout`,
+        {
+          method: 'POST',
+          headers: {
+            'x-cart-session': getCartSessionId(),
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+        },
+      );
       const result = await res.json();
       if (!res.ok || !result.success) {
         throw new Error(result.message || 'Failed to initialize payment');
@@ -175,14 +198,22 @@ export function CustomerRequestView({ requestId }: CustomerRequestViewProps) {
     if (!revisionNotes.trim() || !data?.id) return;
     setIsSubmittingRevision(true);
     try {
-      const res = await fetch(`/api/bulk-orders/${data.requestNumber || data.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'request_changes',
-          notes: revisionNotes.trim(),
-        }),
-      });
+      const token = getAuthToken();
+      const res = await fetch(
+        `${getRuntimeApiBase()}/api/bulk-orders/${encodeURIComponent(data.requestNumber || data.id)}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-cart-session': getCartSessionId(),
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({
+            action: 'request_changes',
+            notes: revisionNotes.trim(),
+          }),
+        },
+      );
       const result = await res.json();
       if (!res.ok || !result.success) {
         throw new Error(result.message || 'Failed to submit changes');
@@ -210,13 +241,21 @@ export function CustomerRequestView({ requestId }: CustomerRequestViewProps) {
     if (!replyMessage.trim() || !data?.id) return;
     setIsSendingMessage(true);
     try {
-      const res = await fetch(`/api/bulk-orders/${data.requestNumber || data.id}/messages`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: replyMessage.trim(),
-        }),
-      });
+      const token = getAuthToken();
+      const res = await fetch(
+        `${getRuntimeApiBase()}/api/bulk-orders/${encodeURIComponent(data.requestNumber || data.id)}/messages`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-cart-session': getCartSessionId(),
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({
+            message: replyMessage.trim(),
+          }),
+        },
+      );
       const result = await res.json();
       if (!res.ok || !result.success) {
         throw new Error(result.message || 'Failed to send message');

@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme {
+  --color-charcoal: #0E0E10;
+  --color-graphite: #16161A;
+  --color-smoke: #26262C;
+  --color-bone: #F5F1EA;
+  --color-pearl: #D4D0C8;
+  --color-ash: #8C8C96;
+  --color-cobalt: #3B5EFF;
+  --color-amber: #ED9518;
+  --color-ember: #EF4444;
+
+  --color-background: #0E0E10;
+  --color-foreground: #F5F1EA;
+  --color-card: #1A1A1E;
+  --color-card-foreground: #F5F1EA;
+  --color-popover: #16161A;
+  --color-popover-foreground: #F5F1EA;
+  --color-primary: #3B5EFF;
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #1E1E24;
+  --color-secondary-foreground: #F5F1EA;
+  --color-muted: #18181D;
+  --color-muted-foreground: #8C8C96;
+  --color-accent: #25252C;
+  --color-accent-foreground: #F5F1EA;
+  --color-destructive: #DC2626;
+  --color-destructive-foreground: #FFFFFF;
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-input: rgba(255, 255, 255, 0.15);
+  --color-ring: #3B5EFF;
+
+  --font-sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Syne", "Instrument Sans", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  * {
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  body {
+    background-color: #0E0E10;
+    color: #F5F1EA;
+    font-family: var(--font-sans);
+  }
+}
+
+.text-display-sm {
+  font-size: 1.75rem;
+  line-height: 2.125rem;
+  letter-spacing: -0.02em;
+}
+.text-body-sm {
+  font-size: 0.875rem;
+  line-height: 1.35rem;
+}
+.text-caption {
+  font-size: 0.72rem;
+  line-height: 1rem;
+}

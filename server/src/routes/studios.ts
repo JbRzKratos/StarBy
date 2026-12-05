@@ -7,15 +7,29 @@ import path from 'node:path';
 import { db } from '../db';
 import {
   clothingCuratedPlacements,
+  magazineTemplates,
   savedMagazines,
   savedWalls,
   uploadedAssets,
+  wallLayouts,
 } from '../db/schema';
-import { getUserFromRequest } from './auth';
+import { getUserFromRequest, isSuperAdminEmail } from './auth';
 import productsData from '../../../src/data/products.json';
 import designManifestData from '../../../src/data/clothing-designs/design-manifest.json';
 import initialPlacementsData from '../../../src/data/clothing-designs/custom-placements.json';
 import { MAGAZINE_TEMPLATE_CATALOG } from '../../../src/data/magazineTemplates/catalog';
+import { FREGORO_LAYOUTS, getLayoutById } from '../../../src/lib/wall-studio/layouts-data';
+import { FREGORO_ARTWORKS } from '../../../src/lib/wall-studio/artworks-data';
+import { FREGORO_THEMES } from '../../../src/lib/wall-studio/themes-data';
+import { FREGORO_PREBUILT_WALLS, getPrebuiltWallBySlug } from '../../../src/lib/wall-studio/prebuilt-walls-data';
+import { verifyWallPriceServer } from '../../../src/lib/wall-studio/pricing';
+import { getSlotRecommendations } from '../../../src/lib/wall-studio/recommendations';
+import {
+  generatePresignedUploadUrl,
+  getR2PublicUrl,
+  isR2Configured,
+  uploadWithLocalFallback,
+} from '../services/r2';
 
 const R2_PUBLIC_URL = (
   process.env.PUBLIC_R2_PUBLIC_URL ||
@@ -905,7 +919,7 @@ studiosRouter.get('/clothing-designs/designer-auth', async (c) => {
 });
 
 // ─── Magazine Templates catalog ─────────────────────────────────────────────
-studiosRouter.get('/admin/magazine-templates', (c) => {
+studiosRouter.get('/admin/magazine-templates', async (c) => {
   const magProducts = (productsData as Array<Record<string, any>>).filter(
     (p) => p.categorySlug === 'magazine',
   );
@@ -914,6 +928,19 @@ studiosRouter.get('/admin/magazine-templates', (c) => {
     productMap.set(String(p.id), p);
     if (p.slug) productMap.set(String(p.slug), p);
   }
+  const dbTpls = await db.select().from(magazineTemplates).orderBy(desc(magazineTemplates.createdAt));
+  const customTpls = dbTpls.map((t) => ({
+    id: t.id,
+    slug: t.slug,
+    name: t.name,
+    category: t.category,
+    description: t.description,
+    coverImage: t.coverImage || '',
+    badge: t.badge || 'NEW',
+    price: t.price,
+    pageCount: Array.isArray(t.pages) ? t.pages.length : 0,
+    pages: t.pages,
+  }));
   const templates = MAGAZINE_TEMPLATE_CATALOG.map((tpl) => {
     const match = productMap.get(tpl.id) || productMap.get(tpl.slug);
     return {
@@ -923,7 +950,375 @@ studiosRouter.get('/admin/magazine-templates', (c) => {
       description: match?.description || tpl.description,
     };
   });
-  return c.json(templates, 200, {
+  const known = new Set(customTpls.map((t) => t.id));
+  return c.json([...customTpls, ...templates.filter((t) => !known.has(t.id))], 200, {
     'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
   });
+});
+
+// ─── Wall Studio Layouts (GET + Admin POST) ───────────────────────────────────
+studiosRouter.get('/wall-studio/layouts', async (c) => {
+  try {
+    const dbLayouts = await db.select().from(wallLayouts).where(eq(wallLayouts.published, true));
+    if (dbLayouts.length > 0) {
+      const merged = [
+        ...dbLayouts,
+        ...FREGORO_LAYOUTS.filter((l) => !dbLayouts.some((saved) => saved.slug === l.slug)),
+      ];
+      return c.json({ success: true, layouts: merged });
+    }
+  } catch (err) {
+    console.warn('[wall-studio/layouts] fallback to static layouts:', err);
+  }
+  return c.json({ success: true, layouts: FREGORO_LAYOUTS });
+});
+
+studiosRouter.post('/wall-studio/layouts', async (c) => {
+  const user = await getUserFromRequest(c.req.header('authorization'));
+  if (!user || (!user.isAdmin && !isSuperAdminEmail(user.email))) {
+    return c.json({ success: false, message: 'Unauthorized. Admin access is required.' }, 401);
+  }
+  const body = (await c.req.json()) as Record<string, any>;
+  if (!body.name || !body.slug || !Array.isArray(body.slots)) {
+    return c.json({ success: false, message: 'Missing required layout parameters' }, 400);
+  }
+
+  const existing = await db.select().from(wallLayouts).where(eq(wallLayouts.slug, String(body.slug))).limit(1);
+  const version = existing[0] ? existing[0].version + 1 : 1;
+  const layoutId = existing[0] ? existing[0].id : `layout_${Date.now()}`;
+  const wallWidthMm = Number(body.wallWidthMm || 1600);
+  const wallHeightMm = Number(body.wallHeightMm || 1050);
+
+  const payload = {
+    slug: String(body.slug),
+    name: String(body.name),
+    description: String(body.description || ''),
+    badge: typeof body.badge === 'string' ? body.badge : null,
+    wallWidthMm,
+    wallHeightMm,
+    coverageLabel:
+      String(body.coverageLabel || `${Math.round(wallWidthMm / 10)} × ${Math.round(wallHeightMm / 10)} cm`),
+    physicalPrintCount: Number(body.physicalPrintCount || body.slots.length),
+    logicalArtworkCount: Number(body.logicalArtworkCount || body.slots.length),
+    recommendedRoom: typeof body.recommendedRoom === 'string' ? body.recommendedRoom : 'Living Room',
+    recommendedWallWidth:
+      typeof body.recommendedWallWidth === 'string' ? body.recommendedWallWidth : '2.0 – 2.5 m',
+    recommendedThemes: Array.isArray(body.recommendedThemes) ? body.recommendedThemes : [],
+    basePrice: Math.round(Number(body.basePrice || 699)),
+    compareAtPrice:
+      body.compareAtPrice !== null && body.compareAtPrice !== undefined && body.compareAtPrice !== ''
+        ? Math.round(Number(body.compareAtPrice))
+        : null,
+    slots: body.slots,
+    splitGroups: Array.isArray(body.splitGroups) ? body.splitGroups : [],
+    published: body.published !== false,
+    version,
+    updatedAt: new Date(),
+  };
+
+  let saved;
+  if (existing[0]) {
+    const [u] = await db.update(wallLayouts).set(payload).where(eq(wallLayouts.id, layoutId)).returning();
+    saved = u;
+  } else {
+    const [ins] = await db.insert(wallLayouts).values({ id: layoutId, ...payload }).returning();
+    saved = ins;
+  }
+
+  return c.json({ success: true, layout: saved });
+});
+
+// ─── Legacy /storage Security Guard (intentionally 404) ───────────────────────
+studiosRouter.get('/storage', (c) => {
+  return c.text('Not found', 404, {
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+  });
+});
+
+// ─── Magazine Print-Ready PDF Upload (presigned R2 or proxy fallback) ─────────
+studiosRouter.post('/magazine/upload-pdf', async (c) => {
+  try {
+    const contentType = c.req.header('content-type') || '';
+    const sessionId = c.req.header('x-cart-session') || 'guest-default';
+
+    if (contentType.includes('application/json')) {
+      const body = (await c.req.json().catch(() => ({}))) as Record<string, any>;
+      const fileName = String(body.fileName || 'magazine.pdf');
+      const fileType = String(body.fileType || 'application/pdf');
+      const fileSize = Number(body.fileSize || 0);
+
+      if (fileType.toLowerCase() !== 'application/pdf' && !fileName.toLowerCase().endsWith('.pdf')) {
+        return c.json({ success: false, message: 'Only PDF files are accepted' }, 400);
+      }
+      if (fileSize > 50 * 1024 * 1024) {
+        return c.json({ success: false, message: 'PDF exceeds the 50MB limit' }, 400);
+      }
+      if (!isR2Configured()) {
+        return c.json({ success: false, message: 'Presigned R2 unavailable; use proxy upload' }, 503);
+      }
+
+      const presigned = await generatePresignedUploadUrl('magazine-print', fileName, 'application/pdf', 300);
+      return c.json({
+        success: true,
+        mode: 'presigned',
+        uploadUrl: presigned.uploadUrl,
+        publicUrl: getR2PublicUrl(presigned.objectKey),
+        objectKey: presigned.objectKey,
+      });
+    }
+
+    const fd = await c.req.formData();
+    const file = fd.get('file') as File | null;
+    if (!file) {
+      return c.json({ success: false, message: 'No PDF file provided' }, 400);
+    }
+    if (file.type.toLowerCase() !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      return c.json({ success: false, message: 'Only PDF files are accepted' }, 400);
+    }
+    if (file.size > 50 * 1024 * 1024) {
+      return c.json({ success: false, message: 'PDF exceeds maximum 50MB size limit' }, 413);
+    }
+
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const stored = await uploadWithLocalFallback({
+      buffer,
+      fileName: file.name,
+      mimeType: 'application/pdf',
+      sessionId,
+      prefix: 'magazine-print',
+    });
+
+    return c.json({
+      success: true,
+      mode: stored.storage === 'r2' ? 'proxy' : 'local',
+      publicUrl: stored.publicUrl,
+      objectKey: stored.objectKey,
+    });
+  } catch (err) {
+    console.error('[magazine/upload-pdf] error:', err);
+    return c.json({ success: false, message: 'Could not upload the PDF' }, 500);
+  }
+});
+
+// ─── Customizer Base64 Snapshot + Artwork Multi-Upload ────────────────────────
+function parseBase64DataUrl(dataUrl: string): { buffer: Buffer; contentType: string } | null {
+  const matches = dataUrl.match(/^data:([A-Za-z0-9-+/+.]+);base64,(.+)$/);
+  if (!matches || matches.length !== 3) return null;
+  return { contentType: matches[1], buffer: Buffer.from(matches[2], 'base64') };
+}
+
+studiosRouter.post('/customizer/upload', async (c) => {
+  try {
+    const body = (await c.req.json().catch(() => ({}))) as Record<string, any>;
+    const sessionId = c.req.header('x-cart-session') || 'guest-default';
+    const garmentId = String(body.garmentId || 'tee');
+    const uploadedArtworks = Array.isArray(body.uploadedArtworks) ? body.uploadedArtworks : [];
+
+    const saveSnapshot = async (snapshot: unknown, suffix: string): Promise<string | null> => {
+      if (!snapshot || typeof snapshot !== 'string') return null;
+      if (!snapshot.startsWith('data:image/')) return snapshot;
+      const parsed = parseBase64DataUrl(snapshot);
+      if (!parsed) return null;
+      const stored = await uploadWithLocalFallback({
+        buffer: parsed.buffer,
+        fileName: `mockup_3d_${garmentId}_${suffix}.png`,
+        mimeType: parsed.contentType,
+        sessionId,
+        prefix: 'customizer',
+      });
+      return stored.publicUrl;
+    };
+
+    let printPdfUrl: string | null = null;
+    if (body.magazinePdf && typeof body.magazinePdf === 'string') {
+      if (body.magazinePdf.startsWith('data:')) {
+        const parsed = parseBase64DataUrl(body.magazinePdf);
+        if (parsed) {
+          const rawName = String(body.filename || `magazine_print_${Date.now()}.pdf`);
+          const pdfName = rawName.endsWith('.pdf') ? rawName : `${rawName}.pdf`;
+          const stored = await uploadWithLocalFallback({
+            buffer: parsed.buffer,
+            fileName: pdfName,
+            mimeType: 'application/pdf',
+            sessionId,
+            prefix: 'magazine-print',
+          });
+          printPdfUrl = stored.publicUrl;
+        }
+      } else if (body.magazinePdf.startsWith('http://') || body.magazinePdf.startsWith('https://')) {
+        printPdfUrl = body.magazinePdf;
+      }
+    }
+
+    const [
+      currentPreviewUrl,
+      frontPreviewUrl,
+      backPreviewUrl,
+      leftSleevePreviewUrl,
+      rightSleevePreviewUrl,
+    ] = await Promise.all([
+      saveSnapshot(body.currentSnapshot, 'current'),
+      saveSnapshot(body.frontSnapshot, 'front'),
+      saveSnapshot(body.backSnapshot, 'back'),
+      saveSnapshot(body.leftSleeveSnapshot, 'left_sleeve'),
+      saveSnapshot(body.rightSleeveSnapshot, 'right_sleeve'),
+    ]);
+
+    const processedArtworks: Array<{ name: string; url: string; side: string; placement?: string }> = [];
+    for (let i = 0; i < uploadedArtworks.length; i++) {
+      const art = uploadedArtworks[i];
+      if (!art) continue;
+      const rawUrl = art.dataUrl || art.url || '';
+      let finalArtworkUrl = rawUrl;
+      if (typeof rawUrl === 'string' && rawUrl.startsWith('data:image/')) {
+        const parsed = parseBase64DataUrl(rawUrl);
+        if (parsed) {
+          const safeName = String(art.name || `artwork_${i + 1}`).replace(/[^a-zA-Z0-9._-]/g, '_');
+          const stored = await uploadWithLocalFallback({
+            buffer: parsed.buffer,
+            fileName: `art_${i + 1}_${safeName}.png`,
+            mimeType: parsed.contentType,
+            sessionId,
+            prefix: 'customizer',
+          });
+          finalArtworkUrl = stored.publicUrl;
+        }
+      }
+      processedArtworks.push({
+        name: art.name || `Graphic #${i + 1}`,
+        url: finalArtworkUrl,
+        side: art.side || 'front',
+        placement: art.placementTarget || art.placement || undefined,
+      });
+    }
+
+    const frontArt = processedArtworks.find((a) => a.side === 'front') || processedArtworks[0];
+    const backArt = processedArtworks.find((a) => a.side === 'back');
+    const leftSleeveArt = processedArtworks.find((a) => a.side === 'left-sleeve');
+    const rightSleeveArt = processedArtworks.find((a) => a.side === 'right-sleeve');
+
+    const frontDesignFileUrl = frontArt?.url || null;
+    const backDesignFileUrl = backArt?.url || null;
+    const leftSleeveDesignFileUrl = leftSleeveArt?.url || null;
+    const rightSleeveDesignFileUrl = rightSleeveArt?.url || null;
+    const designFileUrl =
+      printPdfUrl ||
+      frontDesignFileUrl ||
+      backDesignFileUrl ||
+      leftSleeveDesignFileUrl ||
+      rightSleeveDesignFileUrl ||
+      null;
+
+    return c.json({
+      success: true,
+      printPdfUrl,
+      currentPreviewUrl,
+      frontPreviewUrl,
+      backPreviewUrl,
+      leftSleevePreviewUrl,
+      rightSleevePreviewUrl,
+      previewFileUrl: currentPreviewUrl || frontPreviewUrl || backPreviewUrl,
+      frontDesignFileUrl,
+      backDesignFileUrl,
+      leftSleeveDesignFileUrl,
+      rightSleeveDesignFileUrl,
+      designFileUrl,
+      uploadedArtworks: processedArtworks,
+    });
+  } catch (err) {
+    console.error('[customizer/upload] error:', err);
+    return c.json({ success: false, message: 'Failed to process customizer uploads' }, 500);
+  }
+});
+
+// ─── Wall Studio Catalog, Themes, Pricing & Recommendations ───────────────────
+studiosRouter.get('/wall-studio/layouts/:slug', async (c) => {
+  const slug = c.req.param('slug');
+  try {
+    const found = await db
+      .select()
+      .from(wallLayouts)
+      .where(sql`${wallLayouts.slug} = ${slug} OR ${wallLayouts.id} = ${slug}`)
+      .limit(1);
+    if (found[0]) {
+      return c.json({ success: true, layout: found[0] });
+    }
+  } catch (err) {
+    console.warn('[wall-studio/layouts/:slug] DB lookup fallback:', err);
+  }
+  const fallback = getLayoutById(slug);
+  if (fallback) {
+    return c.json({ success: true, layout: fallback });
+  }
+  return c.json({ success: false, message: 'Layout not found' }, 404);
+});
+
+studiosRouter.get('/wall-studio/posters', (c) => {
+  const search = (c.req.query('q') || '').toLowerCase();
+  const theme = c.req.query('theme') || '';
+  const orientation = c.req.query('orientation') || '';
+  const isSplit = c.req.query('isSplit');
+  const isHero = c.req.query('isHero');
+
+  let filtered = [...FREGORO_ARTWORKS];
+  if (theme && theme !== 'all') filtered = filtered.filter((p) => p.themeSlug === theme);
+  if (orientation) filtered = filtered.filter((p) => p.orientation === orientation);
+  if (isSplit === 'true') filtered = filtered.filter((p) => p.isSplitCompatible);
+  if (isHero === 'true') filtered = filtered.filter((p) => p.heroCompatible);
+  if (search) {
+    filtered = filtered.filter(
+      (p) =>
+        p.title.toLowerCase().includes(search) ||
+        p.themeSlug.toLowerCase().includes(search) ||
+        p.tags.some((t) => t.toLowerCase().includes(search)),
+    );
+  }
+  return c.json({ success: true, posters: filtered }, 200, {
+    'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
+  });
+});
+
+studiosRouter.get('/wall-studio/prebuilt', (c) => {
+  return c.json({ success: true, prebuiltWalls: FREGORO_PREBUILT_WALLS }, 200, {
+    'Cache-Control': 'public, max-age=120, stale-while-revalidate=600',
+  });
+});
+
+studiosRouter.get('/wall-studio/prebuilt/:slug', (c) => {
+  const wall = getPrebuiltWallBySlug(c.req.param('slug'));
+  if (!wall) return c.json({ success: false, message: 'Prebuilt wall not found' }, 404);
+  return c.json({ success: true, prebuiltWall: wall });
+});
+
+studiosRouter.get('/wall-studio/themes', (c) => {
+  return c.json({ success: true, themes: FREGORO_THEMES }, 200, {
+    'Cache-Control': 'public, max-age=300, stale-while-revalidate=600',
+  });
+});
+
+studiosRouter.post('/wall-studio/pricing', async (c) => {
+  const body = (await c.req.json().catch(() => ({}))) as Record<string, any>;
+  if (!body.layoutId) {
+    return c.json({ success: false, message: 'Missing layoutId' }, 400);
+  }
+  const pricing = verifyWallPriceServer(String(body.layoutId), body.selections || {});
+  if (!pricing) {
+    return c.json({ success: false, message: 'Layout not found for pricing' }, 404);
+  }
+  return c.json({ success: true, pricing });
+});
+
+studiosRouter.post('/wall-studio/recommend', async (c) => {
+  const body = (await c.req.json().catch(() => ({}))) as Record<string, any>;
+  if (!body.slot || !body.layout) {
+    return c.json({ success: false, message: 'Missing slot or layout data' }, 400);
+  }
+  const recommendations = getSlotRecommendations(
+    body.slot,
+    body.layout,
+    body.currentSelections || {},
+    body.themeSlug || 'all',
+  );
+  return c.json({ success: true, recommendations: recommendations.slice(0, 15) });
 });

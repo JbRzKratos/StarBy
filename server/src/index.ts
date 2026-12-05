@@ -12,6 +12,12 @@ import { accountRouter } from './routes/account';
 import { reviewsRouter } from './routes/reviews';
 import { bulkOrdersRouter } from './routes/bulkOrders';
 import { studiosRouter } from './routes/studios';
+import { adminRouter } from './routes/admin';
+import { ordersPdfRouter } from './routes/ordersPdf';
+import { webhooksRouter } from './routes/webhooks';
+import { cronRouter } from './routes/cron';
+import { diagnosticsRouter } from './routes/diagnostics';
+import { limitedEditionRouter } from './routes/limitedEdition';
 
 const app = new Hono();
 
@@ -20,7 +26,7 @@ app.use(
   '/api/*',
   cors({
     origin: (origin) => origin || '*',
-    allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowHeaders: ['Content-Type', 'x-cart-session', 'Authorization'],
   }),
 );
@@ -41,6 +47,12 @@ app.route('/api', accountRouter);
 app.route('/api', reviewsRouter);
 app.route('/api/bulk-orders', bulkOrdersRouter);
 app.route('/api', studiosRouter);
+app.route('/api/admin', adminRouter);
+app.route('/api', ordersPdfRouter);
+app.route('/api/webhooks', webhooksRouter);
+app.route('/api/cron', cronRouter);
+app.route('/api/diagnostics', diagnosticsRouter);
+app.route('/api/limited-edition', limitedEditionRouter);
 
 app.onError((err, c) => {
   console.error('[API Error]', err);

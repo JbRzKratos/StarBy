@@ -1,4 +1,6 @@
 import { Hono } from 'hono';
+import { db } from '../db';
+import { categories as categoriesTable, products as productsTable, productVariants, wallLayouts } from '../db/schema';
 import categoriesData from '../../../src/data/categories.json';
 import productsData from '../../../src/data/products.json';
 import wallLayoutsData from '../../../src/data/wall-studio/layouts.json';
@@ -10,17 +12,32 @@ import {
 
 export const productsRouter = new Hono();
 
-productsRouter.get('/categories', (c) => {
-  return c.json({ categories: categoriesData });
+productsRouter.get('/categories', async (c) => {
+  const dbCats = await db.select().from(categoriesTable);
+  return c.json({ categories: dbCats.length > 0 ? dbCats : categoriesData });
 });
 
-productsRouter.get('/products/prices', (c) => {
+productsRouter.get('/products/prices', async (c) => {
+  const [dbProds, dbVariants, dbLayouts] = await Promise.all([
+    db.select().from(productsTable),
+    db.select().from(productVariants),
+    db.select().from(wallLayouts),
+  ]);
+
+  const activeProducts =
+    dbProds.length > 0
+      ? dbProds.map((p) => ({
+          ...p,
+          variants: dbVariants.filter((v) => v.productId === p.id),
+        }))
+      : (productsData as Array<Record<string, any>>);
+
   const productPriceMap: Record<string, number> = {};
   const productNameMap: Record<string, string> = {};
   const productSizePricesMap: Record<string, Record<string, number>> = {};
   const variantPriceMap: Record<string, { price: number; inStock: boolean }> = {};
 
-  for (const p of productsData as Array<Record<string, any>>) {
+  for (const p of activeProducts as Array<Record<string, any>>) {
     productPriceMap[p.id] = p.basePrice;
     if (p.slug) productPriceMap[p.slug] = p.basePrice;
     if (p.name) {
@@ -36,8 +53,9 @@ productsRouter.get('/products/prices', (c) => {
     }
   }
 
+  const activeLayouts = dbLayouts.length > 0 ? dbLayouts : (wallLayoutsData as Array<Record<string, any>>);
   const wallLayoutPriceMap: Record<string, number> = {};
-  for (const wl of wallLayoutsData as Array<Record<string, any>>) {
+  for (const wl of activeLayouts as Array<Record<string, any>>) {
     const bp = wl.basePrice ?? 1299;
     wallLayoutPriceMap[wl.id] = bp;
     if (wl.slug) wallLayoutPriceMap[wl.slug] = bp;
@@ -68,7 +86,7 @@ productsRouter.get('/products/prices', (c) => {
   for (const [id, entry] of Object.entries(GARMENT_PRICING)) {
     garments[id] = { basePrice: entry.basePrice, sizePrices: entry.sizePrices };
   }
-  for (const p of productsData as Array<Record<string, any>>) {
+  for (const p of activeProducts as Array<Record<string, any>>) {
     const garmentId = PLAIN_PRODUCT_TO_GARMENT[p.id] || PLAIN_PRODUCT_TO_GARMENT[p.slug];
     if (!garmentId) continue;
     garments[garmentId] = {
