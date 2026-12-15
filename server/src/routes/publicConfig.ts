@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { appConfig } from '../config/env';
 import { getPostgresSql } from '../db';
+import { getOmniwareCredentials } from '../services/omniware';
 import { getRazorpayCredentials } from '../services/razorpay';
 
 export const publicConfigRouter = new Hono();
@@ -10,6 +11,7 @@ export const publicConfigRouter = new Hono();
  * so the Astro site and Admin SPA only require the backend API URL.
  */
 publicConfigRouter.get('/public', async (c) => {
+  const omni = getOmniwareCredentials();
   const rzp = getRazorpayCredentials();
   let storeName = 'Fregoro Studios';
   let contactEmail = appConfig.email.contactEmail;
@@ -43,6 +45,9 @@ publicConfigRouter.get('/public', async (c) => {
     whatsappNumber: appConfig.support.whatsappNumber,
     tawktoPropertyId: appConfig.support.tawktoPropertyId,
     tawktoWidgetId: appConfig.support.tawktoWidgetId,
+    paymentGateway: omni.configured ? 'omniware' : rzp.configured ? 'razorpay' : 'unconfigured',
+    omniwareConfigured: omni.configured,
+    omniwareMode: omni.mode,
     razorpayKeyId: rzp.configured ? rzp.keyId : '',
     razorpayConfigured: rzp.configured,
     storeName,

@@ -77,6 +77,15 @@ export interface CartCustomization {
   frameMaterial?: string | undefined;
   finishType?: string | undefined;
   slotsData?: unknown;
+  garment?: string;
+  uploadedArtworks?: Array<{ name?: string; url?: string; side?: string }>;
+  customArtworkCount?: number;
+  customPrintFee?: number;
+  basePrice?: number;
+  isPlain?: boolean;
+  is3dMockup?: boolean;
+  mode?: string;
+  customerNotes?: string | null;
 }
 
 export interface CartItem {
@@ -222,8 +231,16 @@ export const useCartStore = create<CartState & CartActions>()(
                   const base = getGarmentSizePrice(garmentKey, item.size, data.garments);
                   const layersCount = Array.isArray(item.customization?.layers)
                     ? item.customization.layers.length
-                    : 0;
-                  return { ...item, price: base + getArtworkCharge(garmentKey, layersCount) };
+                    : typeof item.customization?.customArtworkCount === 'number'
+                      ? item.customization.customArtworkCount
+                      : 0;
+                  const curated = Boolean(
+                    item.customization?.designId && !item.customization?.isPlain,
+                  );
+                  return {
+                    ...item,
+                    price: base + getArtworkCharge(garmentKey, layersCount, { curated }),
+                  };
                 }
                 if (typeof data.products[item.productId] === 'number' && !item.customization) {
                   return { ...item, price: data.products[item.productId] };

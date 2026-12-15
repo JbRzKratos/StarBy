@@ -46,6 +46,35 @@ export function GlobalOverlays() {
     if (searchOpen) setSearchLoaded(true);
   }, [searchOpen]);
 
+  useEffect(() => {
+    const onOpenCart = () => {
+      setCartLoaded(true);
+      if (!useCartStore.getState().isOpen) {
+        useCartStore.setState({ isOpen: true });
+      }
+    };
+    const onOpenWishlist = () => {
+      setWishlistLoaded(true);
+      if (!useWishlistStore.getState().isOpen) {
+        useWishlistStore.setState({ isOpen: true });
+      }
+    };
+    const onOpenSearch = () => {
+      setSearchLoaded(true);
+      if (!useSearchStore.getState().isOpen) {
+        useSearchStore.setState({ isOpen: true });
+      }
+    };
+    window.addEventListener('fregoro:open-cart', onOpenCart);
+    window.addEventListener('fregoro:open-wishlist', onOpenWishlist);
+    window.addEventListener('fregoro:open-search', onOpenSearch);
+    return () => {
+      window.removeEventListener('fregoro:open-cart', onOpenCart);
+      window.removeEventListener('fregoro:open-wishlist', onOpenWishlist);
+      window.removeEventListener('fregoro:open-search', onOpenSearch);
+    };
+  }, []);
+
   return (
     <>
       {(cartLoaded || cartOpen) && <CartDrawer />}

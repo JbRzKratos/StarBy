@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import { db } from '../db';
+import { db, getPostgresSql } from '../db';
 import {
   emailEvents,
   bulkOrderRequests,
@@ -479,7 +479,34 @@ export async function sendOrderConfirmationEmails(order: {
   customerEmail: string;
   total: number;
 }) {
-  const items = await db.select().from(orderItems).where(eq(orderItems.orderId, order.id));
+  let items: Array<{
+    productName: string;
+    variantName: string;
+    size: string;
+    quantity: number;
+    totalPrice: number;
+  }> = order.id
+    ? await db.select().from(orderItems).where(eq(orderItems.orderId, order.id))
+    : [];
+
+  if (!items.length) {
+    const sql = getPostgresSql();
+    if (sql) {
+      const pgItems = await sql`
+        SELECT oi."productNameSnapshot", oi."skuSnapshot", oi.size, oi.quantity, oi."totalPrice"
+        FROM public."OrderItem" oi
+        INNER JOIN public."Order" o ON o.id = oi."orderId"
+        WHERE o."publicOrderId" = ${order.publicOrderId}
+      `.catch(() => []);
+      items = pgItems.map((it: Record<string, unknown>) => ({
+        productName: String(it.productNameSnapshot || 'Product'),
+        variantName: String(it.skuSnapshot || 'Standard'),
+        size: String(it.size || 'Standard'),
+        quantity: Number(it.quantity || 1),
+        totalPrice: Number(it.totalPrice || 0),
+      }));
+    }
+  }
   const token = createInvoiceToken(order.publicOrderId, order.customerEmail);
   const invoiceUrl = `${getEmailBaseUrl()}/api/orders/${encodeURIComponent(order.publicOrderId)}/invoice?email=${encodeURIComponent(order.customerEmail)}&token=${encodeURIComponent(token)}`;
   const adminRecipient = getAdminContactEmail();

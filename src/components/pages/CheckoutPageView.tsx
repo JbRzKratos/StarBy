@@ -183,7 +183,8 @@ export default function CheckoutPage() {
           country: 'India',
           phone: shippingAddress.phone || undefined,
         },
-        paymentMethod: 'razorpay',
+        paymentMethod: 'omniware',
+        returnUrlBase: typeof window !== 'undefined' ? window.location.origin : undefined,
         couponCode: appliedCoupon || undefined,
       };
 
@@ -203,6 +204,12 @@ export default function CheckoutPage() {
         errors?: Record<string, string[]>;
         orderId?: string;
         publicOrderId?: string;
+        paymentGateway?: 'omniware' | 'razorpay';
+        omniware?: {
+          actionUrl: string;
+          mode?: string;
+          fields: Record<string, string>;
+        };
         razorpayOrderId?: string;
         razorpayKeyId?: string;
         amount?: number;
@@ -236,8 +243,25 @@ export default function CheckoutPage() {
       }
 
       const targetOrderId = data.publicOrderId || data.orderId || '';
+      if (data.omniware?.actionUrl && data.omniware?.fields && targetOrderId) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = data.omniware.actionUrl;
+        form.style.display = 'none';
+        for (const [key, value] of Object.entries(data.omniware.fields)) {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = key;
+          input.value = String(value ?? '');
+          form.appendChild(input);
+        }
+        document.body.appendChild(form);
+        form.submit();
+        return;
+      }
+
       if (!data.razorpayOrderId || !data.razorpayKeyId || !targetOrderId) {
-        setCheckoutError('Razorpay payment session could not be initialized. Please try again.');
+        setCheckoutError('Payment session could not be initialized. Please try again.');
         setLoading(false);
         submittingRef.current = false;
         return;
@@ -515,7 +539,7 @@ export default function CheckoutPage() {
                         Online Payment (UPI, Credit/Debit Cards, Netbanking, Wallets)
                       </span>
                       <span className="font-mono text-caption text-pearl block mt-0.5">
-                        Secured via Razorpay Payments
+                        Secured via Omniware Payments
                       </span>
                     </div>
                   </div>
@@ -550,7 +574,7 @@ export default function CheckoutPage() {
                     {shippingAddress.state} {shippingAddress.pinCode}
                   </p>
                   <p>
-                    <strong>Payment Method:</strong> Online Payment (Razorpay)
+                    <strong>Payment Method:</strong> Online Payment (Omniware)
                   </p>
                   <p>
                     <strong>Items ({cartItems.length}):</strong>

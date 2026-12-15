@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { api, getAuthToken, getRuntimeApiBase, openOverlay } from '@/lib/api';
+import { api, getAuthToken, getRuntimeApiBase } from '@/lib/api';
+import { useCartStore, type CartItem } from '@/lib/stores/cart-store';
 import { getArtworkCharge } from '@/lib/garment-pricing';
 
 const STORAGE_KEYS = ['fregoro_curated_placements', 'fregoro_curated_placements_v2'] as const;
@@ -382,67 +383,272 @@ export function ClothingMockupIframe({
       }
 
       if (e.data && e.data.type === 'ADD_CLOTHING_MOCKUP_TO_CART' && e.data.payload) {
-        const p = e.data.payload;
-        setIsAddingToCart(true);
+        const payload = e.data.payload;
 
-        void (async () => {
+        const executeAdd = async () => {
+          setIsAddingToCart(true);
           try {
-            let previewUrl =
-              p.currentPreviewUrl || p.frontPreviewUrl || p.previewFileUrl || '/images/hero/tees.webp';
-            if (typeof previewUrl === 'string' && previewUrl.startsWith('data:')) {
-              try {
-                const up = await api.uploadAsset({
-                  fileName: `${p.garmentId || 'custom-tee'}-${Date.now()}.png`,
-                  mimeType: 'image/png',
-                  dataUrl: previewUrl,
-                });
-                previewUrl = up.dataUrl || previewUrl;
-              } catch {}
+            const apiBase = getRuntimeApiBase();
+            let resolvedPrice = payload.price;
+            if (typeof resolvedPrice !== 'number' || resolvedPrice <= 0) {
+              if (payload.designId === 'design-001') {
+                resolvedPrice = 1;
+              } else {
+                try {
+                  const checkId = payload.designId || productId || 'clothing-mockup';
+                  const res = await fetch(
+                    `${apiBase}/api/products/prices?id=${encodeURIComponent(checkId)}`,
+                  );
+                  if (res.ok) {
+                    const data = await res.json();
+                    if (data.success && typeof data.product?.basePrice === 'number') {
+                      resolvedPrice = data.product.basePrice;
+                    }
+                  }
+                } catch {
+                  resolvedPrice = basePrice || 639;
+                }
+              }
             }
 
-            const baseGarmentPrice =
-              typeof p.price === 'number' && p.price > 1 ? p.price : basePrice || 639;
-            const layersCount = Array.isArray(p.layers) ? p.layers.length : p.designId ? 1 : 0;
-            const artworkFee = getArtworkCharge(p.garmentId, layersCount, {
-              curated: Boolean(p.designId),
-            });
-            const unitPrice = baseGarmentPrice + artworkFee;
+            let uploadResult = {
+              currentPreviewUrl: payload.currentPreviewUrl || null,
+              frontPreviewUrl: payload.frontPreviewUrl || null,
+              backPreviewUrl: payload.backPreviewUrl || null,
+              leftSleevePreviewUrl: payload.leftSleevePreviewUrl || null,
+              rightSleevePreviewUrl: payload.rightSleevePreviewUrl || null,
+              previewFileUrl:
+                payload.currentPreviewUrl ||
+                payload.frontPreviewUrl ||
+                payload.previewFileUrl ||
+                null,
+              frontDesignFileUrl: payload.frontDesignFileUrl || null,
+              backDesignFileUrl: payload.backDesignFileUrl || null,
+              leftSleeveDesignFileUrl: payload.leftSleeveDesignFileUrl || null,
+              rightSleeveDesignFileUrl: payload.rightSleeveDesignFileUrl || null,
+              designFileUrl: payload.designFileUrl || payload.frontDesignFileUrl || null,
+              uploadedArtworks: payload.uploadedArtworks || [],
+            };
 
-            await api.addToCart({
-              productId: p.designId || productId || 'clothing-mockup',
-              productSlug: p.designId || 'clothing-mockup',
-              productName: p.name || p.garmentName || productName || 'Custom 3D Streetwear',
-              variantId: p.colorHex || p.colorName || 'custom',
-              variantName: p.colorName || 'Custom Color',
-              size: p.size || 'L',
-              unitPrice,
-              quantity: Number(p.quantity || 1),
-              imageUrl: previewUrl,
+            try {
+              const controller = new AbortController();
+              const timeoutId = setTimeout(() => controller.abort(), 15000);
+              const uploadRes = await fetch(`${apiBase}/api/customizer/upload`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  currentSnapshot: payload.currentPreviewUrl,
+                  frontSnapshot: payload.frontPreviewUrl,
+                  backSnapshot: payload.backPreviewUrl,
+                  leftSleeveSnapshot: payload.leftSleevePreviewUrl,
+                  rightSleeveSnapshot: payload.rightSleevePreviewUrl,
+                  uploadedArtworks: payload.uploadedArtworks || [],
+                  garmentId: payload.garmentId || 'tee',
+                }),
+                signal: controller.signal,
+              });
+              clearTimeout(timeoutId);
+
+              if (uploadRes.ok) {
+                const uploadJson = await uploadRes.json();
+                if (uploadJson.success) {
+                  uploadResult = {
+                    currentPreviewUrl:
+                      uploadJson.currentPreviewUrl || uploadResult.currentPreviewUrl,
+                    frontPreviewUrl: uploadJson.frontPreviewUrl || uploadResult.frontPreviewUrl,
+                    backPreviewUrl: uploadJson.backPreviewUrl || uploadResult.backPreviewUrl,
+                    leftSleevePreviewUrl:
+                      uploadJson.leftSleevePreviewUrl || uploadResult.leftSleevePreviewUrl,
+                    rightSleevePreviewUrl:
+                      uploadJson.rightSleevePreviewUrl || uploadResult.rightSleevePreviewUrl,
+                    previewFileUrl: uploadJson.previewFileUrl || uploadResult.previewFileUrl,
+                    frontDesignFileUrl:
+                      uploadJson.frontDesignFileUrl || uploadResult.frontDesignFileUrl,
+                    backDesignFileUrl:
+                      uploadJson.backDesignFileUrl || uploadResult.backDesignFileUrl,
+                    leftSleeveDesignFileUrl:
+                      uploadJson.leftSleeveDesignFileUrl || uploadResult.leftSleeveDesignFileUrl,
+                    rightSleeveDesignFileUrl:
+                      uploadJson.rightSleeveDesignFileUrl || uploadResult.rightSleeveDesignFileUrl,
+                    designFileUrl: uploadJson.designFileUrl || uploadResult.designFileUrl,
+                    uploadedArtworks:
+                      uploadJson.uploadedArtworks || uploadResult.uploadedArtworks,
+                  };
+                }
+              }
+            } catch (uploadErr) {
+              console.warn('[ClothingMockupIframe] Upload error or timeout (using fallback):', uploadErr);
+            }
+
+            const garmentKey = String(payload.garmentId || '').toLowerCase();
+            const mockupFamily = garmentKey.includes('hoodie')
+              ? 'hoodie'
+              : garmentKey.includes('oversized')
+                ? 'oversized-tee'
+                : 'tee';
+            const rawColor = String(
+              payload.garmentColor || payload.colorName || payload.colorHex || 'white',
+            );
+            const colorValue = rawColor.toLowerCase().replace('#', '');
+            const isDarkGarment =
+              colorValue.length === 6
+                ? parseInt(colorValue.slice(0, 2), 16) * 0.299 +
+                    parseInt(colorValue.slice(2, 4), 16) * 0.587 +
+                    parseInt(colorValue.slice(4, 6), 16) * 0.114 <
+                  128
+                : /black|navy|charcoal|maroon|brown|grey|gray/.test(colorValue);
+            const fallbackMockup = `/images/mockups/${mockupFamily}-${
+              isDarkGarment ? 'black' : 'white'
+            }-front.webp`;
+
+            const safeImage =
+              uploadResult.currentPreviewUrl ||
+              uploadResult.frontPreviewUrl ||
+              uploadResult.previewFileUrl ||
+              fallbackMockup;
+
+            const customArtworkCount =
+              typeof payload.customArtworkCount === 'number'
+                ? payload.customArtworkCount
+                : Array.isArray(uploadResult.uploadedArtworks)
+                  ? uploadResult.uploadedArtworks.length
+                  : Array.isArray(payload.layers)
+                    ? payload.layers.length
+                    : 0;
+            const isCuratedPayload = Boolean(payload.designId && !payload.plain);
+            const customPrintFee =
+              typeof payload.customPrintFee === 'number'
+                ? payload.customPrintFee
+                : getArtworkCharge(payload.garmentId, customArtworkCount, {
+                    curated: isCuratedPayload,
+                  });
+            const finalResolvedPrice =
+              typeof resolvedPrice === 'number' && resolvedPrice > 0
+                ? resolvedPrice
+                : (basePrice || 639) + customPrintFee;
+            const itemBasePrice =
+              typeof payload.basePrice === 'number'
+                ? payload.basePrice
+                : Math.max(1, finalResolvedPrice - customPrintFee);
+
+            const isCustomUpload = !payload.designId || Boolean(payload.plain);
+            const itemDisplayName = isCustomUpload
+              ? `Custom ${payload.garmentName || 'Garment'}${customArtworkCount > 0 ? ` (${customArtworkCount} Print${customArtworkCount === 1 ? '' : 's'})` : ''}`
+              : payload.designName || productName || `Custom ${payload.garmentName || 'Garment'}`;
+
+            const cartItem: CartItem = {
+              productId: payload.productId || payload.designId || productId || 'clothing-mockup',
+              variantId: `mockup-3d-${payload.garmentId || 'tee'}-${rawColor.replace(/[^a-z0-9]/gi, '')}-${payload.size || 'L'}`,
+              name: itemDisplayName,
+              variant: `${rawColor || 'Custom'} / ${payload.size || 'L'}`,
+              quantity: Number(payload.quantity || 1),
+              price: finalResolvedPrice,
+              size: payload.size || 'L',
+              image: safeImage,
               customization: {
-                type: '3d-clothing-mockup',
-                garmentId: p.garmentId,
-                designId: p.designId,
-                colorHex: p.colorHex,
-                colorName: p.colorName,
-                layers: p.layers || [],
+                garment: payload.garmentName,
+                garmentId: payload.garmentId,
+                color: rawColor,
+                frontDesignFileUrl: uploadResult.frontDesignFileUrl,
+                backDesignFileUrl: uploadResult.backDesignFileUrl,
+                leftSleeveDesignFileUrl: uploadResult.leftSleeveDesignFileUrl,
+                rightSleeveDesignFileUrl: uploadResult.rightSleeveDesignFileUrl,
+                designFileUrl: uploadResult.designFileUrl,
+                currentPreviewFileUrl: uploadResult.currentPreviewUrl,
+                frontPreviewFileUrl: uploadResult.frontPreviewUrl,
+                backPreviewFileUrl: uploadResult.backPreviewUrl,
+                leftSleevePreviewFileUrl: uploadResult.leftSleevePreviewUrl,
+                rightSleevePreviewFileUrl: uploadResult.rightSleevePreviewUrl,
+                previewFileUrl: uploadResult.previewFileUrl,
+                printPosition: 'Custom 3D Studio Mockup',
+                printInstructions: payload.printInstructions || 'Custom 3D Studio Placement',
+                customerNotes: payload.customerNotes || payload.printInstructions || null,
+                designId: payload.designId || null,
+                uploadedArtworks: uploadResult.uploadedArtworks,
+                customArtworkCount,
+                customPrintFee,
+                basePrice: itemBasePrice,
+                isPlain: isCustomUpload,
+                is3dMockup: true,
+                mode: '3d',
               },
-            });
+            };
 
-            await api
+            try {
+              useCartStore.getState().addItem(cartItem);
+            } catch (storageErr) {
+              console.warn('[ClothingMockupIframe] Quota fallback:', storageErr);
+              const cleanItem: CartItem = {
+                ...cartItem,
+                image:
+                  cartItem.image && cartItem.image.startsWith('data:')
+                    ? fallbackMockup
+                    : cartItem.image,
+                customization: cartItem.customization
+                  ? {
+                      ...cartItem.customization,
+                      currentPreviewFileUrl: cartItem.customization.currentPreviewFileUrl?.startsWith('data:')
+                        ? null
+                        : cartItem.customization.currentPreviewFileUrl,
+                      frontPreviewFileUrl: cartItem.customization.frontPreviewFileUrl?.startsWith('data:')
+                        ? null
+                        : cartItem.customization.frontPreviewFileUrl,
+                      backPreviewFileUrl: cartItem.customization.backPreviewFileUrl?.startsWith('data:')
+                        ? null
+                        : cartItem.customization.backPreviewFileUrl,
+                      leftSleevePreviewFileUrl: cartItem.customization.leftSleevePreviewFileUrl?.startsWith('data:')
+                        ? null
+                        : cartItem.customization.leftSleevePreviewFileUrl,
+                      rightSleevePreviewFileUrl: cartItem.customization.rightSleevePreviewFileUrl?.startsWith('data:')
+                        ? null
+                        : cartItem.customization.rightSleevePreviewFileUrl,
+                      previewFileUrl: cartItem.customization.previewFileUrl?.startsWith('data:')
+                        ? null
+                        : cartItem.customization.previewFileUrl,
+                      designFileUrl: cartItem.customization.designFileUrl?.startsWith('data:')
+                        ? null
+                        : cartItem.customization.designFileUrl,
+                      frontDesignFileUrl: cartItem.customization.frontDesignFileUrl?.startsWith('data:')
+                        ? null
+                        : cartItem.customization.frontDesignFileUrl,
+                      backDesignFileUrl: cartItem.customization.backDesignFileUrl?.startsWith('data:')
+                        ? null
+                        : cartItem.customization.backDesignFileUrl,
+                      leftSleeveDesignFileUrl: cartItem.customization.leftSleeveDesignFileUrl?.startsWith('data:')
+                        ? null
+                        : cartItem.customization.leftSleeveDesignFileUrl,
+                      rightSleeveDesignFileUrl: cartItem.customization.rightSleeveDesignFileUrl?.startsWith('data:')
+                        ? null
+                        : cartItem.customization.rightSleeveDesignFileUrl,
+                    }
+                  : null,
+              };
+              useCartStore.getState().addItem(cleanItem);
+            }
+
+            void api
               .saveDesign({
-                title: p.name || p.garmentName || 'Custom 3D Apparel',
-                productId: p.designId || 'clothing-mockup',
-                garmentType: p.garmentId || 'regular-t-shirt',
-                previewUrl,
-                configData: { colorName: p.colorName, size: p.size, garmentId: p.garmentId },
+                title: itemDisplayName,
+                productId: payload.designId || 'clothing-mockup',
+                garmentType: payload.garmentId || 'regular-t-shirt',
+                previewUrl: safeImage,
+                configData: {
+                  colorName: rawColor,
+                  size: payload.size,
+                  garmentId: payload.garmentId,
+                },
               })
               .catch(() => {});
 
-            openOverlay('cart');
+            useCartStore.getState().setCartOpen(true);
+          } catch (err) {
+            console.error('[ClothingMockupIframe] Failed to add item to bag:', err);
           } finally {
             setIsAddingToCart(false);
           }
-        })();
+        };
+
+        void executeAdd();
       }
     };
 

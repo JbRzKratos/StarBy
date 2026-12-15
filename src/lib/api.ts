@@ -47,8 +47,13 @@ export function getRuntimeApiBase(): string {
  * and static export builds (resolving design previews, gitignored R2 assets,
  * and `/api/*` endpoints).
  */
+const BROKEN_R2_ACCOUNT_ORIGIN = 'https://pub-dc27e0b13ac01c0c736ef7cbc5a86b5b.r2.dev';
+
 export function resolveMediaUrl(url?: string | null): string {
   if (!url) return '';
+  if (url.startsWith(BROKEN_R2_ACCOUNT_ORIGIN)) {
+    return `${R2_PUBLIC_URL}${url.slice(BROKEN_R2_ACCOUNT_ORIGIN.length)}`;
+  }
   if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:') || url.startsWith('blob:')) {
     return url;
   }

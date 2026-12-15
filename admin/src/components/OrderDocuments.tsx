@@ -141,7 +141,12 @@ export function AdminShippingLabelButton({
       <hr/>
       <p><strong>SHIP TO:</strong><br/>${customerName || 'Customer'}<br/>${shippingAddress?.street || ''}<br/>${shippingAddress?.city || ''}, ${shippingAddress?.state || ''} ${shippingAddress?.zip || ''}<br/>Phone: ${shippingAddress?.phone || '—'}</p>
       <hr/>
-      <p><strong>FROM:</strong> Fregoro Studios, Bengaluru, India</p>
+      <p><strong>FROM:</strong><br/>
+      Fregoro Studios<br/>
+      Plot No: A-134, N.G.G.O Nagar, Selai Village<br/>
+      Thiruvallur - 631203, Tamil Nadu, India<br/>
+      Phone: +91 86809 91921<br/>
+      Email: fregorostudios@gmail.com</p>
       <script>window.print();</script>
       </body></html>
     `);

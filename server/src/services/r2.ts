@@ -8,6 +8,7 @@ import {
   type ListObjectsV2CommandOutput,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { appConfig } from '../config/env';
 import { db } from '../db';
 import { uploadedAssets } from '../db/schema';
 
@@ -24,11 +25,11 @@ export function isR2Configured(): boolean {
 
 export function getR2PublicUrl(objectKey: string): string {
   const base =
+    appConfig.r2.publicUrl ||
+    process.env.R2_PUBLIC_URL ||
     process.env.PUBLIC_R2_PUBLIC_URL ||
     process.env.NEXT_PUBLIC_R2_PUBLIC_URL ||
-    (process.env.R2_ACCOUNT_ID
-      ? `https://pub-${process.env.R2_ACCOUNT_ID}.r2.dev`
-      : 'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev');
+    'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev';
   return `${base.replace(/\/+$/, '')}/${objectKey.replace(/^\/+/, '')}`;
 }
 

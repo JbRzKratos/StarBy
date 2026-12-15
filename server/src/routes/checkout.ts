@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { getActorFromRequest } from '../middleware/auth';
 import { addItemToCart, getCartWithItems } from '../services/cart';
 import {
+  finalizeOmniwareCallback,
   getOrderByPublicId,
   initiateCheckout,
   verifyAndFinalizePayment,
@@ -25,6 +26,7 @@ const addressShape = z.object({
 const checkoutSchema = z.object({
   sessionId: z.string().min(1).optional(),
   couponCode: z.string().optional(),
+  returnUrlBase: z.string().url().optional(),
   customer: addressShape.optional(),
   address: addressShape.optional(),
   items: z
@@ -78,6 +80,7 @@ checkoutRouter.post('/checkout', zValidator('json', checkoutSchema), async (c) =
       userId: actor?.id ?? null,
       supabaseUserId: actor?.supabaseId ?? null,
       couponCode: body.couponCode,
+      returnUrlBase: body.returnUrlBase,
       customer,
     });
     return c.json(
@@ -141,6 +144,41 @@ checkoutRouter.post('/verify-payment', zValidator('json', verifySchema), async (
     const message = err instanceof Error ? err.message : 'Payment verification failed';
     return c.json({ ok: false, success: false, status: 'failed', message, error: message }, 400);
   }
+});
+
+async function handleOmniwareReturn(rawParams: Record<string, string>) {
+  const qs = new URLSearchParams();
+  try {
+    const result = await finalizeOmniwareCallback(rawParams);
+    qs.set('order_id', result.orderId);
+    qs.set('payment_status', result.paymentStatus);
+    if (result.transactionId) qs.set('transaction_id', result.transactionId);
+    if (result.paymentStatus !== 'paid' && result.responseMessage) {
+      qs.set('message', result.responseMessage);
+    }
+  } catch (err) {
+    const orderId = String(rawParams.order_id || '').trim();
+    if (orderId) qs.set('order_id', orderId);
+    qs.set('payment_status', 'failed');
+    qs.set('message', err instanceof Error ? err.message : 'Payment verification failed');
+  }
+  return `/payment/status?${qs.toString()}`;
+}
+
+checkoutRouter.post('/payments/omniware/return', async (c) => {
+  const body = await c.req.parseBody();
+  const params: Record<string, string> = {};
+  for (const [key, val] of Object.entries(body)) {
+    if (typeof val === 'string') params[key] = val;
+  }
+  const redirectPath = await handleOmniwareReturn(params);
+  return c.redirect(redirectPath, 302);
+});
+
+checkoutRouter.get('/payments/omniware/return', async (c) => {
+  const params = c.req.query();
+  const redirectPath = await handleOmniwareReturn(params);
+  return c.redirect(redirectPath, 302);
 });
 
 checkoutRouter.post('/track', async (c) => {

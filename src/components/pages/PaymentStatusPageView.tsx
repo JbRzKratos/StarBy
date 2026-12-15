@@ -36,17 +36,18 @@ function PaymentStatusContent() {
       return;
     }
 
-    // Check if return URL query parameters explicitly indicate drop/cancellation
+    // Check if return URL query parameters explicitly indicate drop/cancellation or failure
     const txStatus = (
       searchParams.get('txStatus') ||
       searchParams.get('payment_status') ||
       ''
     ).toUpperCase();
-    if (txStatus === 'CANCELLED' || txStatus === 'USER_DROPPED') {
+    if (txStatus === 'CANCELLED' || txStatus === 'USER_DROPPED' || txStatus === 'FAILED') {
       setStatus('failed');
-      setFailureType('cancelled');
+      setFailureType(txStatus === 'FAILED' ? 'declined' : 'cancelled');
       setErrorMessage(
-        'Payment was cancelled. Your cart has been kept intact so you can retry whenever ready.',
+        searchParams.get('message') ||
+          'Payment was cancelled or declined. Your cart has been kept intact so you can retry whenever ready.',
       );
       return;
     }
@@ -96,7 +97,7 @@ function PaymentStatusContent() {
             setStatus('failed');
             setFailureType('cancelled');
             setErrorMessage(
-              'No payment confirmation was received from Razorpay. Your cart has been kept intact so you can retry checkout.',
+              'No payment confirmation was received from the payment gateway. Your cart has been kept intact so you can retry checkout.',
             );
           }
         } else {
@@ -136,7 +137,7 @@ function PaymentStatusContent() {
                 Verifying Payment
               </h1>
               <p className="font-mono text-sm text-[#F5F1EA]/60 mt-2">
-                Securing live confirmation from Razorpay gateway…
+                Securing live confirmation from payment gateway…
               </p>
             </div>
             <p className="font-mono text-xs text-[#F5F1EA]/40">

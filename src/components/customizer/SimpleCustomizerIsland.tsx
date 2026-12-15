@@ -6,7 +6,8 @@ import {
   Sparkles,
   ArrowLeft,
 } from '@gravity-ui/icons';
-import { api, formatMoney, openOverlay } from '@/lib/api';
+import { formatMoney } from '@/lib/api';
+import { useCartStore } from '@/lib/stores/cart-store';
 import type { Product } from '@/data/products';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -40,26 +41,24 @@ export function SimpleCustomizerIsland({ product }: { product: Product }) {
   const handleAdd = async () => {
     setAdding(true);
     try {
-      await api.addToCart({
+      useCartStore.getState().addItem({
         productId: product.id,
-        productSlug: product.slug,
-        productName: `${product.name} (Custom)`,
         variantId: product.variants?.[0]?.id || 'custom',
-        variantName: 'Custom Edition',
+        name: `${product.name} (Custom)`,
+        variant: 'Custom Edition',
         size: selectedSize,
-        unitPrice: price,
+        price,
         quantity: 1,
-        imageUrl: defaultImg,
+        image: defaultImg,
         customization: {
-          type: '2d-studio',
-          customText,
-          textColor,
-          scale,
-          hasUploadedArt: Boolean(uploadedArt),
+          text: customText,
+          color: textColor,
+          previewFileUrl: defaultImg,
+          uploadedImage: uploadedArt || null,
         },
       });
       setAdded(true);
-      openOverlay('cart');
+      useCartStore.getState().setCartOpen(true);
       setTimeout(() => setAdded(false), 1800);
     } finally {
       setAdding(false);

@@ -1,7 +1,15 @@
 import { eq } from 'drizzle-orm';
+import { appConfig } from '../config/env';
 import { db, getPostgresSql } from '../db';
 import { orderItems, orders, type ShippingAddressJson } from '../db/schema';
 import { clearCart, getCartWithItems } from './cart';
+import { sendOrderConfirmationEmails } from './email';
+import {
+  buildOmniwarePaymentRequest,
+  fetchOmniwarePaymentStatus,
+  getOmniwareCredentials,
+  verifyOmniwareResponseHash,
+} from './omniware';
 import {
   createRazorpayOrder,
   fetchRazorpayOrderStatus,
@@ -33,6 +41,7 @@ export interface CheckoutInput {
   supabaseUserId?: string | null;
   customer: ShippingAddressJson;
   couponCode?: string;
+  returnUrlBase?: string;
 }
 
 export async function initiateCheckout(input: CheckoutInput) {
@@ -48,6 +57,10 @@ export async function initiateCheckout(input: CheckoutInput) {
   );
   const finalTotal = Math.max(1, cart.total - discount);
   const publicOrderId = generatePublicOrderId();
+
+  const omniwareCreds = getOmniwareCredentials();
+  const useOmniware = omniwareCreds.configured;
+  const paymentProvider = useOmniware ? 'omniware' : 'razorpay';
 
   const [createdOrder] = await db
     .insert(orders)
@@ -65,7 +78,7 @@ export async function initiateCheckout(input: CheckoutInput) {
       shippingFee: cart.shippingFee,
       total: finalTotal,
       currency: 'INR',
-      paymentProvider: 'razorpay',
+      paymentProvider,
       paymentStatus: 'pending',
       orderStatus: 'pending_payment',
     })
@@ -88,22 +101,48 @@ export async function initiateCheckout(input: CheckoutInput) {
     })),
   );
 
-  const rzpOrder = await createRazorpayOrder({
-    amountInInr: finalTotal,
-    currency: 'INR',
-    receipt: publicOrderId,
-    notes: {
-      publicOrderId,
-      customerEmail: input.customer.email,
+  let gatewayOrderId = publicOrderId;
+  let gatewayMode: string = omniwareCreds.mode;
+  let omniwareSession: ReturnType<typeof buildOmniwarePaymentRequest> | null = null;
+  let rzpOrder: Awaited<ReturnType<typeof createRazorpayOrder>> | null = null;
+
+  if (useOmniware) {
+    const base = (input.returnUrlBase || appConfig.siteUrl).replace(/\/+$/, '');
+    omniwareSession = buildOmniwarePaymentRequest({
+      orderId: publicOrderId,
+      amountInInr: finalTotal,
+      currency: 'INR',
+      description: `Fregoro Studios Order ${publicOrderId}`,
       customerName: input.customer.name,
-    },
-  });
+      customerEmail: input.customer.email,
+      customerPhone: input.customer.phone,
+      addressLine1: input.customer.street,
+      city: input.customer.city,
+      state: input.customer.state,
+      zipCode: input.customer.zip,
+      country: 'IND',
+      returnUrl: `${base}/api/payments/omniware/return`,
+    });
+  } else {
+    rzpOrder = await createRazorpayOrder({
+      amountInInr: finalTotal,
+      currency: 'INR',
+      receipt: publicOrderId,
+      notes: {
+        publicOrderId,
+        customerEmail: input.customer.email,
+        customerName: input.customer.name,
+      },
+    });
+    gatewayOrderId = rzpOrder.id;
+    gatewayMode = rzpOrder.mode;
+  }
 
   await db
     .update(orders)
     .set({
-      cfOrderId: rzpOrder.id,
-      paymentSessionId: rzpOrder.id,
+      cfOrderId: gatewayOrderId,
+      paymentSessionId: gatewayOrderId,
       updatedAt: new Date(),
     })
     .where(eq(orders.id, createdOrder.id));
@@ -123,7 +162,7 @@ export async function initiateCheckout(input: CheckoutInput) {
           ${pgOrderId}, ${input.supabaseUserId || null}, ${finalTotal},
           'pending_payment', 'pending', ${JSON.stringify(input.customer)}::jsonb,
           ${appliedCoupon}, ${discount}, 'standard', 'INR',
-          ${rzpOrder.id}, 'razorpay', ${publicOrderId},
+          ${gatewayOrderId}, ${paymentProvider}, ${publicOrderId},
           ${cart.shippingFee}, ${cart.subtotal}, 0, NOW(), NOW()
         )
       `;
@@ -147,15 +186,34 @@ export async function initiateCheckout(input: CheckoutInput) {
     }
   }
 
+  if (omniwareSession) {
+    return {
+      publicOrderId,
+      paymentGateway: 'omniware' as const,
+      omniware: omniwareSession,
+      amount: finalTotal,
+      total: finalTotal,
+      discount,
+      currency: 'INR',
+      mode: gatewayMode,
+      customer: {
+        name: input.customer.name,
+        email: input.customer.email,
+        contact: input.customer.phone,
+      },
+    };
+  }
+
   return {
     publicOrderId,
-    razorpayOrderId: rzpOrder.id,
-    razorpayKeyId: rzpOrder.keyId,
-    amount: rzpOrder.amount,
+    paymentGateway: 'razorpay' as const,
+    razorpayOrderId: rzpOrder!.id,
+    razorpayKeyId: rzpOrder!.keyId,
+    amount: rzpOrder!.amount,
     total: finalTotal,
     discount,
-    currency: rzpOrder.currency,
-    mode: rzpOrder.mode,
+    currency: rzpOrder!.currency,
+    mode: gatewayMode,
     customer: {
       name: input.customer.name,
       email: input.customer.email,
@@ -200,6 +258,15 @@ export async function verifyAndFinalizePayment(params: {
       throw new Error('Invalid Razorpay payment signature.');
     }
     isPaid = true;
+  } else if (order.paymentProvider === 'omniware' || getOmniwareCredentials().configured) {
+    try {
+      const omniStatus = await fetchOmniwarePaymentStatus(order.publicOrderId);
+      isPaid = omniStatus.status === 'paid';
+      isFailed = omniStatus.status === 'failed';
+      if (omniStatus.transactionId) resolvedPaymentId = omniStatus.transactionId;
+    } catch (err) {
+      console.warn('[Omniware] Status check fallback:', err);
+    }
   } else {
     const gatewayOrderId = params.razorpayOrderId || order.cfOrderId || '';
     if (gatewayOrderId) {
@@ -242,6 +309,13 @@ export async function verifyAndFinalizePayment(params: {
 
   if (isPaid) {
     await clearCart(order.sessionId);
+    sendOrderConfirmationEmails({
+      id: updated.id,
+      publicOrderId: updated.publicOrderId,
+      customerName: updated.customerName,
+      customerEmail: updated.customerEmail,
+      total: updated.total,
+    }).catch((err) => console.warn('[Email] Order confirmation failed:', err));
   }
 
   const items = await db.select().from(orderItems).where(eq(orderItems.orderId, order.id));
@@ -308,5 +382,113 @@ export async function getOrderByPublicId(publicOrderId: string) {
       totalPrice: Number(it.totalPrice ?? it.price ?? 0),
       customization: it.customization || null,
     })),
+  };
+}
+
+export async function finalizeOmniwareCallback(payload: Record<string, string>) {
+  const orderId = String(payload.order_id || '').trim();
+  if (!orderId) {
+    throw new Error('Missing order_id in Omniware callback.');
+  }
+
+  const validHash = verifyOmniwareResponseHash(payload);
+  if (!validHash) {
+    throw new Error('Invalid Omniware response signature.');
+  }
+
+  const responseCode = String(payload.response_code ?? '').trim();
+  const isPaid = responseCode === '0';
+  const transactionId = payload.transaction_id ? String(payload.transaction_id).trim() : null;
+  const responseMessage = payload.response_message ? String(payload.response_message).trim() : '';
+
+  const nextPaymentStatus = isPaid ? 'paid' : 'failed';
+  const nextOrderStatus = isPaid ? 'placed' : 'cancelled';
+
+  const existing = await db
+    .select()
+    .from(orders)
+    .where(eq(orders.publicOrderId, orderId))
+    .limit(1);
+
+  if (existing[0]) {
+    if (existing[0].paymentStatus !== 'paid') {
+      await db
+        .update(orders)
+        .set({
+          paymentStatus: nextPaymentStatus,
+          orderStatus: nextOrderStatus,
+          cfPaymentId: transactionId ?? existing[0].cfPaymentId,
+          updatedAt: new Date(),
+        })
+        .where(eq(orders.id, existing[0].id));
+
+      if (isPaid) {
+        await clearCart(existing[0].sessionId);
+        sendOrderConfirmationEmails({
+          id: existing[0].id,
+          publicOrderId: existing[0].publicOrderId,
+          customerName: existing[0].customerName,
+          customerEmail: existing[0].customerEmail,
+          total: existing[0].total,
+        }).catch((err) => console.warn('[Email] Omniware order confirmation failed:', err));
+      }
+    }
+  }
+
+  const sql = getPostgresSql();
+  if (sql) {
+    try {
+      let pgCustomerName = payload.name || 'Customer';
+      let pgCustomerEmail = payload.email || '';
+      let pgTotal = Number(payload.amount || 0);
+      let shouldSendPgEmail = isPaid && !existing[0];
+
+      if (shouldSendPgEmail) {
+        const pgRows = await sql`
+          SELECT "paymentStatus", "shippingAddress", total
+          FROM public."Order"
+          WHERE "publicOrderId" = ${orderId}
+          LIMIT 1
+        `;
+        const row = pgRows[0];
+        if (!row || row.paymentStatus === 'paid') {
+          shouldSendPgEmail = false;
+        } else {
+          const addr = (row.shippingAddress || {}) as Record<string, string | undefined>;
+          pgCustomerName = addr.name || pgCustomerName;
+          pgCustomerEmail = addr.email || pgCustomerEmail;
+          pgTotal = Number(row.total || pgTotal);
+        }
+      }
+
+      await sql`
+        UPDATE public."Order"
+        SET "paymentStatus" = ${nextPaymentStatus},
+            status = ${nextOrderStatus},
+            "paymentGatewayPaymentId" = COALESCE(${transactionId}, "paymentGatewayPaymentId"),
+            "updatedAt" = NOW()
+        WHERE "publicOrderId" = ${orderId}
+          AND "paymentStatus" <> 'paid'
+      `;
+
+      if (shouldSendPgEmail && pgCustomerEmail) {
+        sendOrderConfirmationEmails({
+          id: 0,
+          publicOrderId: orderId,
+          customerName: pgCustomerName,
+          customerEmail: pgCustomerEmail,
+          total: pgTotal,
+        }).catch((err) => console.warn('[Email] Omniware PG order confirmation failed:', err));
+      }
+    } catch (err) {
+      console.warn('[Order] Supabase Postgres Omniware callback update skipped:', err);
+    }
+  }
+
+  return {
+    orderId,
+    paymentStatus: nextPaymentStatus as 'paid' | 'failed',
+    transactionId,
+    responseMessage,
   };
 }

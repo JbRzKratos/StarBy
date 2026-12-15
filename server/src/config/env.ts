@@ -65,6 +65,16 @@ export const appConfig = {
     webhookSecret: readEnv('RAZORPAY_WEBHOOK_SECRET'),
   },
 
+  omniware: {
+    apiKey: readEnv('OMNIWARE_API_KEY'),
+    salt: readEnv('OMNIWARE_SALT'),
+    mode: (readEnv('OMNIWARE_MODE') || 'TEST').toUpperCase() === 'LIVE' ? 'LIVE' : 'TEST',
+    paymentRequestUrl:
+      readEnv('OMNIWARE_PAYMENT_URL') || 'https://pgbiz.omniware.in/v2/paymentrequest',
+    paymentStatusUrl:
+      readEnv('OMNIWARE_STATUS_URL') || 'https://pgbiz.omniware.in/v2/paymentstatus',
+  },
+
   r2: {
     accountId: readEnv('R2_ACCOUNT_ID'),
     accessKeyId: readEnv('R2_ACCESS_KEY_ID'),
