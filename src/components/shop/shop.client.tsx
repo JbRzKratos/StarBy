@@ -6,10 +6,11 @@ import { ShopDesktop } from './shop.desktop';
 import { ShopMobile } from './shop.mobile';
 import type { Product } from '@/data/products';
 import type { CatalogDesignEntry } from '@/lib/clothing-designs/catalog-page';
+import { useLiveProducts } from '@/lib/live-catalog';
 
 export function ShopClient({
   category,
-  products,
+  products: initialProducts,
   initialDesigns,
   initialTotal,
   initialTotalPages,
@@ -22,6 +23,9 @@ export function ShopClient({
   initialTotalPages?: number;
   shopTabs?: { id: string; label: string }[];
 }) {
+  const products = useLiveProducts(initialProducts, {
+    includeNewFromCategory: category !== 'all' ? category : undefined,
+  });
   const device = useDevice();
   const [mounted, setMounted] = useState(false);
 

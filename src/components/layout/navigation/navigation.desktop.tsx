@@ -58,27 +58,38 @@ export function NavigationDesktop({ variant: _variant = 'solid' }: NavigationDes
   useEffect(() => {
     setMounted(true);
 
-    // Anonymous visitors make up most traffic. Without a Supabase auth cookie
-    // there is no session to resolve, so skip downloading the SDK entirely.
-    if (!document.cookie.includes('-auth-token')) return;
-
     let cancelled = false;
     let unsubscribe: (() => void) | undefined;
 
-    import('@/lib/supabase/client').then(({ createClient }) => {
-      if (cancelled) return;
-      const supabase = createClient();
-      supabase.auth.getUser().then(({ data }) => {
-        if (!cancelled) setUser(data.user);
+    const resolveAuth = () => {
+      const hasToken =
+        document.cookie.includes('-auth-token') || Boolean(localStorage.getItem('fregoro_auth_token'));
+      if (!hasToken) {
+        if (!cancelled) setUser(null);
+        return;
+      }
+
+      import('@/lib/supabase/client').then(({ createClient }) => {
+        if (cancelled) return;
+        const supabase = createClient();
+        supabase.auth.getUser().then(({ data }) => {
+          if (!cancelled) setUser(data.user);
+        });
+        if (!unsubscribe) {
+          const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+            setUser(session?.user ?? null);
+          });
+          unsubscribe = () => authListener.subscription.unsubscribe();
+        }
       });
-      const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-        setUser(session?.user ?? null);
-      });
-      unsubscribe = () => authListener.subscription.unsubscribe();
-    });
+    };
+
+    resolveAuth();
+    window.addEventListener('fregoro:auth-updated', resolveAuth);
 
     return () => {
       cancelled = true;
+      window.removeEventListener('fregoro:auth-updated', resolveAuth);
       unsubscribe?.();
     };
   }, []);

@@ -25,7 +25,7 @@ export function CartDrawer() {
   const totalItems = useCartStore((s) => s.items.reduce((sum, i) => sum + i.quantity, 0));
   const { formatPrice } = usePrice();
 
-  const [mounted, setMounted] = useState(false);
+  const [mounted, setMounted] = useState(() => typeof window !== 'undefined');
   useEffect(() => {
     setMounted(true);
     void useCartStore.getState().syncPrices();
@@ -50,7 +50,7 @@ export function CartDrawer() {
         const tl = gsap.timeline();
 
         // Background blur/fade in
-        tl.fromTo(bgRef.current, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out' });
+        tl.fromTo(bgRef.current, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'power2.out' });
 
         // Mobile Column entrance (slide up)
         if (mobileColRef.current) {

@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Box, ShoppingBag } from 'lucide-react';
 import { ImageGallery } from '@/components/product/image-gallery';
 import { useCartStore } from '@/lib/stores/cart-store';
+import { getRuntimeApiBase } from '@/lib/api';
 
 interface EditionOption {
   id: string;
@@ -36,17 +37,64 @@ const rupees = new Intl.NumberFormat('en-IN', {
 
 export function EditionProduct({
   productId,
-  name,
-  description,
-  coverImage,
-  endsAt,
-  designId,
+  name: initialName,
+  description: initialDescription,
+  coverImage: initialCoverImage,
+  endsAt: initialEndsAt,
+  designId: initialDesignId,
   garment,
-  options,
-  previewOnly = false,
+  options: initialOptions,
+  previewOnly: initialPreviewOnly = false,
 }: EditionProductProps) {
+  const [name, setName] = useState(initialName);
+  const [description, setDescription] = useState(initialDescription);
+  const [coverImage, setCoverImage] = useState(initialCoverImage);
+  const [endsAt, setEndsAt] = useState(initialEndsAt);
+  const [designId, setDesignId] = useState(initialDesignId);
+  const [options, setOptions] = useState<EditionOption[]>(initialOptions);
+  const [previewOnly, setPreviewOnly] = useState(initialPreviewOnly);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const match = window.location.pathname.match(/^\/limited-edition\/([^/]+)/);
+    const slug = match?.[1] && match[1] !== 'view' ? decodeURIComponent(match[1]) : '';
+    if (!slug) return;
+    let cancelled = false;
+    fetch(`${getRuntimeApiBase()}/api/limited-edition/${encodeURIComponent(slug)}`, {
+      cache: 'no-store',
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data?.edition) return;
+        const ed = data.edition;
+        if (ed.name || ed.title) setName(ed.name || ed.title);
+        if (typeof ed.description === 'string') setDescription(ed.description);
+        if (ed.coverImage || ed.image) setCoverImage(ed.coverImage || ed.image);
+        if (ed.endsAt) setEndsAt(new Date(ed.endsAt).toLocaleDateString('en-IN'));
+        if (ed.designId !== undefined) setDesignId(ed.designId);
+        if (ed.state) setPreviewOnly(ed.state !== 'live');
+        if (Array.isArray(ed.stock) && ed.stock.length > 0) {
+          setOptions(
+            ed.stock.map((s: any) => ({
+              id: String(s.variantId || s.id),
+              label: String(s.variant?.name || s.variantId || 'Standard'),
+              size: String(s.size || ''),
+              price: Math.round(Number(s.price || ed.product?.basePrice || 699)),
+              available: Number(s.available ?? s.capacity ?? 0),
+              color: String(s.variant?.colorHex || '#202126'),
+              images: Array.isArray(s.variant?.images) ? s.variant.images : [],
+            })),
+          );
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const [selected, setSelected] = useState(
-    () => options.find((option) => option.available > 0)?.id || options[0]?.id || '',
+    () => initialOptions.find((option) => option.available > 0)?.id || initialOptions[0]?.id || '',
   );
   const [showStudio, setShowStudio] = useState(Boolean(designId));
   const addItem = useCartStore((state) => state.addItem);

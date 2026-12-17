@@ -64,8 +64,20 @@ export async function proxyR2Prefix(
   const incomingUrl = new URL(context.request.url);
   if (context.env.ASSETS) {
     try {
-      const assetRes = await context.env.ASSETS.fetch(context.request);
-      if (assetRes.ok) return assetRes;
+      const assetUrl = new URL(incomingUrl.pathname, incomingUrl.origin);
+      const assetReq = new Request(assetUrl.toString(), {
+        method: context.request.method === 'HEAD' ? 'HEAD' : 'GET',
+      });
+      const assetRes = await context.env.ASSETS.fetch(assetReq);
+      if (assetRes.ok) {
+        const headers = new Headers(assetRes.headers);
+        headers.set('Access-Control-Allow-Origin', '*');
+        return new Response(assetRes.body, {
+          status: assetRes.status,
+          statusText: assetRes.statusText,
+          headers,
+        });
+      }
     } catch {
       // Fallback to R2 below
     }
@@ -77,8 +89,20 @@ export async function proxyR2Prefix(
   const finalPath = pathPart.startsWith(cleanPrefix) ? pathPart : `${cleanPrefix}/${pathPart}`;
   const r2Url = `${r2Base}/${finalPath}${incomingUrl.search}`;
 
-  return fetch(r2Url, {
+  const upstream = await fetch(r2Url, {
     method: context.request.method,
     headers: { Accept: context.request.headers.get('Accept') || '*/*' },
   });
+
+  if (!upstream.ok) {
+    return new Response(upstream.body, {
+      status: upstream.status,
+      statusText: upstream.statusText,
+      headers: {
+        'Cache-Control': 'no-store, max-age=0',
+      },
+    });
+  }
+
+  return upstream;
 }

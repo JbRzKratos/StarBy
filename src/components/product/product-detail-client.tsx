@@ -23,6 +23,7 @@ import {
   type ApparelColorSwatch,
 } from '@/lib/config/apparel-variants';
 import { isProductComingSoon } from '@/data/categories';
+import { fetchLivePrices, useLiveProduct } from '@/lib/live-catalog';
 import { ClothingProductModalLoading } from '@/components/shop/clothing-product-modal-loading';
 import { prefetchClothingProductModal } from '@/components/shop/clothing-product-modal-prefetch';
 
@@ -59,9 +60,29 @@ interface ProductDetailClientProps {
 const APPAREL_CATEGORIES = ['tees', 'hoodies', 'oversized-tees'];
 
 export function ProductDetailClient({
-  product,
+  product: initialProduct,
   clothingDesign: initialClothingDesign = null,
 }: ProductDetailClientProps) {
+  const product = useLiveProduct(initialProduct) ?? initialProduct;
+  const [livePrices, setLivePrices] = useState<any>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchLivePrices().then((data) => {
+      if (!cancelled && data) setLivePrices(data);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [product.id]);
+
+  const isWallStudioLayout = Boolean(
+    product.categorySlug === 'wall-studio' &&
+    (product.id.startsWith('wall_') || product.slug?.startsWith('wall-layout-')),
+  );
+  const wallLayoutSlug = (product.slug || product.id)
+    .replace(/^wall-layout-/, '')
+    .replace(/^wall_/, '');
   const isApparelCategory =
     APPAREL_CATEGORIES.includes(product.categorySlug) ||
     product.tags?.includes('clothing-design') ||
@@ -219,11 +240,10 @@ export function ProductDetailClient({
     }
   }, [isSinglePoster, isAluminium, selectedSize]);
 
-  const isOneRupeeDesign =
-    product.id === 'design-001' || product.basePrice === 1 || clothingDesign?.basePrice === 1;
+  const isOneRupeeDesign = product.basePrice === 1 || clothingDesign?.basePrice === 1;
   const selectedApparelPrice = isOneRupeeDesign
     ? 1
-    : getApparelPrice(selectedGarmentId, selectedSize);
+    : getApparelPrice(selectedGarmentId, selectedSize, livePrices?.garments);
   const [sizeFinder, setSizeFinder] = useState(false);
   const [sizeChart, setSizeChart] = useState(false);
   const [isClothingModalOpen, setIsClothingModalOpen] = useState(false);
@@ -266,8 +286,17 @@ export function ProductDetailClient({
       const baseForSize = product.sizePrices[selectedSize];
       return isGloss ? baseForSize + 20 : baseForSize;
     }
-    return isGloss ? variant.price : variant.price;
-  }, [variant, isAluminium, isGloss, product.basePrice, product.sizePrices, selectedSize]);
+
+    // Respect Admin product.basePrice updates even when variant.price wasn't synced individually
+    const base = product.basePrice > 0 ? product.basePrice : variant.price;
+    if (isSinglePoster) {
+      return isGloss ? base + 20 : base;
+    }
+    if (product.variants && product.variants.length <= 1) {
+      return base;
+    }
+    return variant.price > 0 ? variant.price : base;
+  }, [variant, isAluminium, isGloss, isSinglePoster, product.basePrice, product.sizePrices, product.variants, selectedSize]);
 
   const isComingSoon = isProductComingSoon(product);
 
@@ -395,17 +424,22 @@ export function ProductDetailClient({
       return;
     }
 
-    if (!variant) return;
+    if (!variant && !isWallStudioLayout) return;
     addItem({
       productId: product.id,
-      variantId: variant.id,
+      variantId: variant?.id || 'default',
       name: product.name,
-      variant: variant.name,
-      image: variant.images?.[0] || product.variants?.[0]?.images?.[0] || '',
+      variant: variant?.name || (isWallStudioLayout ? 'Complete Wall Set' : 'Standard'),
+      image: variant?.images?.[0] || product.variants?.[0]?.images?.[0] || '',
       quantity: 1,
       price: currentNonApparelPrice,
-      ...(product.sizes && { size: selectedSize }),
-      customization: null,
+      ...(product.sizes && product.sizes.length > 0 ? { size: selectedSize } : {}),
+      customization: isWallStudioLayout
+        ? {
+            layoutId: wallLayoutSlug,
+            layoutName: product.name,
+          }
+        : null,
     });
     setCartOpen(true);
   };
@@ -598,18 +632,21 @@ export function ProductDetailClient({
                         v.name.toLowerCase().includes('sublimation') ||
                         v.name.toLowerCase().includes('metal');
 
-                      let finishPriceLabel = `₹${v.price}`;
+                      const liveBasePoster =
+                        (product.sizePrices as Record<string, number> | undefined)?.[selectedSize] ??
+                        (product.basePrice > 0 ? product.basePrice : v.price);
+                      let finishPriceLabel = `₹${v.price || product.basePrice}`;
                       let finishDesc = '300 GSM Archival';
                       let icon = '✦';
 
                       if (isVarMatte) {
                         finishDesc = '300 GSM • Smooth Matte';
                         icon = '✦';
-                        finishPriceLabel = '₹129';
+                        finishPriceLabel = formatPrice(liveBasePoster);
                       } else if (isVarGloss) {
                         finishDesc = '300 GSM • Vibrant Lustre (+₹20)';
                         icon = '✧';
-                        finishPriceLabel = '₹149';
+                        finishPriceLabel = formatPrice(liveBasePoster + 20);
                       } else if (isVarAlum) {
                         finishDesc = 'Rigid Aluminium Sheet';
                         icon = '◆';
@@ -617,7 +654,7 @@ export function ProductDetailClient({
                           const p =
                             (product.sizePrices as Record<string, number>)?.[selectedSize] ||
                             (selectedSize === '600x300mm' ? 1640 : selectedSize === '600x1200mm' ? 6200 : 640);
-                          finishPriceLabel = `₹${p}`;
+                          finishPriceLabel = formatPrice(p);
                         } else {
                           finishPriceLabel = 'From ₹640';
                         }
@@ -820,6 +857,14 @@ export function ProductDetailClient({
                           <span className="text-sm text-bone">✦</span>
                           <span>Customize Design</span>
                         </button>
+                      ) : isWallStudioLayout ? (
+                        <Link
+                          href={`/wall-studio?layout=${encodeURIComponent(wallLayoutSlug)}`}
+                          className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-cobalt text-bone font-mono text-caption uppercase tracking-widest hover:bg-cobalt/90 transition-colors font-bold"
+                        >
+                          <span className="text-sm text-bone">✦</span>
+                          <span>Open in Wall Studio →</span>
+                        </Link>
                       ) : (
                         <Link
                           href={
@@ -837,7 +882,7 @@ export function ProductDetailClient({
                         onClick={handleAddToCart}
                         className="flex-1 py-3.5 border border-smoke/70 text-pearl font-mono text-caption uppercase tracking-widest hover:border-pearl hover:text-bone hover:bg-white/[0.03] transition-colors"
                       >
-                        {isPlainApparel ? 'Add to Cart (Plain)' : 'Add to Cart'}
+                        {isPlainApparel ? 'Add to Cart (Plain)' : isWallStudioLayout ? 'Add Complete Wall Set' : 'Add to Cart'}
                       </button>
                     </>
                   ) : (

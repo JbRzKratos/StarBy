@@ -216,14 +216,37 @@ export const useCartStore = create<CartState & CartActions>()(
         syncPrices: async () => {
           const items = get().items;
           if (items.length === 0) return;
+
+          const g = globalThis as Record<string, unknown>;
+          const now = Date.now();
+          const lastSync = typeof g.__fregoroLastPriceSyncAt === 'number' ? g.__fregoroLastPriceSyncAt : 0;
+          if (now - lastSync < 3000 && !g.__fregoroPricesInFlight) return;
+
           try {
-            const res = await fetch(`${getRuntimeApiBase()}/api/products/prices`);
-            if (!res.ok) return;
-            const data = await res.json();
+            let inflight = g.__fregoroPricesInFlight as Promise<Record<string, any> | null> | undefined;
+            if (!inflight) {
+              inflight = fetch(`${getRuntimeApiBase()}/api/products/prices`, { cache: 'no-store' })
+                .then(async (res) => (res.ok ? ((await res.json()) as Record<string, any>) : null))
+                .catch(() => null)
+                .finally(() => {
+                  g.__fregoroLastPriceSyncAt = Date.now();
+                  delete g.__fregoroPricesInFlight;
+                });
+              g.__fregoroPricesInFlight = inflight;
+            }
+            const data = await inflight;
             if (!data?.products) return;
 
             set((state) => ({
               items: state.items.map((item) => {
+                const liveName =
+                  typeof data.names?.[item.productId] === 'string' &&
+                  data.names[item.productId].trim() &&
+                  !(item.name || '').startsWith('Custom ') &&
+                  item.productId !== 'wall-studio-custom'
+                    ? data.names[item.productId].trim()
+                    : item.name;
+
                 const garmentKey =
                   item.customization?.garmentId ||
                   PLAIN_PRODUCT_TO_GARMENT[item.productId];
@@ -239,11 +262,71 @@ export const useCartStore = create<CartState & CartActions>()(
                   );
                   return {
                     ...item,
+                    name: liveName,
                     price: base + getArtworkCharge(garmentKey, layersCount, { curated }),
                   };
                 }
-                if (typeof data.products[item.productId] === 'number' && !item.customization) {
-                  return { ...item, price: data.products[item.productId] };
+
+                if (item.productId.startsWith('design-') && garmentKey) {
+                  const rawDesignPrice =
+                    (item.size && typeof data.sizes?.[item.productId]?.[item.size] === 'number'
+                      ? (data.sizes[item.productId][item.size] as number)
+                      : undefined) ??
+                    (typeof data.products[item.productId] === 'number'
+                      ? (data.products[item.productId] as number)
+                      : 0);
+                  if (rawDesignPrice === 1) {
+                    return { ...item, name: liveName, price: 1 };
+                  }
+                  const garmentBase = getGarmentSizePrice(garmentKey, item.size, data.garments);
+                  const layersCount = Array.isArray(item.customization?.layers)
+                    ? item.customization.layers.length
+                    : typeof item.customization?.customArtworkCount === 'number'
+                      ? item.customization.customArtworkCount
+                      : 0;
+                  const artworkFee = getArtworkCharge(garmentKey, layersCount, { curated: true });
+                  return {
+                    ...item,
+                    name: liveName,
+                    price: Math.max(rawDesignPrice || 0, garmentBase) + artworkFee,
+                  };
+                }
+
+                const variantList = Array.isArray(data.variants?.[item.productId])
+                  ? (data.variants[item.productId] as Array<{ id?: string; size?: string; color?: string; price?: number }>)
+                  : [];
+                const matchedVariant = variantList.find(
+                  (v) =>
+                    (item.variant && (v.id === item.variant || v.color === item.variant)) ||
+                    (item.size && v.size === item.size),
+                );
+                const sizeOverride =
+                  item.size && typeof data.sizes?.[item.productId]?.[item.size] === 'number'
+                    ? (data.sizes[item.productId][item.size] as number)
+                    : undefined;
+                const variantPrice =
+                  typeof matchedVariant?.price === 'number' && matchedVariant.price > 0
+                    ? matchedVariant.price
+                    : undefined;
+                const baseLivePrice =
+                  sizeOverride ??
+                  variantPrice ??
+                  (typeof data.products[item.productId] === 'number'
+                    ? (data.products[item.productId] as number)
+                    : undefined);
+
+                if (typeof baseLivePrice === 'number' && baseLivePrice > 0) {
+                  // Preserve explicit finish/frame surcharges encoded on customized items without overwriting blindly
+                  const extraFee =
+                    item.customization && typeof (item.customization as Record<string, unknown>).finishSurcharge === 'number'
+                      ? Number((item.customization as Record<string, unknown>).finishSurcharge)
+                      : 0;
+                  if (!item.customization || extraFee > 0 || item.productId.startsWith('design-') || Boolean((item as unknown as Record<string, unknown>).isWallProduct)) {
+                    return { ...item, name: liveName, price: baseLivePrice + extraFee };
+                  }
+                }
+                if (liveName !== item.name) {
+                  return { ...item, name: liveName };
                 }
                 return item;
               }),

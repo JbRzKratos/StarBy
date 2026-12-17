@@ -11,6 +11,10 @@ export const WallSummaryBar: React.FC = () => {
   const addItem = useCartStore((state) => state.addItem);
   const setCartOpen = useCartStore((state) => state.setCartOpen);
 
+  React.useEffect(() => {
+    void import('@/components/layout/cart-drawer');
+  }, []);
+
   const [isAdding, setIsAdding] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [showIncompleteNotice, setShowIncompleteNotice] = useState(false);
@@ -60,6 +64,8 @@ export const WallSummaryBar: React.FC = () => {
     setPreviewError(null);
     try {
       const snapshot = startState.getSnapshot();
+      const layout = startState.currentLayout;
+      const currentPricing = startState.pricing;
       const previewUrl = await captureWallPreview(startState.selections);
       if (
         useWallStudioStore.getState().currentLayout !== startState.currentLayout ||
@@ -69,12 +75,12 @@ export const WallSummaryBar: React.FC = () => {
       }
 
       addItem({
-        productId: `wall_${currentLayout.slug}`,
-        variantId: `v_${currentLayout.version}`,
-        name: `${currentLayout.name} Wall Setup`,
-        price: pricing.finalPrice,
+        productId: `wall_${layout.slug}`,
+        variantId: `v_${layout.version}`,
+        name: `${layout.name} Wall Setup`,
+        price: currentPricing.finalPrice,
         quantity: 1,
-        size: currentLayout.coverageLabel,
+        size: layout.coverageLabel,
         image: previewUrl,
         customization: {
           isWallProduct: true,
@@ -88,8 +94,8 @@ export const WallSummaryBar: React.FC = () => {
           coverageLabel: snapshot.coverageLabel,
           physicalPrintCount: snapshot.physicalPrintCount,
           logicalArtworkCount: snapshot.logicalArtworkCount,
-          customUploadCount: pricing.customUploadCount,
-          customUploadSurcharge: pricing.customUploadSurcharge,
+          customUploadCount: currentPricing.customUploadCount,
+          customUploadSurcharge: currentPricing.customUploadSurcharge,
           sizeBreakdown: snapshot.sizeBreakdown,
           slots: snapshot.slots,
           selections: startState.selections,

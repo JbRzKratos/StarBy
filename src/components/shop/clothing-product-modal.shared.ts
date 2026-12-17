@@ -18,6 +18,7 @@ import {
   type ApparelColorSwatch,
 } from '@/lib/config/apparel-variants';
 import { getArtworkCharge } from '@/lib/config/garment-pricing';
+import { fetchLivePrices } from '@/lib/live-catalog';
 
 export interface ClothingProductModalProps {
   design: ClothingDesignEntry | null;
@@ -247,6 +248,17 @@ export function useClothingProductModalState({
 
   // Size selection
   const [selectedSize, setSelectedSize] = useState<string>('L');
+  const [livePrices, setLivePrices] = useState<any>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchLivePrices().then((data) => {
+      if (!cancelled && data) setLivePrices(data);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [design?.id]);
 
   // Currently focused artwork for detailed configuration
   const [activeArtId, setActiveArtId] = useState<string>(
@@ -1185,19 +1197,29 @@ export function useClothingProductModalState({
       currentPlacement === 'back-collar' ||
       currentPlacement === 'full-back';
 
-  const isOneRupee = design?.basePrice === 1 || design?.id === 'design-001';
+  const liveDesignBasePrice =
+    design?.id && typeof livePrices?.products?.[design.id] === 'number'
+      ? livePrices.products[design.id]
+      : design?.basePrice;
+  const liveDesignSizePrices =
+    (design?.id && livePrices?.sizes?.[design.id]) || design?.sizePrices;
+  const isOneRupee = liveDesignBasePrice === 1;
   const selSizeUpper = (selectedSize || 'L').trim().toUpperCase();
   const customDesignSizePrice =
-    design?.sizePrices && typeof design.sizePrices === 'object'
-      ? (design.sizePrices[selSizeUpper] ?? (selSizeUpper === '3XL' || selSizeUpper === 'XXXL' ? (design.sizePrices['3XL'] ?? design.sizePrices['XXXL']) : (design.sizePrices['2XL'] ?? design.sizePrices['XXL'])))
+    liveDesignSizePrices && typeof liveDesignSizePrices === 'object'
+      ? (liveDesignSizePrices[selSizeUpper] ?? (selSizeUpper === '3XL' || selSizeUpper === 'XXXL' ? (liveDesignSizePrices['3XL'] ?? liveDesignSizePrices['XXXL']) : (liveDesignSizePrices['2XL'] ?? liveDesignSizePrices['XXL'])))
       : undefined;
   const designSizePrice =
     typeof customDesignSizePrice === 'number' && customDesignSizePrice > 0
       ? customDesignSizePrice
-      : design?.basePrice && design.basePrice > 0
-        ? design.basePrice
+      : liveDesignBasePrice && liveDesignBasePrice > 0
+        ? liveDesignBasePrice
         : 639;
-  const garmentSizePrice = getApparelPrice(selectedGarmentId, selectedSize || 'L');
+  const garmentSizePrice = getApparelPrice(
+    selectedGarmentId,
+    selectedSize || 'L',
+    livePrices?.garments,
+  );
   // `effectiveIncludedArtworks` excludes deleted, hidden, zero-opacity and
   // colour-mismatched placements, so its size is the active print count.
   const activeArtworkCount = effectiveIncludedArtworks.size;
@@ -1208,9 +1230,16 @@ export function useClothingProductModalState({
     ? 1
     : Math.max(designSizePrice, garmentSizePrice) + artworkCharge;
 
+  const liveDesign =
+    design && livePrices?.names?.[design.id]
+      ? { ...design, name: livePrices.names[design.id], basePrice: designSizePrice }
+      : design && typeof liveDesignBasePrice === 'number' && liveDesignBasePrice !== design.basePrice
+        ? { ...design, basePrice: liveDesignBasePrice }
+        : design;
+
   return {
     mounted,
-    design,
+    design: liveDesign,
     artworks,
     selectedGarmentId,
     setSelectedGarmentId,

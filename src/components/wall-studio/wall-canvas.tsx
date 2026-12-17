@@ -112,6 +112,7 @@ export function WallCanvas() {
             <img
               src={ROOM_SCENE.src}
               alt="Charcoal studio wall with a walnut desk and warm lamp"
+              crossOrigin="anonymous"
               className="pointer-events-none absolute inset-0 h-full w-full"
               draggable={false}
             />

@@ -65,6 +65,16 @@ export const appConfig = {
     webhookSecret: readEnv('RAZORPAY_WEBHOOK_SECRET'),
   },
 
+  cashfree: {
+    appId: readEnv('CASHFREE_APP_ID'),
+    secretKey: readEnv('CASHFREE_SECRET_KEY'),
+    environment:
+      readEnv('CASHFREE_ENVIRONMENT').toLowerCase() === 'production' ||
+      readEnv('CASHFREE_SECRET_KEY').startsWith('cfsk_ma_prod_')
+        ? ('production' as const)
+        : ('sandbox' as const),
+  },
+
   omniware: {
     apiKey: readEnv('OMNIWARE_API_KEY'),
     salt: readEnv('OMNIWARE_SALT'),

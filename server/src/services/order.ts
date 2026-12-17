@@ -3,7 +3,14 @@ import { appConfig } from '../config/env';
 import { db, getPostgresSql } from '../db';
 import { orderItems, orders, type ShippingAddressJson } from '../db/schema';
 import { clearCart, getCartWithItems } from './cart';
+import { validateCouponFromDb } from './catalog';
 import { sendOrderConfirmationEmails } from './email';
+import {
+  createCashfreeOrder,
+  getCashfreeCredentials,
+  getCashfreeOrderPayments,
+  getCashfreeOrderStatus,
+} from './cashfree';
 import {
   buildOmniwarePaymentRequest,
   fetchOmniwarePaymentStatus,
@@ -23,16 +30,8 @@ function generatePublicOrderId() {
   return `FRG-${year}-${num}${rand}`;
 }
 
-export function calculateCouponDiscount(couponCode: string | undefined, subtotal: number) {
-  const code = couponCode?.trim().toUpperCase();
-  if (!code) return { code: null as string | null, discount: 0 };
-  if (code === 'FREGORO10') {
-    return { code, discount: Math.round(subtotal * 0.1) };
-  }
-  if (code === 'WELCOME100' && subtotal >= 699) {
-    return { code, discount: 100 };
-  }
-  return { code: null, discount: 0 };
+export async function calculateCouponDiscount(couponCode: string | undefined, subtotal: number) {
+  return validateCouponFromDb(couponCode, subtotal);
 }
 
 export interface CheckoutInput {
@@ -51,16 +50,18 @@ export async function initiateCheckout(input: CheckoutInput) {
     throw new Error('Your cart is empty.');
   }
 
-  const { code: appliedCoupon, discount } = calculateCouponDiscount(
+  const { code: appliedCoupon, discount } = await calculateCouponDiscount(
     input.couponCode,
     cart.subtotal,
   );
   const finalTotal = Math.max(1, cart.total - discount);
   const publicOrderId = generatePublicOrderId();
 
+  const cashfreeCreds = getCashfreeCredentials();
   const omniwareCreds = getOmniwareCredentials();
-  const useOmniware = omniwareCreds.configured;
-  const paymentProvider = useOmniware ? 'omniware' : 'razorpay';
+  const useCashfree = cashfreeCreds.configured;
+  const useOmniware = !useCashfree && omniwareCreds.configured;
+  const paymentProvider = useCashfree ? 'cashfree' : useOmniware ? 'omniware' : 'razorpay';
 
   const [createdOrder] = await db
     .insert(orders)
@@ -102,11 +103,35 @@ export async function initiateCheckout(input: CheckoutInput) {
   );
 
   let gatewayOrderId = publicOrderId;
-  let gatewayMode: string = omniwareCreds.mode;
+  let gatewayPaymentSessionId = publicOrderId;
+  let gatewayMode: string = useCashfree ? cashfreeCreds.environment : omniwareCreds.mode;
+  let cfOrder: Awaited<ReturnType<typeof createCashfreeOrder>> | null = null;
   let omniwareSession: ReturnType<typeof buildOmniwarePaymentRequest> | null = null;
   let rzpOrder: Awaited<ReturnType<typeof createRazorpayOrder>> | null = null;
 
-  if (useOmniware) {
+  if (useCashfree) {
+    const base = (input.returnUrlBase || appConfig.siteUrl).replace(/\/+$/, '');
+    const apiBase = appConfig.siteUrl.replace(/\/+$/, '');
+    cfOrder = await createCashfreeOrder({
+      orderId: publicOrderId,
+      orderAmount: finalTotal,
+      orderCurrency: 'INR',
+      customerDetails: {
+        customerId: input.supabaseUserId || input.sessionId || `cust_${Date.now()}`,
+        customerName: input.customer.name,
+        customerEmail: input.customer.email,
+        customerPhone: input.customer.phone,
+      },
+      orderMeta: {
+        returnUrl: `${base}/payment/status?order_id=${encodeURIComponent(publicOrderId)}`,
+        notifyUrl: `${apiBase}/api/webhooks/cashfree`,
+      },
+      orderNote: `Fregoro Studios Order ${publicOrderId}`,
+    });
+    gatewayOrderId = cfOrder.order_id;
+    gatewayPaymentSessionId = cfOrder.payment_session_id;
+    gatewayMode = cashfreeCreds.environment;
+  } else if (useOmniware) {
     const base = (input.returnUrlBase || appConfig.siteUrl).replace(/\/+$/, '');
     omniwareSession = buildOmniwarePaymentRequest({
       orderId: publicOrderId,
@@ -135,6 +160,7 @@ export async function initiateCheckout(input: CheckoutInput) {
       },
     });
     gatewayOrderId = rzpOrder.id;
+    gatewayPaymentSessionId = rzpOrder.id;
     gatewayMode = rzpOrder.mode;
   }
 
@@ -142,7 +168,7 @@ export async function initiateCheckout(input: CheckoutInput) {
     .update(orders)
     .set({
       cfOrderId: gatewayOrderId,
-      paymentSessionId: gatewayOrderId,
+      paymentSessionId: gatewayPaymentSessionId,
       updatedAt: new Date(),
     })
     .where(eq(orders.id, createdOrder.id));
@@ -186,6 +212,27 @@ export async function initiateCheckout(input: CheckoutInput) {
     }
   }
 
+  if (cfOrder) {
+    return {
+      publicOrderId,
+      paymentGateway: 'cashfree' as const,
+      cashfreeOrderId: cfOrder.order_id,
+      cfOrderId: cfOrder.cf_order_id,
+      paymentSessionId: cfOrder.payment_session_id,
+      cashfreeEnvironment: cashfreeCreds.environment,
+      amount: finalTotal,
+      total: finalTotal,
+      discount,
+      currency: 'INR',
+      mode: gatewayMode,
+      customer: {
+        name: input.customer.name,
+        email: input.customer.email,
+        contact: input.customer.phone,
+      },
+    };
+  }
+
   if (omniwareSession) {
     return {
       publicOrderId,
@@ -224,14 +271,16 @@ export async function initiateCheckout(input: CheckoutInput) {
 
 export async function verifyAndFinalizePayment(params: {
   orderId: string;
+  cashfreeOrderId?: string;
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
   razorpaySignature?: string;
 }) {
+  const lookupOrderId = params.orderId || params.cashfreeOrderId || '';
   const existing = await db
     .select()
     .from(orders)
-    .where(eq(orders.publicOrderId, params.orderId))
+    .where(eq(orders.publicOrderId, lookupOrderId))
     .limit(1);
 
   const order = existing[0];
@@ -241,11 +290,12 @@ export async function verifyAndFinalizePayment(params: {
 
   if (order.paymentStatus === 'paid') {
     const items = await db.select().from(orderItems).where(eq(orderItems.orderId, order.id));
-    return { order, items };
+    return { order, items, failureType: null as 'cancelled' | 'declined' | null };
   }
 
   let isPaid = false;
   let isFailed = false;
+  let failureType: 'cancelled' | 'declined' | null = null;
   let resolvedPaymentId: string | null = params.razorpayPaymentId || null;
 
   if (params.razorpayOrderId && params.razorpayPaymentId && params.razorpaySignature) {
@@ -258,6 +308,38 @@ export async function verifyAndFinalizePayment(params: {
       throw new Error('Invalid Razorpay payment signature.');
     }
     isPaid = true;
+  } else if (order.paymentProvider === 'cashfree' || getCashfreeCredentials().configured) {
+    try {
+      const cfLookupId = params.cashfreeOrderId || order.cfOrderId || order.publicOrderId;
+      const [cfStatus, payments] = await Promise.all([
+        getCashfreeOrderStatus(cfLookupId),
+        getCashfreeOrderPayments(cfLookupId),
+      ]);
+      const successPayment = payments.find((p) => p.payment_status === 'SUCCESS');
+      const failedPayment = payments.find((p) =>
+        ['FAILED', 'USER_DROPPED', 'CANCELLED', 'VOID'].includes(p.payment_status),
+      );
+      isPaid = cfStatus?.order_status === 'PAID' || Boolean(successPayment);
+      if (successPayment?.cf_payment_id) {
+        resolvedPaymentId = String(successPayment.cf_payment_id);
+      }
+      if (!isPaid) {
+        if (cfStatus?.order_status === 'EXPIRED' || cfStatus?.order_status === 'TERMINATED') {
+          isFailed = true;
+          failureType = 'cancelled';
+        } else if (failedPayment) {
+          isFailed = true;
+          failureType = ['USER_DROPPED', 'CANCELLED'].includes(failedPayment.payment_status)
+            ? 'cancelled'
+            : 'declined';
+          if (failedPayment.cf_payment_id) {
+            resolvedPaymentId = String(failedPayment.cf_payment_id);
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('[Cashfree] Status check fallback:', err);
+    }
   } else if (order.paymentProvider === 'omniware' || getOmniwareCredentials().configured) {
     try {
       const omniStatus = await fetchOmniwarePaymentStatus(order.publicOrderId);

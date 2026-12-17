@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import type { Product } from '@/data/products';
 import { isProductComingSoon } from '@/data/categories';
+import { useLiveProducts } from '@/lib/live-catalog';
 import { getR2AssetUrl } from '@/lib/r2-public';
 import { getRuntimeApiBase } from '@/lib/api';
 import { ProductCard } from '@/components/product/product-card';
@@ -172,7 +173,7 @@ function ShowcasePreviewCardImage({
 }
 
 export function FeaturedProducts({ initialProducts }: { initialProducts: Product[] }) {
-  const productList = initialProducts;
+  const productList = useLiveProducts(initialProducts);
   const sectionRef = useRef<HTMLElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const [activeTab, setActiveTab] = useState('all');

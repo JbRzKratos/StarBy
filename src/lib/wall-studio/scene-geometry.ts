@@ -4,7 +4,7 @@ export const WALL_BACKGROUND_COLOR = '#121214';
 
 /** One frontal room coordinate system. The photograph is never independently cropped. */
 export const ROOM_SCENE = {
-  src: '/images/wall-studio/charcoal-desk.webp',
+  src: '/images/wall-studio/charcoal-desk.webp?v=2',
   width: 1536,
   height: 1024,
   wallArea: { x: 0.05, y: 0.04, width: 0.90, height: 0.76 },

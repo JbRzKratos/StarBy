@@ -7,13 +7,24 @@ import { ProductDetailClient } from '@/components/product/product-detail-client'
 import { PrebuiltWallDetail } from '@/components/wall-studio/prebuilt-wall-detail';
 
 export function getStaticPaths() {
-  return products.map((product) => ({
-    params: {
-      category: product.categorySlug,
-      slug: product.slug,
-    },
-    props: { product },
-  }));
+  const paths: Array<{ params: { category: string; slug: string }; props: { product: (typeof products)[number] } }> = [];
+  const seen = new Set<string>();
+  for (const product of products) {
+    for (const key of [product.slug, product.id]) {
+      if (!key) continue;
+      const token = `${product.categorySlug}::${key}`;
+      if (seen.has(token)) continue;
+      seen.add(token);
+      paths.push({
+        params: {
+          category: product.categorySlug,
+          slug: key,
+        },
+        props: { product },
+      });
+    }
+  }
+  return paths;
 }
 
 const { product } = Astro.props;
@@ -39,7 +50,12 @@ const clothingDesign = catalogRes?.designs?.[0] || null;
   description={product.description || product.tagline}
 >
   {prebuilt ? (
-    <PrebuiltWallDetail client:load wall={prebuilt} />
+    <PrebuiltWallDetail
+      client:load
+      wall={prebuilt}
+      initialProductId={product.id}
+      initialPrice={product.basePrice}
+    />
   ) : (
     <ProductDetailClient
       client:load

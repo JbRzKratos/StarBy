@@ -171,5 +171,9 @@ export const FREGORO_PREBUILT_WALLS: PrebuiltWallProductData[] = [
 ];
 
 export function getPrebuiltWallBySlug(slug: string): PrebuiltWallProductData | undefined {
-  return FREGORO_PREBUILT_WALLS.find((p) => p.slug === slug || p.id === slug);
+  if (!slug) return undefined;
+  const normalized = slug.replace(/^(prebuilt-wall-|prebuilt_)/, '');
+  return FREGORO_PREBUILT_WALLS.find(
+    (p) => p.slug === slug || p.id === slug || p.slug === normalized || p.id === normalized,
+  );
 }

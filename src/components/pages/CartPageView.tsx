@@ -1,20 +1,27 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useCartStore } from '@/lib/stores/cart-store';
 import { usePrice } from '@/lib/hooks/usePrice';
-import { products } from '@/data/products';
+import { products as staticProducts } from '@/data/products';
+import { useLiveProducts } from '@/lib/live-catalog';
 
 export default function CartPage() {
+  const products = useLiveProducts(staticProducts);
   const items = useCartStore((s) => s.items);
   const removeItem = useCartStore((s) => s.removeItem);
   const updateQuantity = useCartStore((s) => s.updateQuantity);
+  const syncPrices = useCartStore((s) => s.syncPrices);
   const totalPrice = useCartStore((s) => s.items.reduce((sum, i) => sum + i.price * i.quantity, 0));
   const totalItems = useCartStore((s) => s.items.reduce((sum, i) => sum + i.quantity, 0));
   const { formatPrice } = usePrice();
   const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    void syncPrices();
+  }, [syncPrices]);
 
   return (
     <main

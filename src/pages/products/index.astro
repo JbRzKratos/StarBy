@@ -1,0 +1,16 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { ShopClient } from '@/components/shop/shop.client';
+import { products } from '@/data/products';
+---
+
+<BaseLayout
+  title="All Products — Fregoro Studios"
+  description="Browse curated apparel, giclée art posters, split panels, wall studios, and custom magazines."
+>
+  <ShopClient
+    client:load
+    category="all"
+    products={products}
+  />
+</BaseLayout>

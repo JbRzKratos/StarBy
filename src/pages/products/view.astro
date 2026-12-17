@@ -1,0 +1,11 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { DynamicProductView } from '@/components/product/dynamic-product-view';
+---
+
+<BaseLayout
+  title="Studio Catalogue — Fregoro Studios"
+  description="Explore Fregoro Studios custom products, apparel, posters, and wall art setups."
+>
+  <DynamicProductView client:load />
+</BaseLayout>

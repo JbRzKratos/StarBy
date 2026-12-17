@@ -4,6 +4,8 @@ import { eq } from 'drizzle-orm';
 import { appConfig } from '../config/env';
 import { db, getPostgresSql } from '../db';
 import { emailEvents, orders } from '../db/schema';
+import { verifyCashfreeWebhookSignature } from '../services/cashfree';
+import { verifyAndFinalizePayment } from '../services/order';
 import { verifyRazorpayWebhookSignature } from '../services/razorpay';
 
 export const webhooksRouter = new Hono();
@@ -36,6 +38,53 @@ function verifySvixSignature(
     return false;
   }
 }
+
+webhooksRouter.post('/cashfree', async (c) => {
+  const rawBody = await c.req.text();
+  const signature = c.req.header('x-webhook-signature') || '';
+  const timestamp = c.req.header('x-webhook-timestamp') || '';
+
+  if (signature && timestamp) {
+    const isValid = verifyCashfreeWebhookSignature(rawBody, signature, timestamp);
+    if (!isValid) {
+      return c.json({ ok: false, error: 'Invalid Cashfree webhook signature' }, 401);
+    }
+  } else if (process.env.NODE_ENV === 'production') {
+    return c.json({ ok: false, error: 'Missing Cashfree webhook signature headers' }, 401);
+  }
+
+  let body: {
+    type?: string;
+    data?: {
+      order?: { order_id?: string };
+      payment?: { cf_payment_id?: string; payment_status?: string };
+    };
+  };
+  try {
+    body = JSON.parse(rawBody);
+  } catch {
+    return c.json({ ok: false, error: 'Invalid JSON payload' }, 400);
+  }
+
+  const orderId = body.data?.order?.order_id;
+  if (!orderId) {
+    return c.json({ ok: false, error: 'Order ID missing' }, 400);
+  }
+
+  if (
+    body.type === 'PAYMENT_SUCCESS_WEBHOOK' ||
+    body.type === 'PAYMENT_FAILED_WEBHOOK' ||
+    body.type === 'PAYMENT_USER_DROPPED_WEBHOOK'
+  ) {
+    try {
+      await verifyAndFinalizePayment({ orderId, cashfreeOrderId: orderId });
+    } catch (err) {
+      console.warn('[Cashfree Webhook] Order finalization skipped:', err);
+    }
+  }
+
+  return c.json({ ok: true, status: 'ok' });
+});
 
 webhooksRouter.post('/razorpay', async (c) => {
   const rawBody = await c.req.text();

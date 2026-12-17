@@ -94,7 +94,7 @@ export function Hero() {
 
         {/* Right Side / Mobile Footer Meta Bar */}
         <div className="w-full md:w-auto flex justify-between md:justify-end items-center font-mono text-[10px] md:text-xs uppercase tracking-[0.2em] text-[#0A0A0A] pt-2 md:pt-0 md:pb-1 border-t md:border-t-0 border-[#0A0A0A]/15">
-          <span className="font-bold border-b border-[#0A0A0A] pb-0.5">NEED HELP?</span>
+          <Link href="/contact" className="font-bold border-b border-[#0A0A0A] pb-0.5 hover:opacity-75 transition-opacity">NEED HELP?</Link>
           <span className="font-bold text-[#0A0A0A] md:hidden">NEW DROP · 2026</span>
         </div>
       </div>

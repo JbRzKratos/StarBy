@@ -63,6 +63,7 @@ function PaymentStatusContent() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             orderId,
+            cashfreeOrderId: orderId,
             ...(razorpayOrderId ? { razorpay_order_id: razorpayOrderId } : {}),
             ...(razorpayPaymentId ? { razorpay_payment_id: razorpayPaymentId } : {}),
             ...(razorpaySignature ? { razorpay_signature: razorpaySignature } : {}),

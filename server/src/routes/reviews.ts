@@ -128,7 +128,7 @@ reviewsRouter.post('/coupons/validate', zValidator('json', couponSchema), async 
     });
   }
 
-  const result = calculateCouponDiscount(normalized, subtotal);
+  const result = await calculateCouponDiscount(normalized, subtotal);
   if (!result.code || result.discount <= 0) {
     return c.json(
       { ok: false, success: false, valid: false, message: 'Invalid or ineligible coupon code.' },

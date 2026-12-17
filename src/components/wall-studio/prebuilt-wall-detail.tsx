@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { getRuntimeApiBase } from '@/lib/api';
 import type { PrebuiltWallProductData } from '@/lib/wall-studio/types';
 import { getLayoutById } from '@/lib/wall-studio/layouts-data';
 import { useCartStore } from '@/lib/stores/cart-store';
@@ -23,11 +24,48 @@ import {
 
 interface PrebuiltWallDetailProps {
   wall: PrebuiltWallProductData;
+  initialProductId?: string;
+  initialPrice?: number;
 }
 
-export const PrebuiltWallDetail: React.FC<PrebuiltWallDetailProps> = ({ wall }) => {
+export const PrebuiltWallDetail: React.FC<PrebuiltWallDetailProps> = ({
+  wall,
+  initialProductId,
+  initialPrice,
+}) => {
   const addItem = useCartStore((state) => state.addItem);
   const setCartOpen = useCartStore((state) => state.setCartOpen);
+
+  const [liveTitle, setLiveTitle] = useState(wall.title);
+  const [livePrice, setLivePrice] = useState(
+    typeof initialPrice === 'number' && initialPrice > 0 ? initialPrice : wall.basePrice,
+  );
+
+  useEffect(() => {
+    void import('@/components/layout/cart-drawer');
+    const lookupIds = [
+      initialProductId,
+      `prebuilt_${wall.slug}`,
+      `prebuilt-wall-${wall.slug}`,
+      wall.id,
+      wall.slug,
+    ].filter(Boolean) as string[];
+    fetch(`${getRuntimeApiBase()}/api/products/prices`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        for (const key of lookupIds) {
+          if (typeof data.products?.[key] === 'number' && data.products[key] > 0) {
+            setLivePrice(data.products[key]);
+            if (typeof data.names?.[key] === 'string' && data.names[key].trim()) {
+              setLiveTitle(data.names[key].trim());
+            }
+            break;
+          }
+        }
+      })
+      .catch(() => {});
+  }, [initialProductId, wall.id, wall.slug]);
 
   const [activeTab, setActiveTab] = useState<'details' | 'specs' | 'installation'>('details');
   const [openFaq, setOpenFaq] = useState<number | null>(null);
@@ -39,10 +77,10 @@ export const PrebuiltWallDetail: React.FC<PrebuiltWallDetailProps> = ({ wall }) 
   // Direct Add to Cart for prebuilt setup
   const handleAddToCart = () => {
     addItem({
-      productId: `prebuilt_${wall.slug}`,
+      productId: initialProductId || `prebuilt_${wall.slug}`,
       variantId: `v_${layout?.id || 'standard'}`,
-      name: `${wall.title}`,
-      price: wall.basePrice,
+      name: liveTitle,
+      price: livePrice,
       quantity: 1,
       size: coverage,
       image: wall.heroImage,
@@ -141,7 +179,7 @@ export const PrebuiltWallDetail: React.FC<PrebuiltWallDetailProps> = ({ wall }) 
                 FREGORO CURATED ARCHIVE
               </span>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                {wall.title}
+                {liveTitle}
               </h1>
               <p className="text-sm text-white/60 font-mono">{wall.tagline}</p>
 
@@ -169,18 +207,18 @@ export const PrebuiltWallDetail: React.FC<PrebuiltWallDetailProps> = ({ wall }) 
                 </span>
                 <div className="flex items-baseline gap-2.5">
                   <span className="text-3xl font-extrabold text-white tracking-tight">
-                    ₹{wall.basePrice.toLocaleString('en-IN')}
+                    ₹{livePrice.toLocaleString('en-IN')}
                   </span>
-                  {wall.compareAtPrice && (
+                  {wall.compareAtPrice && wall.compareAtPrice > livePrice && (
                     <span className="text-sm font-mono text-white/40 line-through">
                       ₹{wall.compareAtPrice.toLocaleString('en-IN')}
                     </span>
                   )}
                 </div>
               </div>
-              {wall.compareAtPrice && (
+              {wall.compareAtPrice && wall.compareAtPrice > livePrice && (
                 <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-400/10 px-2.5 py-1 rounded-full border border-emerald-400/20">
-                  Save ₹{(wall.compareAtPrice - wall.basePrice).toLocaleString('en-IN')}
+                  Save ₹{(wall.compareAtPrice - livePrice).toLocaleString('en-IN')}
                 </span>
               )}
             </div>
@@ -219,7 +257,7 @@ export const PrebuiltWallDetail: React.FC<PrebuiltWallDetailProps> = ({ wall }) 
                 className="w-full py-3.5 rounded-xl bg-[#3B5EFF] hover:bg-[#2B4EFF] text-white font-bold text-xs uppercase tracking-wider shadow-xl shadow-[#3B5EFF]/25 flex items-center justify-center gap-2 transition-all hover:scale-[1.01]"
               >
                 <ShoppingBag className="w-4 h-4" />
-                <span>Add Complete Setup to Cart (₹{wall.basePrice})</span>
+                <span>Add Complete Setup to Cart (₹{livePrice})</span>
               </button>
             </div>
 

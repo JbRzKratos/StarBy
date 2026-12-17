@@ -3,6 +3,7 @@ import { zValidator } from '@hono/zod-validator';
 import { z } from 'zod';
 import { getActorFromRequest } from '../middleware/auth';
 import { addItemToCart, getCartWithItems } from '../services/cart';
+import { getLivePricesPayload } from '../services/catalog';
 import {
   finalizeOmniwareCallback,
   getOrderByPublicId,
@@ -33,10 +34,16 @@ const checkoutSchema = z.object({
     .array(
       z.object({
         productId: z.string(),
+        productSlug: z.string().optional(),
+        productName: z.string().optional(),
+        name: z.string().optional(),
         variantId: z.string().optional(),
+        variantName: z.string().optional(),
         quantity: z.number().int().positive().default(1),
         price: z.number().nonnegative().optional(),
         size: z.string().nullable().optional(),
+        image: z.string().optional(),
+        imageUrl: z.string().optional(),
         customization: z.record(z.unknown()).nullable().optional(),
       }),
     )
@@ -56,18 +63,34 @@ checkoutRouter.post('/checkout', zValidator('json', checkoutSchema), async (c) =
   if (Array.isArray(body.items) && body.items.length > 0) {
     const existingCart = await getCartWithItems(sessionId);
     if (!existingCart.items.length) {
+      const livePrices = await getLivePricesPayload().catch(() => null);
       for (const item of body.items) {
+        const resolvedName =
+          item.productName ||
+          item.name ||
+          livePrices?.names?.[item.productId] ||
+          item.productId;
+        const sizeKey = item.size || 'Standard';
+        const nonCustomLivePrice =
+          !item.customization
+            ? (item.size && livePrices?.sizes?.[item.productId]?.[item.size]) ??
+              livePrices?.products?.[item.productId]
+            : undefined;
+        const resolvedPrice =
+          typeof nonCustomLivePrice === 'number' && nonCustomLivePrice > 0
+            ? nonCustomLivePrice
+            : item.price || 639;
         await addItemToCart({
           sessionId,
           productId: item.productId,
-          productSlug: item.productId,
-          productName: item.productId,
+          productSlug: item.productSlug || item.productId,
+          productName: resolvedName,
           variantId: item.variantId || 'default',
-          variantName: item.variantId || 'Standard',
-          size: item.size || 'Standard',
-          unitPrice: Math.max(1, Math.round(item.price || 639)),
+          variantName: item.variantName || item.variantId || 'Standard',
+          size: sizeKey,
+          unitPrice: Math.max(1, Math.round(resolvedPrice)),
           quantity: Math.max(1, Math.round(item.quantity || 1)),
-          imageUrl: '',
+          imageUrl: item.imageUrl || item.image || '',
           customization: item.customization || null,
         });
       }
@@ -99,19 +122,25 @@ checkoutRouter.post('/checkout', zValidator('json', checkoutSchema), async (c) =
   }
 });
 
-const verifySchema = z.object({
-  orderId: z.string().min(1),
-  razorpay_order_id: z.string().optional(),
-  razorpay_payment_id: z.string().optional(),
-  razorpay_signature: z.string().optional(),
-  razorpayOrderId: z.string().optional(),
-  razorpayPaymentId: z.string().optional(),
-  razorpaySignature: z.string().optional(),
-});
+const verifySchema = z
+  .object({
+    orderId: z.string().min(1).optional(),
+    cashfreeOrderId: z.string().min(1).optional(),
+    razorpay_order_id: z.string().optional(),
+    razorpay_payment_id: z.string().optional(),
+    razorpay_signature: z.string().optional(),
+    razorpayOrderId: z.string().optional(),
+    razorpayPaymentId: z.string().optional(),
+    razorpaySignature: z.string().optional(),
+  })
+  .refine((data) => Boolean(data.orderId || data.cashfreeOrderId), {
+    message: 'orderId or cashfreeOrderId is required',
+  });
 
 async function handleVerify(payload: z.infer<typeof verifySchema>) {
   const result = await verifyAndFinalizePayment({
-    orderId: payload.orderId,
+    orderId: payload.orderId || payload.cashfreeOrderId || '',
+    cashfreeOrderId: payload.cashfreeOrderId,
     razorpayOrderId: payload.razorpay_order_id || payload.razorpayOrderId,
     razorpayPaymentId: payload.razorpay_payment_id || payload.razorpayPaymentId,
     razorpaySignature: payload.razorpay_signature || payload.razorpaySignature,

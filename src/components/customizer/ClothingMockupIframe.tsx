@@ -212,6 +212,8 @@ export function ClothingMockupIframe({
   React.useEffect(() => {
     document.body.classList.add('mockup-studio-active');
     window.dispatchEvent(new CustomEvent('clothing-mockup-mounted'));
+    // Pre-warm CartDrawer chunk so opening the bag after 3D snapshot capture has zero delay/flash
+    void import('@/components/layout/cart-drawer');
 
     const checkReady = () => {
       try {
@@ -641,6 +643,9 @@ export function ClothingMockupIframe({
               .catch(() => {});
 
             useCartStore.getState().setCartOpen(true);
+            // Keep saving overlay underneath CartDrawer briefly while CartDrawer mounts/fades in
+            // so the user never sees a sudden flash back to the raw 3D studio before the bag appears.
+            await new Promise((resolve) => window.setTimeout(resolve, 350));
           } catch (err) {
             console.error('[ClothingMockupIframe] Failed to add item to bag:', err);
           } finally {
@@ -723,7 +728,7 @@ export function ClothingMockupIframe({
 
       {isAddingToCart && (
         <div
-          className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-[#0c0e12]/85 backdrop-blur-md"
+          className="fixed inset-0 z-[99980] flex flex-col items-center justify-center gap-4 bg-[#0c0e12]/90 backdrop-blur-md"
           aria-live="assertive"
           aria-label="Saving design and adding to bag"
         >

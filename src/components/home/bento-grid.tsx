@@ -3,6 +3,7 @@
 import { useRef, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { getFeaturedCategories, type Category } from '@/data/categories';
+import { useLiveCategories } from '@/lib/live-catalog';
 import { BentoTile, CATEGORY_GROUPS } from './bento-tile';
 import { ArrowUpRight } from 'lucide-react';
 
@@ -20,7 +21,12 @@ export function BentoGrid() {
   const gridRef = useRef<HTMLDivElement>(null);
   const [activeTab, setActiveTab] = useState<TabId>('all');
 
-  const categories = useMemo(() => getFeaturedCategories(), []);
+  const staticFeatured = useMemo(() => getFeaturedCategories(), []);
+  const allLiveCategories = useLiveCategories(staticFeatured);
+  const categories = useMemo(
+    () => allLiveCategories.filter((c) => (c as Record<string, any>).featured !== false),
+    [allLiveCategories],
+  );
 
   // Filter categories based on active tab
   const displayedCategories = useMemo(() => {

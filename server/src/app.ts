@@ -19,6 +19,8 @@ import { webhooksRouter } from './routes/webhooks';
 import { cronRouter } from './routes/cron';
 import { diagnosticsRouter } from './routes/diagnostics';
 import { limitedEditionRouter } from './routes/limitedEdition';
+import { liveStudiosRouter } from './routes/liveStudios';
+import { adminPostgresExtensionsMiddleware } from './services/admin-postgres-extensions';
 
 export function createApp() {
   const app = new Hono();
@@ -53,7 +55,9 @@ export function createApp() {
   app.route('/api', accountRouter);
   app.route('/api', reviewsRouter);
   app.route('/api/bulk-orders', bulkOrdersRouter);
+  app.route('/api', liveStudiosRouter);
   app.route('/api', studiosRouter);
+  app.use('/api/admin/*', adminPostgresExtensionsMiddleware);
   app.route('/api/admin', adminRouter);
   app.route('/api', ordersPdfRouter);
   app.route('/api/webhooks', webhooksRouter);

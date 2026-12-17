@@ -1,11 +1,41 @@
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import type { editionSummary } from '@/lib/limited-edition/catalog';
-import { editionStateLabels } from '@/lib/limited-edition/shared';
+import { editionStateLabels, type EditionState } from '@/lib/limited-edition/shared';
+import { getRuntimeApiBase } from '@/lib/api';
 
 type EditionSummary = ReturnType<typeof editionSummary>;
 
-export function LimitedEditionFeature({ edition }: { edition: EditionSummary | null }) {
+export function LimitedEditionFeature({ edition: initialEdition }: { edition: EditionSummary | null }) {
+  const [edition, setEdition] = useState<EditionSummary | null>(initialEdition);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${getRuntimeApiBase()}/api/limited-edition/featured`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled) return;
+        if (data?.edition === null) {
+          // Only hide if Admin explicitly disabled or removed all live editions after DB seed
+          return;
+        }
+        if (data?.edition) {
+          setEdition({
+            slug: data.edition.slug,
+            name: data.edition.name || data.edition.title,
+            tagline: data.edition.tagline || '',
+            image: data.edition.image || data.edition.coverImage || '',
+            state: (data.edition.state || 'live') as EditionState,
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   if (!edition) return null;
   const live = edition.state === 'live';
 

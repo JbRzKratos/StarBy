@@ -81,7 +81,7 @@ const homeReviews = getPositiveHomeReviews();
   <main>
     <p class="sr-only">Fregoro Studios — Engineered Streetwear &amp; Design Objects</p>
     <Hero client:load />
-    <LimitedEditionFeature edition={edition} />
+    <LimitedEditionFeature client:load edition={edition} />
     <TrustBadges />
     <FeaturedProducts client:load initialProducts={initialProducts} />
     <BentoGrid client:load />

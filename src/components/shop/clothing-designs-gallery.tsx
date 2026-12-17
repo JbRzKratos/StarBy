@@ -138,7 +138,9 @@ export function ClothingDesignsGallery({
         if (searchQuery) params.set('q', searchQuery);
         if (currentTheme && currentTheme !== 'all') params.set('theme', currentTheme);
 
-        const res = await fetch(`${getRuntimeApiBase()}/api/clothing-designs?${params.toString()}`);
+        const res = await fetch(`${getRuntimeApiBase()}/api/clothing-designs?${params.toString()}`, {
+          cache: 'no-store',
+        });
         if (res.ok) {
           const data = await res.json();
           if (data.success && Array.isArray(data.designs)) {
@@ -159,6 +161,32 @@ export function ClothingDesignsGallery({
     },
     [category, searchQuery, activeTheme],
   );
+
+  // Refresh initial server-rendered design prices/names from live DB on mount
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${getRuntimeApiBase()}/api/products/prices`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data?.products) return;
+        setDesigns((prev) =>
+          prev.map((d) => {
+            const livePrice = data.products[d.id];
+            const liveName = data.names?.[d.id];
+            if (typeof livePrice !== 'number' && !liveName) return d;
+            return {
+              ...d,
+              ...(typeof livePrice === 'number' && livePrice > 0 ? { price: livePrice } : {}),
+              ...(typeof liveName === 'string' && liveName.trim() ? { name: liveName.trim() } : {}),
+            };
+          }),
+        );
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Initial and category/search change load
   useEffect(() => {

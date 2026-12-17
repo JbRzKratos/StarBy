@@ -16,6 +16,7 @@ export default function CheckoutPage() {
   const [mounted, setMounted] = useState(false);
   const cartItems = useCartStore((s) => s.items);
   const totalPrice = useCartStore((s) => s.items.reduce((sum, i) => sum + i.price * i.quantity, 0));
+  const syncPrices = useCartStore((s) => s.syncPrices);
   const { formatPrice } = usePrice();
   // Guard against duplicate order submissions
   const submittingRef = useRef(false);
@@ -45,9 +46,10 @@ export default function CheckoutPage() {
   const steps: Step[] = ['shipping', 'payment', 'review'];
   const finalTotal = Math.max(0, totalPrice - discountAmount);
 
-  // Pre-fill email from authenticated user session & mark mounted
+  // Pre-fill email from authenticated user session & refresh live prices on mount
   useEffect(() => {
     setMounted(true);
+    void syncPrices();
     const supabase = createClient();
     supabase.auth.getUser().then(({ data }) => {
       if (data.user?.email) {
@@ -56,7 +58,7 @@ export default function CheckoutPage() {
         );
       }
     });
-  }, []);
+  }, [syncPrices]);
 
   const validateShipping = () => {
     if (!shippingAddress.firstName.trim()) {
@@ -114,17 +116,19 @@ export default function CheckoutPage() {
       const res = await fetch(`${getRuntimeApiBase()}/api/coupons/validate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: couponCode }),
+        body: JSON.stringify({ code: couponCode, subtotal: totalPrice }),
       });
       const data = await res.json();
       if (data.valid) {
         setAppliedCoupon(couponCode);
         setCouponMsg(data.message);
         setIsCouponError(false);
-        if (data.discountType === 'percentage') {
-          setDiscountAmount(totalPrice * (data.discountValue / 100));
+        if (typeof data.discount === 'number' && totalPrice > 0 && data.discount > 0) {
+          setDiscountAmount(data.discount);
+        } else if (data.discountType === 'percentage') {
+          setDiscountAmount(Math.round(totalPrice * (Number(data.discountValue || 0) / 100)));
         } else {
-          setDiscountAmount(data.discountValue);
+          setDiscountAmount(Math.round(Number(data.discountValue || 0)));
         }
       } else {
         setCouponMsg(data.message);
@@ -158,6 +162,8 @@ export default function CheckoutPage() {
     setCheckoutError(null);
 
     try {
+      await syncPrices();
+      const latestCartItems = useCartStore.getState().items;
       const fullName =
         `${shippingAddress.firstName} ${shippingAddress.lastName}`.trim() || 'Valued Customer';
       const fullStreet =
@@ -165,12 +171,18 @@ export default function CheckoutPage() {
         shippingAddress.address1;
 
       const payload = {
-        items: cartItems.map((item) => ({
+        items: latestCartItems.map((item) => ({
           productId: item.productId,
+          productSlug: item.productId,
+          productName: item.name,
+          name: item.name,
           variantId: item.variantId || 'default',
+          variantName: item.variant || item.variantId || 'Standard',
           quantity: item.quantity,
           price: item.price,
           size: item.size || null,
+          image: item.image || '',
+          imageUrl: item.image || '',
           customization: item.customization || null,
         })),
         address: {
@@ -204,7 +216,10 @@ export default function CheckoutPage() {
         errors?: Record<string, string[]>;
         orderId?: string;
         publicOrderId?: string;
-        paymentGateway?: 'omniware' | 'razorpay';
+        paymentGateway?: 'cashfree' | 'omniware' | 'razorpay';
+        cashfreeOrderId?: string;
+        paymentSessionId?: string;
+        cashfreeEnvironment?: 'sandbox' | 'production';
         omniware?: {
           actionUrl: string;
           mode?: string;
@@ -243,6 +258,27 @@ export default function CheckoutPage() {
       }
 
       const targetOrderId = data.publicOrderId || data.orderId || '';
+      if (data.paymentGateway === 'cashfree' && data.paymentSessionId && targetOrderId) {
+        const checkoutUrl =
+          data.cashfreeEnvironment === 'production'
+            ? 'https://api.cashfree.com/pg/view/sessions/checkout'
+            : 'https://sandbox.cashfree.com/pg/view/sessions/checkout';
+
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = checkoutUrl;
+        form.target = '_self';
+        form.style.display = 'none';
+        const sessionInput = document.createElement('input');
+        sessionInput.type = 'hidden';
+        sessionInput.name = 'payment_session_id';
+        sessionInput.value = data.paymentSessionId;
+        form.appendChild(sessionInput);
+        document.body.appendChild(form);
+        form.submit();
+        return;
+      }
+
       if (data.omniware?.actionUrl && data.omniware?.fields && targetOrderId) {
         const form = document.createElement('form');
         form.method = 'POST';
@@ -539,7 +575,7 @@ export default function CheckoutPage() {
                         Online Payment (UPI, Credit/Debit Cards, Netbanking, Wallets)
                       </span>
                       <span className="font-mono text-caption text-pearl block mt-0.5">
-                        Secured via Omniware Payments
+                        Secured via Cashfree Payments
                       </span>
                     </div>
                   </div>
@@ -574,7 +610,7 @@ export default function CheckoutPage() {
                     {shippingAddress.state} {shippingAddress.pinCode}
                   </p>
                   <p>
-                    <strong>Payment Method:</strong> Online Payment (Omniware)
+                    <strong>Payment Method:</strong> Online Payment (Cashfree)
                   </p>
                   <p>
                     <strong>Items ({cartItems.length}):</strong>

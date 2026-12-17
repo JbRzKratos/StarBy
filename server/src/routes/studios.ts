@@ -517,9 +517,11 @@ studiosRouter.get('/clothing-designs', async (c) => {
     designs = designs.filter((d) => d.id === requestedId);
   }
 
+  const { getLiveProducts } = await import('../services/catalog');
+  const { products: liveProducts } = await getLiveProducts({ limit: 5000 });
   const dbMap = new Map<string, { id: string; name: string; basePrice: number }>();
-  for (const p of productsData as Array<Record<string, any>>) {
-    if (String(p.id || '').startsWith('design-')) {
+  for (const p of liveProducts) {
+    if (String(p.id || '').startsWith('design-') || String(p.slug || '').startsWith('design-')) {
       dbMap.set(p.id, { id: p.id, name: p.name, basePrice: p.basePrice });
     }
   }
@@ -983,11 +985,24 @@ studiosRouter.post('/wall-studio/layouts', async (c) => {
     return c.json({ success: false, message: 'Missing required layout parameters' }, 400);
   }
 
+  const { getPostgresSql } = await import('../db');
+  const { invalidateCatalogCache } = await import('../services/catalog');
+  const sql = getPostgresSql();
+
   const existing = await db.select().from(wallLayouts).where(eq(wallLayouts.slug, String(body.slug))).limit(1);
-  const version = existing[0] ? existing[0].version + 1 : 1;
-  const layoutId = existing[0] ? existing[0].id : `layout_${Date.now()}`;
+  const pgExisting = sql
+    ? await sql`SELECT * FROM public."WallLayout" WHERE slug = ${String(body.slug)} LIMIT 1`.catch(() => [])
+    : [];
+
+  const version = Number(pgExisting[0]?.version ?? existing[0]?.version ?? 0) + 1;
+  const layoutId = String(pgExisting[0]?.id ?? existing[0]?.id ?? `layout_${Date.now()}`);
   const wallWidthMm = Number(body.wallWidthMm || 1600);
   const wallHeightMm = Number(body.wallHeightMm || 1050);
+  const basePrice = Math.round(Number(body.basePrice || 699));
+  const compareAtPrice =
+    body.compareAtPrice !== null && body.compareAtPrice !== undefined && body.compareAtPrice !== ''
+      ? Math.round(Number(body.compareAtPrice))
+      : null;
 
   const payload = {
     slug: String(body.slug),
@@ -1004,11 +1019,8 @@ studiosRouter.post('/wall-studio/layouts', async (c) => {
     recommendedWallWidth:
       typeof body.recommendedWallWidth === 'string' ? body.recommendedWallWidth : '2.0 – 2.5 m',
     recommendedThemes: Array.isArray(body.recommendedThemes) ? body.recommendedThemes : [],
-    basePrice: Math.round(Number(body.basePrice || 699)),
-    compareAtPrice:
-      body.compareAtPrice !== null && body.compareAtPrice !== undefined && body.compareAtPrice !== ''
-        ? Math.round(Number(body.compareAtPrice))
-        : null,
+    basePrice,
+    compareAtPrice,
     slots: body.slots,
     splitGroups: Array.isArray(body.splitGroups) ? body.splitGroups : [],
     published: body.published !== false,
@@ -1016,15 +1028,78 @@ studiosRouter.post('/wall-studio/layouts', async (c) => {
     updatedAt: new Date(),
   };
 
-  let saved;
-  if (existing[0]) {
-    const [u] = await db.update(wallLayouts).set(payload).where(eq(wallLayouts.id, layoutId)).returning();
-    saved = u;
-  } else {
-    const [ins] = await db.insert(wallLayouts).values({ id: layoutId, ...payload }).returning();
-    saved = ins;
+  let saved: any = null;
+  if (sql) {
+    if (pgExisting[0]) {
+      const [u] = await sql`
+        UPDATE public."WallLayout"
+        SET name = ${payload.name},
+            description = ${payload.description},
+            badge = ${payload.badge},
+            "wallWidthMm" = ${payload.wallWidthMm},
+            "wallHeightMm" = ${payload.wallHeightMm},
+            "coverageLabel" = ${payload.coverageLabel},
+            "physicalPrintCount" = ${payload.physicalPrintCount},
+            "logicalArtworkCount" = ${payload.logicalArtworkCount},
+            "recommendedRoom" = ${payload.recommendedRoom},
+            "recommendedWallWidth" = ${payload.recommendedWallWidth},
+            "recommendedThemes" = ${payload.recommendedThemes as string[]},
+            "basePrice" = ${payload.basePrice},
+            "compareAtPrice" = ${payload.compareAtPrice},
+            slots = ${JSON.stringify(payload.slots)}::jsonb,
+            "splitGroups" = ${JSON.stringify(payload.splitGroups)}::jsonb,
+            published = ${payload.published},
+            version = ${payload.version},
+            "updatedAt" = NOW()
+        WHERE id = ${layoutId}
+        RETURNING *
+      `;
+      saved = u;
+    } else {
+      const [ins] = await sql`
+        INSERT INTO public."WallLayout" (
+          id, slug, name, description, badge, "wallWidthMm", "wallHeightMm",
+          "coverageLabel", "physicalPrintCount", "logicalArtworkCount",
+          "recommendedRoom", "recommendedWallWidth", "recommendedThemes",
+          "basePrice", "compareAtPrice", slots, "splitGroups",
+          published, version, "createdAt", "updatedAt"
+        ) VALUES (
+          ${layoutId}, ${payload.slug}, ${payload.name}, ${payload.description}, ${payload.badge},
+          ${payload.wallWidthMm}, ${payload.wallHeightMm}, ${payload.coverageLabel},
+          ${payload.physicalPrintCount}, ${payload.logicalArtworkCount},
+          ${payload.recommendedRoom}, ${payload.recommendedWallWidth}, ${payload.recommendedThemes as string[]},
+          ${payload.basePrice}, ${payload.compareAtPrice},
+          ${JSON.stringify(payload.slots)}::jsonb, ${JSON.stringify(payload.splitGroups)}::jsonb,
+          ${payload.published}, ${payload.version}, NOW(), NOW()
+        )
+        RETURNING *
+      `;
+      saved = ins;
+    }
+
+    // Keep linked wall-studio product in sync if present
+    const cleanId = layoutId.replace(/^wall_/, '');
+    const cleanSlug = payload.slug.replace(/^wall-layout-/, '');
+    await sql`
+      UPDATE public."Product"
+      SET "basePrice" = ${payload.basePrice}, name = ${payload.name}, "updatedAt" = NOW()
+      WHERE id = ${`wall_${cleanId}`} OR id = ${layoutId} OR slug = ${`wall-layout-${cleanSlug}`}
+    `.catch(() => {});
   }
 
+  try {
+    if (existing[0]) {
+      const [u] = await db.update(wallLayouts).set(payload).where(eq(wallLayouts.id, existing[0].id)).returning();
+      if (!saved) saved = u;
+    } else {
+      const [ins] = await db.insert(wallLayouts).values({ id: layoutId, ...payload }).returning();
+      if (!saved) saved = ins;
+    }
+  } catch {
+    // Ignore PGlite mirror failures
+  }
+
+  invalidateCatalogCache();
   return c.json({ success: true, layout: saved });
 });
 
