@@ -38,19 +38,53 @@
             return type === 'studio' ? rel : r2Base + rel;
           }
           if (apiBase && u.startsWith('/api/')) return apiBase + u;
+          if (apiBase && u.startsWith(window.location.origin + '/api/')) {
+            return apiBase + u.slice(window.location.origin.length);
+          }
           if (u.startsWith('/plain-mockups/')) return r2Base + u;
           return u;
+        }
+        function withApiAuth(urlStr, init) {
+          var isApi = urlStr.indexOf('/api/') !== -1;
+          if (!isApi) return init;
+          try {
+            var token = window.localStorage.getItem('fregoro_auth_token');
+            if (!token) return init;
+            var headers = new Headers((init && init.headers) || undefined);
+            if (!headers.has('Authorization')) {
+              headers.set('Authorization', 'Bearer ' + token);
+            }
+            var nextInit = Object.assign({}, init || {}, { headers: headers });
+            return nextInit;
+          } catch (_e) {
+            return init;
+          }
         }
         if (apiBase || window.location.protocol !== 'file:') {
           var origFetch = window.fetch.bind(window);
           window.fetch = function (input, init) {
             if (typeof input === 'string') {
-              return origFetch(rewriteUrl(input), init);
+              var targetUrl = rewriteUrl(input);
+              return origFetch(targetUrl, withApiAuth(targetUrl, init));
             }
             if (input && typeof input === 'object' && input.url) {
               var next = rewriteUrl(input.url);
-              if (next !== input.url) {
-                return origFetch(new Request(next, input), init);
+              var isApiReq = next.indexOf('/api/') !== -1;
+              if (next !== input.url || isApiReq) {
+                var reqHeaders = new Headers(input.headers);
+                if (init && init.headers) {
+                  new Headers(init.headers).forEach(function (v, k) {
+                    reqHeaders.set(k, v);
+                  });
+                }
+                if (isApiReq && !reqHeaders.has('Authorization')) {
+                  try {
+                    var tok = window.localStorage.getItem('fregoro_auth_token');
+                    if (tok) reqHeaders.set('Authorization', 'Bearer ' + tok);
+                  } catch (_e) {}
+                }
+                var reqInit = Object.assign({}, init || {}, { headers: reqHeaders });
+                return origFetch(new Request(next, input), reqInit);
               }
             }
             return origFetch(input, init);
@@ -69,7 +103,7 @@
         }
       })();
     </script>
-    <script type="module" crossorigin src="/tools/clothing-mockup/assets/index-m2WU7rVr.js"></script>
+    <script type="module" crossorigin src="/tools/clothing-mockup/assets/index-DcjLjrEX.js"></script>
     <link rel="modulepreload" crossorigin href="/tools/clothing-mockup/assets/rolldown-runtime-CbXtAM7H.js">
     <link rel="modulepreload" crossorigin href="/tools/clothing-mockup/assets/vendor-react-Dy-GIXkn.js">
     <link rel="modulepreload" crossorigin href="/tools/clothing-mockup/assets/vendor-three-BZcvvBcs.js">

@@ -250,6 +250,30 @@ export const FREGORO_THEMES: WallThemeData[] = [
     "previewImage": "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Fregoro_Studios_Vertical_full_body_portrait_Scooby_Doo_and_yout_210dfc1f-5099-44c8-9dc8-e09f924c1498.webp",
     "featured": true,
     "sortOrder": 20
+  },
+  {
+    "id": "theme-christmas",
+    "slug": "christmas",
+    "name": "Christmas",
+    "tagline": "Festive icons, retro Santa & winter glow.",
+    "description": "Limited festive wall art featuring retro Santa portraits, street-style Santa editions, and golden bokeh holiday centerpieces.",
+    "accentColor": "#DC2626",
+    "gradient": "linear-gradient(135deg, #1A0505 0%, #DC2626 100%)",
+    "previewImage": "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Merry_Christmas_Golden_Bokeh_Red_Bauble_Poster.webp",
+    "featured": true,
+    "sortOrder": 21
+  },
+  {
+    "id": "theme-movies",
+    "slug": "movies",
+    "name": "Cinema & Movies",
+    "tagline": "Cult classics & gritty silver-screen iconography.",
+    "description": "Iconic film tributes, typographic underground manifestos, and timeless collector movie prints.",
+    "accentColor": "#EAB308",
+    "gradient": "linear-gradient(135deg, #171404 0%, #EAB308 100%)",
+    "previewImage": "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Night_Shift_Underground_Poster.webp",
+    "featured": true,
+    "sortOrder": 22
   }
 ];
 

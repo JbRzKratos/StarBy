@@ -7,6 +7,8 @@ import { passwordResetTokens, sessions, users } from '../db/schema';
 import {
   formatAuthActor,
   getActorFromRequest,
+  revokeAuthToken,
+  signAuthToken,
   upsertLocalUserFromSupabase,
 } from '../middleware/auth';
 import { getEmailBaseUrl, sendPasswordResetEmail, sendWelcomeMemberEmail } from '../services/email';
@@ -63,12 +65,18 @@ authRouter.post('/signup', zValidator('json', signupSchema), async (c) => {
       createdAt: users.createdAt,
     });
 
-  const token = crypto.randomUUID();
+  const actor = formatAuthActor(created);
+  const token = signAuthToken({
+    email: actor.email,
+    role: actor.role,
+    name: actor.fullName,
+    phone: actor.phone,
+  });
   const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 30);
   await db.insert(sessions).values({ token, userId: created.id, expiresAt });
 
   sendWelcomeMemberEmail(created.email, created.fullName).catch(() => {});
-  return c.json({ ok: true, token, user: formatAuthActor(created) }, 201);
+  return c.json({ ok: true, token, user: actor }, 201);
 });
 
 const loginSchema = z.object({
@@ -108,14 +116,21 @@ authRouter.post('/login', zValidator('json', loginSchema), async (c) => {
     }
 
     const synced = await upsertLocalUserFromSupabase(supaRes.data.user, password);
-    const token = crypto.randomUUID();
+    const actor = formatAuthActor(synced.user, synced.supabaseId);
+    const token = signAuthToken({
+      email: actor.email,
+      role: actor.role,
+      name: actor.fullName,
+      phone: actor.phone,
+      sub: synced.supabaseId,
+    });
     const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 30);
     await db.insert(sessions).values({ token, userId: synced.user.id, expiresAt });
 
     return c.json({
       ok: true,
       token,
-      user: formatAuthActor(synced.user, synced.supabaseId),
+      user: actor,
     });
   }
 
@@ -128,17 +143,24 @@ authRouter.post('/login', zValidator('json', loginSchema), async (c) => {
     if (promoted) localUser = promoted;
   }
 
-  const token = crypto.randomUUID();
+  const actor = formatAuthActor(localUser);
+  const token = signAuthToken({
+    email: actor.email,
+    role: actor.role,
+    name: actor.fullName,
+    phone: actor.phone,
+  });
   const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 30);
   await db.insert(sessions).values({ token, userId: localUser.id, expiresAt });
 
-  return c.json({ ok: true, token, user: formatAuthActor(localUser) });
+  return c.json({ ok: true, token, user: actor });
 });
 
 authRouter.post('/logout', async (c) => {
   const auth = c.req.header('authorization');
   if (auth?.startsWith('Bearer ')) {
     const token = auth.slice(7).trim();
+    revokeAuthToken(token);
     await db.delete(sessions).where(eq(sessions.token, token));
     if (isSupabaseConfigured() && token) {
       await supabaseSignOut(token);

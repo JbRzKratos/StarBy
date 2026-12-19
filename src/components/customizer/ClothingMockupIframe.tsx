@@ -29,6 +29,10 @@ export function ClothingMockupIframe({
   const [designerEmail, setDesignerEmail] = React.useState<string | null>(null);
   const [iframeSrc, setIframeSrc] = React.useState<string | null>(null);
   const iframeRef = React.useRef<HTMLIFrameElement>(null);
+  const designerAuthRef = React.useRef<{ authorized: boolean; email: string | null }>({
+    authorized: false,
+    email: null,
+  });
   const lastPlacementsRef = React.useRef<{
     placements: Record<string, unknown>;
     designId: string | null;
@@ -137,12 +141,9 @@ export function ClothingMockupIframe({
       const token = getAuthToken();
       if (!token) {
         if (!mounted) return;
+        designerAuthRef.current = { authorized: false, email: null };
         setIsDesignerAuthorized(false);
         setDesignerEmail(null);
-        iframeRef.current?.contentWindow?.postMessage(
-          { type: 'STARBY_DESIGNER_AUTH', authorized: false, email: null },
-          '*',
-        );
         return;
       }
       try {
@@ -150,12 +151,9 @@ export function ClothingMockupIframe({
         if (!mounted) return;
         const email = res?.user?.email?.trim().toLowerCase() || null;
         const authorized = Boolean(email && SUPERADMIN_EMAILS.has(email));
+        designerAuthRef.current = { authorized, email: authorized ? email : null };
         setIsDesignerAuthorized(authorized);
         setDesignerEmail(authorized ? email : null);
-        iframeRef.current?.contentWindow?.postMessage(
-          { type: 'STARBY_DESIGNER_AUTH', authorized, email: authorized ? email : null },
-          '*',
-        );
       } catch {
         // Ignore unauthenticated users
       }
@@ -168,6 +166,23 @@ export function ClothingMockupIframe({
       window.removeEventListener('fregoro:auth-updated', checkAuth);
     };
   }, []);
+
+  // Push designer auth state whenever auth status or iframe mount changes
+  React.useEffect(() => {
+    designerAuthRef.current = { authorized: isDesignerAuthorized, email: designerEmail };
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    try {
+      win.postMessage(
+        {
+          type: 'STARBY_DESIGNER_AUTH',
+          authorized: isDesignerAuthorized,
+          email: designerEmail,
+        },
+        '*',
+      );
+    } catch {}
+  }, [isDesignerAuthorized, designerEmail, iframeSrc]);
 
   // Fetch live server-persisted placements for this design (or all) and sync both localStorage keys + iframe
   React.useEffect(() => {
@@ -238,6 +253,21 @@ export function ClothingMockupIframe({
     const handleMessage = (e: MessageEvent) => {
       if (e.data && typeof e.data === 'object') {
         setIsLoading(false);
+      }
+
+      if (e.data && e.data.type === 'STARBY_REQUEST_DESIGNER_AUTH') {
+        try {
+          const targetWin = (e.source as Window | null) || iframeRef.current?.contentWindow;
+          targetWin?.postMessage(
+            {
+              type: 'STARBY_DESIGNER_AUTH',
+              authorized: designerAuthRef.current.authorized,
+              email: designerAuthRef.current.email,
+            },
+            '*',
+          );
+        } catch {}
+        return;
       }
 
       if (
@@ -333,7 +363,11 @@ export function ClothingMockupIframe({
             try {
               const headers: Record<string, string> = { 'Content-Type': 'application/json' };
               const token = getAuthToken();
-              if (token) headers.Authorization = `Bearer ${token}`;
+              if (!token) {
+                sendResult(false, 'Please sign out and sign in again with your admin account.');
+                return;
+              }
+              headers.Authorization = `Bearer ${token}`;
 
               const strippedLayers = Array.isArray(e.data.layers)
                 ? e.data.layers.map((layer: Record<string, unknown>) => ({
@@ -373,6 +407,28 @@ export function ClothingMockupIframe({
                 const bodyText = await res.text().catch(() => '');
                 sendResult(false, bodyText || `HTTP ${res.status}`);
                 return;
+              }
+              const savedJson = await res.json().catch(() => null);
+              if (savedJson?.placements && typeof savedJson.placements === 'object') {
+                for (const storageKey of STORAGE_KEYS) {
+                  try {
+                    const prevRaw = window.localStorage.getItem(storageKey) || '{}';
+                    const prevObj = JSON.parse(prevRaw);
+                    window.localStorage.setItem(
+                      storageKey,
+                      JSON.stringify({ ...prevObj, ...savedJson.placements }),
+                    );
+                  } catch {}
+                }
+                if (lastPlacementsRef.current) {
+                  lastPlacementsRef.current = {
+                    ...lastPlacementsRef.current,
+                    placements: {
+                      ...lastPlacementsRef.current.placements,
+                      ...savedJson.placements,
+                    },
+                  };
+                }
               }
               sendResult(true);
             } catch (err) {
@@ -686,8 +742,8 @@ export function ClothingMockupIframe({
         win.postMessage(
           {
             type: 'STARBY_DESIGNER_AUTH',
-            authorized: isDesignerAuthorized,
-            email: designerEmail,
+            authorized: designerAuthRef.current.authorized,
+            email: designerAuthRef.current.email,
           },
           '*',
         );

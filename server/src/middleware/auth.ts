@@ -1,5 +1,7 @@
+import crypto from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import type { Context, Next } from 'hono';
+import { appConfig } from '../config/env';
 import { db, getPostgresSql } from '../db';
 import { sessions, users } from '../db/schema';
 import {
@@ -9,6 +11,70 @@ import {
   supabaseGetUser,
   type SupabaseAuthUser,
 } from '../services/supabase';
+
+const TOKEN_PREFIX = 'v1.';
+const REVOKED_TOKENS = new Set<string>();
+
+function getTokenSecret(): string {
+  const seed =
+    process.env.AUTH_SESSION_SECRET ||
+    appConfig.databaseUrl ||
+    appConfig.supabase.anonKey ||
+    'fregoro-studios-local-session-secret';
+  return crypto.createHash('sha256').update(`starby-auth:${seed}`).digest('hex');
+}
+
+export interface SignedTokenPayload {
+  email: string;
+  role: string;
+  name: string;
+  phone: string;
+  sub?: string | null;
+  exp: number;
+}
+
+export function signAuthToken(payload: Omit<SignedTokenPayload, 'exp'>, ttlDays = 30): string {
+  const body: SignedTokenPayload = {
+    ...payload,
+    email: payload.email.trim().toLowerCase(),
+    exp: Date.now() + ttlDays * 24 * 60 * 60 * 1000,
+  };
+  const encoded = Buffer.from(JSON.stringify(body), 'utf8').toString('base64url');
+  const sig = crypto.createHmac('sha256', getTokenSecret()).update(encoded).digest('base64url');
+  return `${TOKEN_PREFIX}${encoded}.${sig}`;
+}
+
+export function revokeAuthToken(token: string): void {
+  if (token) REVOKED_TOKENS.add(token);
+}
+
+export function verifySignedAuthToken(token: string): SignedTokenPayload | null {
+  if (!token || !token.startsWith(TOKEN_PREFIX) || REVOKED_TOKENS.has(token)) return null;
+  const rest = token.slice(TOKEN_PREFIX.length);
+  const dotIdx = rest.indexOf('.');
+  if (dotIdx <= 0) return null;
+  const encoded = rest.slice(0, dotIdx);
+  const sig = rest.slice(dotIdx + 1);
+  if (!encoded || !sig) return null;
+
+  const expectedSig = crypto
+    .createHmac('sha256', getTokenSecret())
+    .update(encoded)
+    .digest('base64url');
+  const a = Buffer.from(sig, 'utf8');
+  const b = Buffer.from(expectedSig, 'utf8');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+
+  try {
+    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as SignedTokenPayload;
+    if (!parsed?.email || typeof parsed.exp !== 'number' || parsed.exp < Date.now()) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
 
 export interface AuthActor {
   id: number;
@@ -167,6 +233,19 @@ export async function getActorFromRequest(authHeader?: string): Promise<AuthActo
       ? { ...found[0].user, role: pgProfile.role }
       : found[0].user;
     return formatAuthActor(mergedUser, pgProfile?.id ?? null);
+  }
+
+  // Stateless HMAC-signed token fallback so sessions survive container restarts/deploys
+  const signedPayload = verifySignedAuthToken(token);
+  if (signedPayload) {
+    const synced = await upsertLocalUserFromSupabase({
+      id: signedPayload.sub || `signed_${signedPayload.email}`,
+      email: signedPayload.email,
+      phone: signedPayload.phone || '',
+      user_metadata: { full_name: signedPayload.name || '' },
+      app_metadata: { role: signedPayload.role },
+    });
+    return formatAuthActor(synced.user, synced.supabaseId);
   }
 
   if (!isSupabaseConfigured()) return null;

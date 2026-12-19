@@ -30,8 +30,9 @@ export function createApp() {
     '/api/*',
     cors({
       origin: (origin) => origin || '*',
+      credentials: true,
       allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowHeaders: ['Content-Type', 'x-cart-session', 'Authorization'],
+      allowHeaders: ['Content-Type', 'x-cart-session', 'Authorization', 'Cache-Control', 'Pragma', 'X-Requested-With'],
     }),
   );
 

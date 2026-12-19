@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { desc, eq, like, sql } from 'drizzle-orm';
 import fs from 'node:fs';
 import path from 'node:path';
-import { db } from '../db';
+import { db, getPostgresSql } from '../db';
 import {
   clothingCuratedPlacements,
   magazineTemplates,
@@ -105,6 +105,28 @@ async function getMergedPlacements(designId?: string): Promise<Record<string, Sa
     }
   }
 
+  // Primary source of truth: Supabase Postgres `public."ClothingCuratedPlacement"`
+  const pg = getPostgresSql();
+  if (pg) {
+    try {
+      const pgRows = designId
+        ? await pg`
+            SELECT key, data
+            FROM public."ClothingCuratedPlacement"
+            WHERE key LIKE ${`${prefix}%`}
+          `
+        : await pg`SELECT key, data FROM public."ClothingCuratedPlacement"`;
+
+      for (const row of pgRows) {
+        if (row?.key && row?.data) {
+          filteredBase[String(row.key)] = row.data as SavedPlacementItem;
+        }
+      }
+    } catch (err) {
+      console.warn('[studios] Failed reading Postgres ClothingCuratedPlacement:', err);
+    }
+  }
+
   try {
     const dbRows = designId
       ? await db
@@ -114,7 +136,13 @@ async function getMergedPlacements(designId?: string): Promise<Record<string, Sa
       : await db.select().from(clothingCuratedPlacements);
 
     for (const row of dbRows) {
-      filteredBase[row.key] = row.data as unknown as SavedPlacementItem;
+      const existing = filteredBase[row.key];
+      const localData = row.data as unknown as SavedPlacementItem;
+      const pgTs = existing?.savedAt ? Date.parse(existing.savedAt) : 0;
+      const localTs = localData?.savedAt ? Date.parse(localData.savedAt) : 0;
+      if (!existing || localTs > pgTs) {
+        filteredBase[row.key] = localData;
+      }
     }
   } catch (err) {
     console.warn('[studios] Failed reading clothing_curated_placements:', err);
@@ -180,6 +208,18 @@ studiosRouter.get('/uploads/:assetId', async (c) => {
 function withVersion(url: string | undefined, fallback: string): string {
   if (!url) return fallback;
   return url.includes('&v=') ? url : `${url}&v=v3`;
+}
+
+async function sql_upsertPgPlacement(
+  pg: NonNullable<ReturnType<typeof getPostgresSql>>,
+  key: string,
+  value: SavedPlacementItem,
+): Promise<void> {
+  await pg`
+    INSERT INTO public."ClothingCuratedPlacement" (key, data, "updatedAt")
+    VALUES (${key}, ${JSON.stringify(value)}::jsonb, NOW())
+    ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, "updatedAt" = NOW()
+  `;
 }
 
 // 1. Saved Placements Read / Persist
@@ -394,7 +434,17 @@ studiosRouter.post('/clothing-designs/save-placement', async (c) => {
     savedAt: now,
   };
 
-  for (const [k, v] of Object.entries(updates)) {
+  const entries = Object.entries(updates);
+  const pg = getPostgresSql();
+  if (pg && entries.length > 0) {
+    await Promise.all(
+      entries.map(
+        ([k, v]) => sql_upsertPgPlacement(pg, k, v),
+      ),
+    );
+  }
+
+  for (const [k, v] of entries) {
     await db
       .insert(clothingCuratedPlacements)
       .values({ key: k, data: v as unknown as Record<string, unknown>, updatedAt: new Date() })
