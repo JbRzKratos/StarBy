@@ -1,8 +1,8 @@
 {
   "version": "3.0.0",
-  "generatedAt": "2026-10-18T08:23:04.606Z",
-  "totalDesigns": 96,
-  "totalArtworks": 156,
+  "generatedAt": "2026-12-19T10:44:37.000Z",
+  "totalDesigns": 111,
+  "totalArtworks": 180,
   "designs": [
     {
       "id": "design-001",
@@ -5339,6 +5339,812 @@
         "hoodie"
       ],
       "createdAt": "2026-10-18T08:23:04.606Z"
+    },
+    {
+      "id": "design-097",
+      "folder": "Design 97",
+      "name": "Adrasakka Joseph (Vijay Edition)",
+      "category": "tees",
+      "tags": [
+        "indian-cinema",
+        "kollywood",
+        "vijay",
+        "thalapathy",
+        "typography",
+        "humor",
+        "apparel",
+        "clothing-design"
+      ],
+      "artworks": [
+        {
+          "id": "art-1",
+          "fileName": "Front.png",
+          "name": "Front Graphic",
+          "suggestedPlacement": "front-center",
+          "colorHint": "any",
+          "originalPath": "Front.png",
+          "originalObjectKey": "clothing-designs/design-097/original/Front.png",
+          "thumbnailObjectKey": "clothing-designs/design-097/previews/thumb_art-1.webp",
+          "previewObjectKey": "clothing-designs/design-097/previews/studio_art-1.webp",
+          "previewUrl": "/api/clothing-designs/design-097/preview?artId=art-1&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-097/preview?artId=art-1&type=studio&v=v3"
+        }
+      ],
+      "defaultArtworkId": "art-1",
+      "defaultSurface": "front",
+      "availableSurfaces": [
+        "front"
+      ],
+      "previewUrl": "/api/clothing-designs/design-097/preview?artId=art-1&type=thumbnail&v=v3",
+      "studioPreviewUrl": "/api/clothing-designs/design-097/preview?artId=art-1&type=studio&v=v3",
+      "status": "active",
+      "compatibleGarments": [
+        "regular-t-shirt",
+        "oversized-t-shirt",
+        "acid-wash-t-shirt",
+        "hoodie"
+      ],
+      "createdAt": "2026-12-19T10:44:37.000Z"
+    },
+    {
+      "id": "design-098",
+      "folder": "Design 98",
+      "name": "Past Future Manushanuku",
+      "category": "tees",
+      "tags": [
+        "indian-cinema",
+        "kollywood",
+        "tamil",
+        "typography",
+        "streetwear",
+        "apparel",
+        "clothing-design"
+      ],
+      "artworks": [
+        {
+          "id": "art-1",
+          "fileName": "Front.png",
+          "name": "Front Graphic",
+          "suggestedPlacement": "front-center",
+          "colorHint": "any",
+          "originalPath": "Front.png",
+          "originalObjectKey": "clothing-designs/design-098/original/Front.png",
+          "thumbnailObjectKey": "clothing-designs/design-098/previews/thumb_art-1.webp",
+          "previewObjectKey": "clothing-designs/design-098/previews/studio_art-1.webp",
+          "previewUrl": "/api/clothing-designs/design-098/preview?artId=art-1&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-098/preview?artId=art-1&type=studio&v=v3"
+        }
+      ],
+      "defaultArtworkId": "art-1",
+      "defaultSurface": "front",
+      "availableSurfaces": [
+        "front"
+      ],
+      "previewUrl": "/api/clothing-designs/design-098/preview?artId=art-1&type=thumbnail&v=v3",
+      "studioPreviewUrl": "/api/clothing-designs/design-098/preview?artId=art-1&type=studio&v=v3",
+      "status": "active",
+      "compatibleGarments": [
+        "regular-t-shirt",
+        "oversized-t-shirt",
+        "acid-wash-t-shirt",
+        "hoodie"
+      ],
+      "createdAt": "2026-12-19T10:44:37.000Z"
+    },
+    {
+      "id": "design-099",
+      "folder": "Design 99",
+      "name": "Devdoss Sir Tamil Dialogue",
+      "category": "tees",
+      "tags": [
+        "indian-cinema",
+        "kollywood",
+        "tamil",
+        "humor",
+        "typography",
+        "apparel",
+        "clothing-design"
+      ],
+      "artworks": [
+        {
+          "id": "art-1",
+          "fileName": "Front.png",
+          "name": "Front Graphic",
+          "suggestedPlacement": "front-center",
+          "colorHint": "any",
+          "originalPath": "Front.png",
+          "originalObjectKey": "clothing-designs/design-099/original/Front.png",
+          "thumbnailObjectKey": "clothing-designs/design-099/previews/thumb_art-1.webp",
+          "previewObjectKey": "clothing-designs/design-099/previews/studio_art-1.webp",
+          "previewUrl": "/api/clothing-designs/design-099/preview?artId=art-1&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-099/preview?artId=art-1&type=studio&v=v3"
+        }
+      ],
+      "defaultArtworkId": "art-1",
+      "defaultSurface": "front",
+      "availableSurfaces": [
+        "front"
+      ],
+      "previewUrl": "/api/clothing-designs/design-099/preview?artId=art-1&type=thumbnail&v=v3",
+      "studioPreviewUrl": "/api/clothing-designs/design-099/preview?artId=art-1&type=studio&v=v3",
+      "status": "active",
+      "compatibleGarments": [
+        "regular-t-shirt",
+        "oversized-t-shirt",
+        "acid-wash-t-shirt",
+        "hoodie"
+      ],
+      "createdAt": "2026-12-19T10:44:37.000Z"
+    },
+    {
+      "id": "design-100",
+      "folder": "Design 100",
+      "name": "Ho Ho Hold My Beer Santa",
+      "category": "tees",
+      "tags": [
+        "christmas",
+        "holiday",
+        "festive",
+        "santa",
+        "humor",
+        "streetwear",
+        "apparel",
+        "clothing-design"
+      ],
+      "artworks": [
+        {
+          "id": "art-1",
+          "fileName": "Back.png",
+          "name": "Back Graphic",
+          "suggestedPlacement": "back-center",
+          "colorHint": "any",
+          "originalPath": "Back.png",
+          "originalObjectKey": "clothing-designs/design-100/original/Back.png",
+          "thumbnailObjectKey": "clothing-designs/design-100/previews/thumb_art-1.webp",
+          "previewObjectKey": "clothing-designs/design-100/previews/studio_art-1.webp",
+          "previewUrl": "/api/clothing-designs/design-100/preview?artId=art-1&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-100/preview?artId=art-1&type=studio&v=v3"
+        },
+        {
+          "id": "art-2",
+          "fileName": "Front.png",
+          "name": "Front Graphic",
+          "suggestedPlacement": "front-center",
+          "colorHint": "any",
+          "originalPath": "Front.png",
+          "originalObjectKey": "clothing-designs/design-100/original/Front.png",
+          "thumbnailObjectKey": "clothing-designs/design-100/previews/thumb_art-2.webp",
+          "previewObjectKey": "clothing-designs/design-100/previews/studio_art-2.webp",
+          "previewUrl": "/api/clothing-designs/design-100/preview?artId=art-2&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-100/preview?artId=art-2&type=studio&v=v3"
+        }
+      ],
+      "defaultArtworkId": "art-2",
+      "defaultSurface": "front",
+      "availableSurfaces": [
+        "back",
+        "front"
+      ],
+      "previewUrl": "/api/clothing-designs/design-100/preview?artId=art-2&type=thumbnail&v=v3",
+      "studioPreviewUrl": "/api/clothing-designs/design-100/preview?artId=art-2&type=studio&v=v3",
+      "status": "active",
+      "compatibleGarments": [
+        "regular-t-shirt",
+        "oversized-t-shirt",
+        "acid-wash-t-shirt",
+        "hoodie"
+      ],
+      "createdAt": "2026-12-19T10:44:37.000Z"
+    },
+    {
+      "id": "design-101",
+      "folder": "Design 101",
+      "name": "U1 Yuvan Shankar Raja Edition",
+      "category": "tees",
+      "tags": [
+        "indian-cinema",
+        "kollywood",
+        "yuvan",
+        "u1",
+        "music",
+        "tamil",
+        "apparel",
+        "clothing-design"
+      ],
+      "artworks": [
+        {
+          "id": "art-1",
+          "fileName": "Back.png",
+          "name": "Back Graphic",
+          "suggestedPlacement": "back-center",
+          "colorHint": "any",
+          "originalPath": "Back.png",
+          "originalObjectKey": "clothing-designs/design-101/original/Back.png",
+          "thumbnailObjectKey": "clothing-designs/design-101/previews/thumb_art-1.webp",
+          "previewObjectKey": "clothing-designs/design-101/previews/studio_art-1.webp",
+          "previewUrl": "/api/clothing-designs/design-101/preview?artId=art-1&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-101/preview?artId=art-1&type=studio&v=v3"
+        },
+        {
+          "id": "art-2",
+          "fileName": "Front.png",
+          "name": "Front Graphic",
+          "suggestedPlacement": "front-center",
+          "colorHint": "any",
+          "originalPath": "Front.png",
+          "originalObjectKey": "clothing-designs/design-101/original/Front.png",
+          "thumbnailObjectKey": "clothing-designs/design-101/previews/thumb_art-2.webp",
+          "previewObjectKey": "clothing-designs/design-101/previews/studio_art-2.webp",
+          "previewUrl": "/api/clothing-designs/design-101/preview?artId=art-2&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-101/preview?artId=art-2&type=studio&v=v3"
+        }
+      ],
+      "defaultArtworkId": "art-2",
+      "defaultSurface": "front",
+      "availableSurfaces": [
+        "back",
+        "front"
+      ],
+      "previewUrl": "/api/clothing-designs/design-101/preview?artId=art-2&type=thumbnail&v=v3",
+      "studioPreviewUrl": "/api/clothing-designs/design-101/preview?artId=art-2&type=studio&v=v3",
+      "status": "active",
+      "compatibleGarments": [
+        "regular-t-shirt",
+        "oversized-t-shirt",
+        "acid-wash-t-shirt",
+        "hoodie"
+      ],
+      "createdAt": "2026-12-19T10:44:37.000Z"
+    },
+    {
+      "id": "design-102",
+      "folder": "Design 102",
+      "name": "Dabbing Santa Festive Capsule",
+      "category": "tees",
+      "tags": [
+        "christmas",
+        "holiday",
+        "festive",
+        "santa",
+        "streetwear",
+        "apparel",
+        "clothing-design"
+      ],
+      "artworks": [
+        {
+          "id": "art-1",
+          "fileName": "Back.png",
+          "name": "Back Graphic",
+          "suggestedPlacement": "back-center",
+          "colorHint": "any",
+          "originalPath": "Back.png",
+          "originalObjectKey": "clothing-designs/design-102/original/Back.png",
+          "thumbnailObjectKey": "clothing-designs/design-102/previews/thumb_art-1.webp",
+          "previewObjectKey": "clothing-designs/design-102/previews/studio_art-1.webp",
+          "previewUrl": "/api/clothing-designs/design-102/preview?artId=art-1&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-102/preview?artId=art-1&type=studio&v=v3"
+        },
+        {
+          "id": "art-2",
+          "fileName": "Front Chest.png",
+          "name": "Front Chest Crest",
+          "suggestedPlacement": "left-chest",
+          "colorHint": "any",
+          "originalPath": "Front Chest.png",
+          "originalObjectKey": "clothing-designs/design-102/original/Front Chest.png",
+          "thumbnailObjectKey": "clothing-designs/design-102/previews/thumb_art-2.webp",
+          "previewObjectKey": "clothing-designs/design-102/previews/studio_art-2.webp",
+          "previewUrl": "/api/clothing-designs/design-102/preview?artId=art-2&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-102/preview?artId=art-2&type=studio&v=v3"
+        }
+      ],
+      "defaultArtworkId": "art-1",
+      "defaultSurface": "back",
+      "availableSurfaces": [
+        "back",
+        "front"
+      ],
+      "previewUrl": "/api/clothing-designs/design-102/preview?artId=art-1&type=thumbnail&v=v3",
+      "studioPreviewUrl": "/api/clothing-designs/design-102/preview?artId=art-1&type=studio&v=v3",
+      "status": "active",
+      "compatibleGarments": [
+        "regular-t-shirt",
+        "oversized-t-shirt",
+        "acid-wash-t-shirt",
+        "hoodie"
+      ],
+      "createdAt": "2026-12-19T10:44:37.000Z"
+    },
+    {
+      "id": "design-103",
+      "folder": "Design 103",
+      "name": "Chimney Santa & Holiday Wreath",
+      "category": "tees",
+      "tags": [
+        "christmas",
+        "holiday",
+        "festive",
+        "santa",
+        "illustration",
+        "apparel",
+        "clothing-design"
+      ],
+      "artworks": [
+        {
+          "id": "art-1",
+          "fileName": "Back.png",
+          "name": "Back Graphic",
+          "suggestedPlacement": "back-center",
+          "colorHint": "any",
+          "originalPath": "Back.png",
+          "originalObjectKey": "clothing-designs/design-103/original/Back.png",
+          "thumbnailObjectKey": "clothing-designs/design-103/previews/thumb_art-1.webp",
+          "previewObjectKey": "clothing-designs/design-103/previews/studio_art-1.webp",
+          "previewUrl": "/api/clothing-designs/design-103/preview?artId=art-1&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-103/preview?artId=art-1&type=studio&v=v3"
+        },
+        {
+          "id": "art-2",
+          "fileName": "Front.png",
+          "name": "Front Graphic",
+          "suggestedPlacement": "front-center",
+          "colorHint": "any",
+          "originalPath": "Front.png",
+          "originalObjectKey": "clothing-designs/design-103/original/Front.png",
+          "thumbnailObjectKey": "clothing-designs/design-103/previews/thumb_art-2.webp",
+          "previewObjectKey": "clothing-designs/design-103/previews/studio_art-2.webp",
+          "previewUrl": "/api/clothing-designs/design-103/preview?artId=art-2&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-103/preview?artId=art-2&type=studio&v=v3"
+        }
+      ],
+      "defaultArtworkId": "art-2",
+      "defaultSurface": "front",
+      "availableSurfaces": [
+        "back",
+        "front"
+      ],
+      "previewUrl": "/api/clothing-designs/design-103/preview?artId=art-2&type=thumbnail&v=v3",
+      "studioPreviewUrl": "/api/clothing-designs/design-103/preview?artId=art-2&type=studio&v=v3",
+      "status": "active",
+      "compatibleGarments": [
+        "regular-t-shirt",
+        "oversized-t-shirt",
+        "acid-wash-t-shirt",
+        "hoodie"
+      ],
+      "createdAt": "2026-12-19T10:44:37.000Z"
+    },
+    {
+      "id": "design-104",
+      "folder": "Design 104",
+      "name": "Everything Is Fine Coffee Monster",
+      "category": "tees",
+      "tags": [
+        "humor",
+        "coffee",
+        "cute",
+        "relatable",
+        "minimalist",
+        "streetwear",
+        "apparel",
+        "clothing-design"
+      ],
+      "artworks": [
+        {
+          "id": "art-1",
+          "fileName": "Front.png",
+          "name": "Front Graphic",
+          "suggestedPlacement": "front-center",
+          "colorHint": "any",
+          "originalPath": "Front.png",
+          "originalObjectKey": "clothing-designs/design-104/original/Front.png",
+          "thumbnailObjectKey": "clothing-designs/design-104/previews/thumb_art-1.webp",
+          "previewObjectKey": "clothing-designs/design-104/previews/studio_art-1.webp",
+          "previewUrl": "/api/clothing-designs/design-104/preview?artId=art-1&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-104/preview?artId=art-1&type=studio&v=v3"
+        }
+      ],
+      "defaultArtworkId": "art-1",
+      "defaultSurface": "front",
+      "availableSurfaces": [
+        "front"
+      ],
+      "previewUrl": "/api/clothing-designs/design-104/preview?artId=art-1&type=thumbnail&v=v3",
+      "studioPreviewUrl": "/api/clothing-designs/design-104/preview?artId=art-1&type=studio&v=v3",
+      "status": "active",
+      "compatibleGarments": [
+        "regular-t-shirt",
+        "oversized-t-shirt",
+        "acid-wash-t-shirt",
+        "hoodie"
+      ],
+      "createdAt": "2026-12-19T10:44:37.000Z"
+    },
+    {
+      "id": "design-105",
+      "folder": "Design 105",
+      "name": "Judging You Silently Cat",
+      "category": "tees",
+      "tags": [
+        "cats",
+        "cute",
+        "humor",
+        "minimalist",
+        "relatable",
+        "apparel",
+        "clothing-design"
+      ],
+      "artworks": [
+        {
+          "id": "art-1",
+          "fileName": "Front.png",
+          "name": "Front Graphic",
+          "suggestedPlacement": "front-center",
+          "colorHint": "any",
+          "originalPath": "Front.png",
+          "originalObjectKey": "clothing-designs/design-105/original/Front.png",
+          "thumbnailObjectKey": "clothing-designs/design-105/previews/thumb_art-1.webp",
+          "previewObjectKey": "clothing-designs/design-105/previews/studio_art-1.webp",
+          "previewUrl": "/api/clothing-designs/design-105/preview?artId=art-1&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-105/preview?artId=art-1&type=studio&v=v3"
+        }
+      ],
+      "defaultArtworkId": "art-1",
+      "defaultSurface": "front",
+      "availableSurfaces": [
+        "front"
+      ],
+      "previewUrl": "/api/clothing-designs/design-105/preview?artId=art-1&type=thumbnail&v=v3",
+      "studioPreviewUrl": "/api/clothing-designs/design-105/preview?artId=art-1&type=studio&v=v3",
+      "status": "active",
+      "compatibleGarments": [
+        "regular-t-shirt",
+        "oversized-t-shirt",
+        "acid-wash-t-shirt",
+        "hoodie"
+      ],
+      "createdAt": "2026-12-19T10:44:37.000Z"
+    },
+    {
+      "id": "design-106",
+      "folder": "Design 106",
+      "name": "Not Lazy Waiting For Inspiration",
+      "category": "tees",
+      "tags": [
+        "cats",
+        "cute",
+        "humor",
+        "relatable",
+        "typography",
+        "apparel",
+        "clothing-design"
+      ],
+      "artworks": [
+        {
+          "id": "art-1",
+          "fileName": "Front.png",
+          "name": "Front Graphic",
+          "suggestedPlacement": "front-center",
+          "colorHint": "any",
+          "originalPath": "Front.png",
+          "originalObjectKey": "clothing-designs/design-106/original/Front.png",
+          "thumbnailObjectKey": "clothing-designs/design-106/previews/thumb_art-1.webp",
+          "previewObjectKey": "clothing-designs/design-106/previews/studio_art-1.webp",
+          "previewUrl": "/api/clothing-designs/design-106/preview?artId=art-1&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-106/preview?artId=art-1&type=studio&v=v3"
+        }
+      ],
+      "defaultArtworkId": "art-1",
+      "defaultSurface": "front",
+      "availableSurfaces": [
+        "front"
+      ],
+      "previewUrl": "/api/clothing-designs/design-106/preview?artId=art-1&type=thumbnail&v=v3",
+      "studioPreviewUrl": "/api/clothing-designs/design-106/preview?artId=art-1&type=studio&v=v3",
+      "status": "active",
+      "compatibleGarments": [
+        "regular-t-shirt",
+        "oversized-t-shirt",
+        "acid-wash-t-shirt",
+        "hoodie"
+      ],
+      "createdAt": "2026-12-19T10:44:37.000Z"
+    },
+    {
+      "id": "design-107",
+      "folder": "Design 107",
+      "name": "Believe In The Magic & Snowmies",
+      "category": "tees",
+      "tags": [
+        "christmas",
+        "holiday",
+        "festive",
+        "snowman",
+        "cute",
+        "apparel",
+        "clothing-design"
+      ],
+      "artworks": [
+        {
+          "id": "art-1",
+          "fileName": "Back.png",
+          "name": "Back Graphic",
+          "suggestedPlacement": "back-center",
+          "colorHint": "any",
+          "originalPath": "Back.png",
+          "originalObjectKey": "clothing-designs/design-107/original/Back.png",
+          "thumbnailObjectKey": "clothing-designs/design-107/previews/thumb_art-1.webp",
+          "previewObjectKey": "clothing-designs/design-107/previews/studio_art-1.webp",
+          "previewUrl": "/api/clothing-designs/design-107/preview?artId=art-1&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-107/preview?artId=art-1&type=studio&v=v3"
+        },
+        {
+          "id": "art-2",
+          "fileName": "Front.png",
+          "name": "Front Graphic",
+          "suggestedPlacement": "front-center",
+          "colorHint": "any",
+          "originalPath": "Front.png",
+          "originalObjectKey": "clothing-designs/design-107/original/Front.png",
+          "thumbnailObjectKey": "clothing-designs/design-107/previews/thumb_art-2.webp",
+          "previewObjectKey": "clothing-designs/design-107/previews/studio_art-2.webp",
+          "previewUrl": "/api/clothing-designs/design-107/preview?artId=art-2&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-107/preview?artId=art-2&type=studio&v=v3"
+        }
+      ],
+      "defaultArtworkId": "art-2",
+      "defaultSurface": "front",
+      "availableSurfaces": [
+        "back",
+        "front"
+      ],
+      "previewUrl": "/api/clothing-designs/design-107/preview?artId=art-2&type=thumbnail&v=v3",
+      "studioPreviewUrl": "/api/clothing-designs/design-107/preview?artId=art-2&type=studio&v=v3",
+      "status": "active",
+      "compatibleGarments": [
+        "regular-t-shirt",
+        "oversized-t-shirt",
+        "acid-wash-t-shirt",
+        "hoodie"
+      ],
+      "createdAt": "2026-12-19T10:44:37.000Z"
+    },
+    {
+      "id": "design-108",
+      "folder": "Design 108",
+      "name": "Obito Uchiha: Masked Shinobi",
+      "category": "tees",
+      "tags": [
+        "anime",
+        "naruto",
+        "uchiha",
+        "obito",
+        "sharingan",
+        "streetwear",
+        "apparel",
+        "clothing-design"
+      ],
+      "artworks": [
+        {
+          "id": "art-1",
+          "fileName": "Back.png",
+          "name": "Back Graphic",
+          "suggestedPlacement": "back-center",
+          "colorHint": "any",
+          "originalPath": "Back.png",
+          "originalObjectKey": "clothing-designs/design-108/original/Back.png",
+          "thumbnailObjectKey": "clothing-designs/design-108/previews/thumb_art-1.webp",
+          "previewObjectKey": "clothing-designs/design-108/previews/studio_art-1.webp",
+          "previewUrl": "/api/clothing-designs/design-108/preview?artId=art-1&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-108/preview?artId=art-1&type=studio&v=v3"
+        },
+        {
+          "id": "art-2",
+          "fileName": "Front.png",
+          "name": "Front Graphic",
+          "suggestedPlacement": "front-center",
+          "colorHint": "any",
+          "originalPath": "Front.png",
+          "originalObjectKey": "clothing-designs/design-108/original/Front.png",
+          "thumbnailObjectKey": "clothing-designs/design-108/previews/thumb_art-2.webp",
+          "previewObjectKey": "clothing-designs/design-108/previews/studio_art-2.webp",
+          "previewUrl": "/api/clothing-designs/design-108/preview?artId=art-2&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-108/preview?artId=art-2&type=studio&v=v3"
+        }
+      ],
+      "defaultArtworkId": "art-1",
+      "defaultSurface": "back",
+      "availableSurfaces": [
+        "back",
+        "front"
+      ],
+      "previewUrl": "/api/clothing-designs/design-108/preview?artId=art-1&type=thumbnail&v=v3",
+      "studioPreviewUrl": "/api/clothing-designs/design-108/preview?artId=art-1&type=studio&v=v3",
+      "status": "active",
+      "compatibleGarments": [
+        "regular-t-shirt",
+        "oversized-t-shirt",
+        "acid-wash-t-shirt",
+        "hoodie"
+      ],
+      "createdAt": "2026-12-19T10:44:37.000Z"
+    },
+    {
+      "id": "design-109",
+      "folder": "Design 109",
+      "name": "We Break The Rules But Not Hearts",
+      "category": "tees",
+      "tags": [
+        "streetwear",
+        "typography",
+        "graffiti",
+        "urban",
+        "attitude",
+        "apparel",
+        "clothing-design"
+      ],
+      "artworks": [
+        {
+          "id": "art-1",
+          "fileName": "Front.png",
+          "name": "Front Graphic",
+          "suggestedPlacement": "front-center",
+          "colorHint": "any",
+          "originalPath": "Front.png",
+          "originalObjectKey": "clothing-designs/design-109/original/Front.png",
+          "thumbnailObjectKey": "clothing-designs/design-109/previews/thumb_art-1.webp",
+          "previewObjectKey": "clothing-designs/design-109/previews/studio_art-1.webp",
+          "previewUrl": "/api/clothing-designs/design-109/preview?artId=art-1&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-109/preview?artId=art-1&type=studio&v=v3"
+        }
+      ],
+      "defaultArtworkId": "art-1",
+      "defaultSurface": "front",
+      "availableSurfaces": [
+        "front"
+      ],
+      "previewUrl": "/api/clothing-designs/design-109/preview?artId=art-1&type=thumbnail&v=v3",
+      "studioPreviewUrl": "/api/clothing-designs/design-109/preview?artId=art-1&type=studio&v=v3",
+      "status": "active",
+      "compatibleGarments": [
+        "regular-t-shirt",
+        "oversized-t-shirt",
+        "acid-wash-t-shirt",
+        "hoodie"
+      ],
+      "createdAt": "2026-12-19T10:44:37.000Z"
+    },
+    {
+      "id": "design-110",
+      "folder": "Design 110",
+      "name": "After Monday & Tuesday WTF",
+      "category": "tees",
+      "tags": [
+        "humor",
+        "typography",
+        "relatable",
+        "minimalist",
+        "work",
+        "apparel",
+        "clothing-design"
+      ],
+      "artworks": [
+        {
+          "id": "art-1",
+          "fileName": "Front.png",
+          "name": "Front Graphic",
+          "suggestedPlacement": "front-center",
+          "colorHint": "any",
+          "originalPath": "Front.png",
+          "originalObjectKey": "clothing-designs/design-110/original/Front.png",
+          "thumbnailObjectKey": "clothing-designs/design-110/previews/thumb_art-1.webp",
+          "previewObjectKey": "clothing-designs/design-110/previews/studio_art-1.webp",
+          "previewUrl": "/api/clothing-designs/design-110/preview?artId=art-1&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-110/preview?artId=art-1&type=studio&v=v3"
+        }
+      ],
+      "defaultArtworkId": "art-1",
+      "defaultSurface": "front",
+      "availableSurfaces": [
+        "front"
+      ],
+      "previewUrl": "/api/clothing-designs/design-110/preview?artId=art-1&type=thumbnail&v=v3",
+      "studioPreviewUrl": "/api/clothing-designs/design-110/preview?artId=art-1&type=studio&v=v3",
+      "status": "active",
+      "compatibleGarments": [
+        "regular-t-shirt",
+        "oversized-t-shirt",
+        "acid-wash-t-shirt",
+        "hoodie"
+      ],
+      "createdAt": "2026-12-19T10:44:37.000Z"
+    },
+    {
+      "id": "design-111",
+      "folder": "Design 111",
+      "name": "BMW M3 E46 Motorsport Heritage",
+      "category": "tees",
+      "tags": [
+        "cars",
+        "automotive",
+        "bmw",
+        "m-motorsport",
+        "racing",
+        "streetwear",
+        "apparel",
+        "clothing-design"
+      ],
+      "artworks": [
+        {
+          "id": "art-1",
+          "fileName": "BMW M3 E46 Racing Icon.png",
+          "name": "Back (BMW M3 E46)",
+          "suggestedPlacement": "back-center",
+          "colorHint": "any",
+          "originalPath": "BMW M3 E46 Racing Icon.png",
+          "originalObjectKey": "clothing-designs/design-111/original/BMW M3 E46 Racing Icon.png",
+          "thumbnailObjectKey": "clothing-designs/design-111/previews/thumb_art-1.webp",
+          "previewObjectKey": "clothing-designs/design-111/previews/studio_art-1.webp",
+          "previewUrl": "/api/clothing-designs/design-111/preview?artId=art-1&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-111/preview?artId=art-1&type=studio&v=v3"
+        },
+        {
+          "id": "art-2",
+          "fileName": "BMW text.png",
+          "name": "Front (M Motorsport)",
+          "suggestedPlacement": "front-center",
+          "colorHint": "any",
+          "originalPath": "BMW text.png",
+          "originalObjectKey": "clothing-designs/design-111/original/BMW text.png",
+          "thumbnailObjectKey": "clothing-designs/design-111/previews/thumb_art-2.webp",
+          "previewObjectKey": "clothing-designs/design-111/previews/studio_art-2.webp",
+          "previewUrl": "/api/clothing-designs/design-111/preview?artId=art-2&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-111/preview?artId=art-2&type=studio&v=v3"
+        },
+        {
+          "id": "art-3",
+          "fileName": "BMW Logo.png",
+          "name": "Left Chest (BMW Roundel)",
+          "suggestedPlacement": "left-chest",
+          "colorHint": "any",
+          "originalPath": "BMW Logo.png",
+          "originalObjectKey": "clothing-designs/design-111/original/BMW Logo.png",
+          "thumbnailObjectKey": "clothing-designs/design-111/previews/thumb_art-3.webp",
+          "previewObjectKey": "clothing-designs/design-111/previews/studio_art-3.webp",
+          "previewUrl": "/api/clothing-designs/design-111/preview?artId=art-3&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-111/preview?artId=art-3&type=studio&v=v3"
+        },
+        {
+          "id": "art-4",
+          "fileName": "BMW logo 2.png",
+          "name": "Sleeve (BMW M Stripe)",
+          "suggestedPlacement": "left-sleeve",
+          "colorHint": "any",
+          "originalPath": "BMW logo 2.png",
+          "originalObjectKey": "clothing-designs/design-111/original/BMW logo 2.png",
+          "thumbnailObjectKey": "clothing-designs/design-111/previews/thumb_art-4.webp",
+          "previewObjectKey": "clothing-designs/design-111/previews/studio_art-4.webp",
+          "previewUrl": "/api/clothing-designs/design-111/preview?artId=art-4&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-111/preview?artId=art-4&type=studio&v=v3"
+        }
+      ],
+      "defaultArtworkId": "art-1",
+      "defaultSurface": "back",
+      "availableSurfaces": [
+        "back",
+        "front",
+        "sleeve"
+      ],
+      "previewUrl": "/api/clothing-designs/design-111/preview?artId=art-1&type=thumbnail&v=v3",
+      "studioPreviewUrl": "/api/clothing-designs/design-111/preview?artId=art-1&type=studio&v=v3",
+      "status": "active",
+      "compatibleGarments": [
+        "regular-t-shirt",
+        "oversized-t-shirt",
+        "acid-wash-t-shirt",
+        "hoodie"
+      ],
+      "createdAt": "2026-12-19T10:44:37.000Z"
     }
   ]
 }

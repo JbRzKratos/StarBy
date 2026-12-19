@@ -398,9 +398,13 @@ export function ClothingMockupIframe({
               } else {
                 try {
                   const checkId = payload.designId || productId || 'clothing-mockup';
+                  const priceCtrl = new AbortController();
+                  const priceTimer = setTimeout(() => priceCtrl.abort(), 4000);
                   const res = await fetch(
                     `${apiBase}/api/products/prices?id=${encodeURIComponent(checkId)}`,
+                    { signal: priceCtrl.signal },
                   );
+                  clearTimeout(priceTimer);
                   if (res.ok) {
                     const data = await res.json();
                     if (data.success && typeof data.product?.basePrice === 'number') {

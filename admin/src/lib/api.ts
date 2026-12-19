@@ -3,14 +3,18 @@ export const AUTH_TOKEN_KEY = 'fregoro_auth_token';
 export function getApiBase(): string {
   const env = import.meta.env as Record<string, string | undefined>;
   const configured = (env.VITE_API_URL || env.PUBLIC_API_URL)?.replace(/\/+$/, '');
-  if (configured) return configured;
+  const isLocalConfigured = Boolean(
+    configured && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(configured),
+  );
   if (typeof window !== 'undefined') {
     const h = window.location.hostname;
-    if (h === 'localhost' || h === '127.0.0.1') {
-      return 'http://localhost:4000';
+    const isLocalPage = h === 'localhost' || h === '127.0.0.1';
+    if (!isLocalPage) {
+      return configured && !isLocalConfigured ? configured : '';
     }
+    return configured || 'http://localhost:4000';
   }
-  return '';
+  return configured || '';
 }
 
 export function getAuthToken(): string | null {

@@ -6,6 +6,11 @@ function readBuildPublicApiUrl(): string | undefined {
   }
 }
 
+function isLocalhostUrl(url?: string): boolean {
+  if (!url) return false;
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(url);
+}
+
 export const API_BASE = readBuildPublicApiUrl() || 'http://localhost:4000';
 
 export const R2_PUBLIC_URL = 'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev';
@@ -32,13 +37,15 @@ const R2_DIRECT_PREFIXES = [
  */
 export function getRuntimeApiBase(): string {
   const configured = readBuildPublicApiUrl();
-  if (configured) return configured;
   if (typeof window !== 'undefined') {
     const h = window.location.hostname;
-    if (h !== 'localhost' && h !== '127.0.0.1') {
+    const isLocalPage = h === 'localhost' || h === '127.0.0.1';
+    if (!isLocalPage) {
+      if (configured && !isLocalhostUrl(configured)) return configured;
       return '';
     }
   }
+  if (configured) return configured;
   return 'http://localhost:4000';
 }
 

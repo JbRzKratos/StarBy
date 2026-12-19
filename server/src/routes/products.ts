@@ -17,7 +17,8 @@ productsRouter.get('/categories', async (c) => {
 productsRouter.get('/products/prices', async (c) => {
   c.header('Cache-Control', 'no-store, max-age=0');
   const idParam = c.req.query('id');
-  const payload = await getLivePricesPayload(idParam);
+  const includeImages = c.req.query('includeImages') === '1';
+  const payload = await getLivePricesPayload(idParam, includeImages);
   return c.json(payload);
 });
 

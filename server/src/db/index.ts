@@ -22,9 +22,11 @@ export function getPostgresSql(): PostgresSql | null {
   if (!pgSql) {
     pgSql = postgres(appConfig.databaseUrl, {
       prepare: false,
+      fetch_types: false,
       ssl: 'require',
-      max: 10,
-      idle_timeout: 20,
+      max: 6,
+      idle_timeout: 15,
+      max_lifetime: 300,
       connect_timeout: 10,
     });
   }

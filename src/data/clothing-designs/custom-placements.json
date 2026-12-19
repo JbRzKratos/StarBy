@@ -29054,5 +29054,59 @@
     "rotation": 0,
     "scalePreset": "standard",
     "placementTarget": "front-center"
+  },
+  "design-097__hoodie__art-1": {
+    "u": 0.20564,
+    "v": 0.36459,
+    "uvWidth": 0.1225,
+    "scale": 0.35,
+    "rotation": 0,
+    "regionId": "front",
+    "placementTarget": "front-center",
+    "scalePreset": "standard",
+    "hidden": false,
+    "removed": false,
+    "opacity": 1,
+    "savedAt": "2026-12-19T11:16:53.994Z"
+  },
+  "design-097__hoodie__front-center": {
+    "u": 0.20564,
+    "v": 0.36459,
+    "uvWidth": 0.1225,
+    "scale": 0.35,
+    "rotation": 0,
+    "regionId": "front",
+    "placementTarget": "front-center",
+    "scalePreset": "standard",
+    "hidden": false,
+    "removed": false,
+    "opacity": 1,
+    "savedAt": "2026-12-19T11:16:53.994Z"
+  },
+  "design-097__hoodie__front": {
+    "u": 0.20564,
+    "v": 0.36459,
+    "uvWidth": 0.1225,
+    "scale": 0.35,
+    "rotation": 0,
+    "regionId": "front",
+    "placementTarget": "front-center",
+    "scalePreset": "standard",
+    "hidden": false,
+    "removed": false,
+    "opacity": 1,
+    "savedAt": "2026-12-19T11:16:53.994Z"
+  },
+  "design-097__hoodie__config": {
+    "u": 0,
+    "v": 0,
+    "uvWidth": 0,
+    "scale": 1,
+    "rotation": 0,
+    "regionId": "front",
+    "includedArtIds": [
+      "art-1"
+    ],
+    "savedAt": "2026-12-19T11:16:53.994Z"
   }
 }

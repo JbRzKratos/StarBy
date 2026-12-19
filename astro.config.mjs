@@ -2,7 +2,23 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import u1webcore from 'u1webcore/astro';
+import { rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+
+function stripPrivateMastersPlugin() {
+  return {
+    name: 'strip-private-tshirt-masters',
+    hooks: {
+      'astro:build:done': ({ dir }) => {
+        try {
+          rmSync(new URL('t_shirt_designs', dir), { recursive: true, force: true });
+        } catch {
+          // Ignore if directory absent
+        }
+      },
+    },
+  };
+}
 
 function adminSpaFallbackPlugin() {
   const rewrite = (req) => {
@@ -89,7 +105,7 @@ const proxyConfig = {
 export default defineConfig({
   site: process.env.PUBLIC_SITE_URL || 'https://fregorostudios.com',
   output: 'static',
-  integrations: [react(), u1webcore()],
+  integrations: [react(), u1webcore(), stripPrivateMastersPlugin()],
   vite: {
     plugins: [tailwindcss(), adminSpaFallbackPlugin()],
     resolve: {

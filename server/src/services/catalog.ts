@@ -88,7 +88,14 @@ export interface LiveWallLayout {
   sortOrder: number;
 }
 
-const CACHE_TTL_MS = 15_000;
+const CACHE_TTL_MS = 120_000;
+const PG_QUERY_TIMEOUT_MS = 10_000;
+
+interface CatalogSnapshot {
+  categories: LiveCategory[];
+  products: LiveProduct[];
+  wallLayouts: LiveWallLayout[];
+}
 
 interface CatalogCache {
   expiresAt: number;
@@ -98,9 +105,27 @@ interface CatalogCache {
 }
 
 let cache: CatalogCache = { expiresAt: 0 };
+let inflightSnapshot: Promise<CatalogSnapshot> | null = null;
 
 export function invalidateCatalogCache(): void {
   cache = { expiresAt: 0 };
+  inflightSnapshot = null;
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+    promise.then(
+      (val) => {
+        clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
 }
 
 function parseJsonField<T>(val: unknown, fallback: T): T {
@@ -211,7 +236,7 @@ function getSeedProducts(): LiveProduct[] {
   });
 }
 
-async function loadCatalogSnapshot(): Promise<{ categories: LiveCategory[]; products: LiveProduct[]; wallLayouts: LiveWallLayout[] }> {
+async function loadCatalogSnapshot(): Promise<CatalogSnapshot> {
   const now = Date.now();
   if (cache.expiresAt > now && cache.categories && cache.products && cache.wallLayouts) {
     return {
@@ -221,52 +246,69 @@ async function loadCatalogSnapshot(): Promise<{ categories: LiveCategory[]; prod
     };
   }
 
-  const seedProducts = getSeedProducts();
-  const seedById = new Map<string, LiveProduct>(seedProducts.map((p) => [p.id, p]));
-  const seedCatBySlug = new Map<string, Record<string, any>>(
-    (categoriesSeed as Array<Record<string, any>>).map((c) => [String(c.slug), c]),
-  );
+  if (inflightSnapshot) {
+    return inflightSnapshot;
+  }
 
-  let liveProducts: LiveProduct[] = [];
-  let rawCategories: Array<Record<string, any>> = [];
-  let rawWallLayouts: Array<Record<string, any>> = [];
+  inflightSnapshot = (async (): Promise<CatalogSnapshot> => {
+    const seedProducts = getSeedProducts();
+    const seedById = new Map<string, LiveProduct>(seedProducts.map((p) => [p.id, p]));
+    const seedCatBySlug = new Map<string, Record<string, any>>(
+      (categoriesSeed as Array<Record<string, any>>).map((c) => [String(c.slug), c]),
+    );
 
-  const sql = getPostgresSql();
-  if (sql) {
-    try {
-      const [pgProds, pgVars, pgCats, pgLayouts] = await Promise.all([
-        sql`SELECT * FROM public."Product" ORDER BY "createdAt" DESC`,
-        sql`SELECT * FROM public."ProductVariant"`,
-        sql`SELECT * FROM public."Category" ORDER BY name ASC`,
-        sql`SELECT * FROM public."WallLayout" ORDER BY "sortOrder" ASC, "createdAt" DESC`.catch(() => []),
-      ]);
+    let liveProducts: LiveProduct[] = [];
+    let rawCategories: Array<Record<string, any>> = [];
+    let rawWallLayouts: Array<Record<string, any>> = [];
 
-      const varsByPid = new Map<string, LiveVariant[]>();
-      for (const v of pgVars) {
-        const pid = String(v.productId);
-        const arr = varsByPid.get(pid) || [];
-        arr.push(mapVariantRow(v, 0));
-        varsByPid.set(pid, arr);
-      }
+    const sql = getPostgresSql();
+    if (sql) {
+      try {
+        const [pgProds, pgVars, pgCats, pgLayouts] = await withTimeout(
+          Promise.all([
+            sql`SELECT * FROM public."Product" ORDER BY "createdAt" DESC`,
+            sql`SELECT * FROM public."ProductVariant"`,
+            sql`SELECT * FROM public."Category" ORDER BY name ASC`,
+            sql`SELECT * FROM public."WallLayout" ORDER BY "sortOrder" ASC, "createdAt" DESC`.catch(() => []),
+          ]),
+          PG_QUERY_TIMEOUT_MS,
+          'Postgres catalog load',
+        );
 
-      if (pgProds.length > 0) {
-        // When Postgres holds the catalog (>= 20 products), respect deletions from Postgres;
-        // otherwise overlay sparse overrides onto static seed.
-        const pgMapped = pgProds.map((p) => mapProductRow(p, varsByPid, seedById));
-        if (pgProds.length >= 20) {
-          liveProducts = pgMapped;
-        } else {
-          const map = new Map<string, LiveProduct>(seedProducts.map((p) => [p.id, p]));
-          for (const p of pgMapped) map.set(p.id, p);
-          liveProducts = Array.from(map.values());
+        const varsByPid = new Map<string, LiveVariant[]>();
+        for (const v of pgVars) {
+          const pid = String(v.productId);
+          const arr = varsByPid.get(pid) || [];
+          arr.push(mapVariantRow(v, 0));
+          varsByPid.set(pid, arr);
+        }
+
+        if (pgProds.length > 0) {
+          // When Postgres holds the catalog (>= 20 products), respect deletions from Postgres;
+          // otherwise overlay sparse overrides onto static seed.
+          const pgMapped = pgProds.map((p) => mapProductRow(p, varsByPid, seedById));
+          if (pgProds.length >= 20) {
+            liveProducts = pgMapped;
+          } else {
+            const map = new Map<string, LiveProduct>(seedProducts.map((p) => [p.id, p]));
+            for (const p of pgMapped) map.set(p.id, p);
+            liveProducts = Array.from(map.values());
+          }
+        }
+        rawCategories = pgCats as Array<Record<string, any>>;
+        rawWallLayouts = pgLayouts as Array<Record<string, any>>;
+      } catch (err) {
+        console.warn('[Catalog] Postgres load failed, falling back cleanly:', err);
+        if (cache.categories && cache.products && cache.wallLayouts) {
+          cache.expiresAt = Date.now() + 15_000;
+          return {
+            categories: cache.categories,
+            products: cache.products,
+            wallLayouts: cache.wallLayouts,
+          };
         }
       }
-      rawCategories = pgCats as Array<Record<string, any>>;
-      rawWallLayouts = pgLayouts as Array<Record<string, any>>;
-    } catch (err) {
-      console.warn('[Catalog] Postgres load failed, falling back to PGlite/seed:', err);
     }
-  }
 
   // Fallback to PGlite when Postgres is unconfigured or returned empty
   if (liveProducts.length === 0) {
@@ -407,14 +449,19 @@ async function loadCatalogSnapshot(): Promise<{ categories: LiveCategory[]; prod
     })
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
-  cache = {
-    expiresAt: now + CACHE_TTL_MS,
-    categories,
-    products: liveProducts,
-    wallLayouts,
-  };
+    cache = {
+      expiresAt: Date.now() + CACHE_TTL_MS,
+      categories,
+      products: liveProducts,
+      wallLayouts,
+    };
 
-  return { categories, products: liveProducts, wallLayouts };
+    return { categories, products: liveProducts, wallLayouts };
+  })().finally(() => {
+    inflightSnapshot = null;
+  });
+
+  return inflightSnapshot;
 }
 
 export async function getLiveCategories(): Promise<LiveCategory[]> {
@@ -584,13 +631,13 @@ export async function getLiveMagazineTemplates() {
   };
 }
 
-export async function getLivePricesPayload(idParam?: string) {
+export async function getLivePricesPayload(idParam?: string, includeImages = false) {
   const { products, wallLayouts } = await loadCatalogSnapshot();
 
   const priceMap: Record<string, number> = {};
   const nameMap: Record<string, string> = {};
   const sizeMap: Record<string, Record<string, number>> = {};
-  const variantsMap: Record<string, LiveVariant[]> = {};
+  const variantsMap: Record<string, Array<Omit<LiveVariant, 'images'> | LiveVariant>> = {};
   const productByKey = new Map<string, LiveProduct>();
 
   for (const p of products) {
@@ -608,8 +655,11 @@ export async function getLivePricesPayload(idParam?: string) {
       if (p.slug) sizeMap[p.slug] = p.sizePrices;
     }
     if (p.variants.length > 0) {
-      variantsMap[p.id] = p.variants;
-      if (p.slug) variantsMap[p.slug] = p.variants;
+      const compactVariants = includeImages
+        ? p.variants
+        : p.variants.map(({ images: _images, ...rest }) => rest);
+      variantsMap[p.id] = compactVariants;
+      if (p.slug) variantsMap[p.slug] = compactVariants;
     }
   }
 

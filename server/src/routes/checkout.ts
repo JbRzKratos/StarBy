@@ -2,8 +2,14 @@ import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
 import { z } from 'zod';
 import { getActorFromRequest } from '../middleware/auth';
-import { addItemToCart, getCartWithItems } from '../services/cart';
+import { addItemToCart, clearCart } from '../services/cart';
 import { getLivePricesPayload } from '../services/catalog';
+import {
+  getArtworkCharge,
+  getGarmentSizePrice,
+  normalizeGarmentId,
+  PLAIN_PRODUCT_TO_GARMENT,
+} from '../../../src/lib/garment-pricing';
 import {
   finalizeOmniwareCallback,
   getOrderByPublicId,
@@ -61,39 +67,78 @@ checkoutRouter.post('/checkout', zValidator('json', checkoutSchema), async (c) =
   const actor = await getActorFromRequest(c.req.header('authorization'));
 
   if (Array.isArray(body.items) && body.items.length > 0) {
-    const existingCart = await getCartWithItems(sessionId);
-    if (!existingCart.items.length) {
-      const livePrices = await getLivePricesPayload().catch(() => null);
-      for (const item of body.items) {
-        const resolvedName =
-          item.productName ||
-          item.name ||
-          livePrices?.names?.[item.productId] ||
-          item.productId;
-        const sizeKey = item.size || 'Standard';
-        const nonCustomLivePrice =
-          !item.customization
-            ? (item.size && livePrices?.sizes?.[item.productId]?.[item.size]) ??
-              livePrices?.products?.[item.productId]
-            : undefined;
-        const resolvedPrice =
-          typeof nonCustomLivePrice === 'number' && nonCustomLivePrice > 0
-            ? nonCustomLivePrice
-            : item.price || 639;
-        await addItemToCart({
-          sessionId,
-          productId: item.productId,
-          productSlug: item.productSlug || item.productId,
-          productName: resolvedName,
-          variantId: item.variantId || 'default',
-          variantName: item.variantName || item.variantId || 'Standard',
-          size: sizeKey,
-          unitPrice: Math.max(1, Math.round(resolvedPrice)),
-          quantity: Math.max(1, Math.round(item.quantity || 1)),
-          imageUrl: item.imageUrl || item.image || '',
-          customization: item.customization || null,
-        });
+    // Authoritatively sync client checkout bag onto session cart so qty/removals never go stale.
+    await clearCart(sessionId);
+    const livePrices = await getLivePricesPayload().catch(() => null);
+    for (const item of body.items) {
+      const resolvedName =
+        item.productName ||
+        item.name ||
+        livePrices?.names?.[item.productId] ||
+        item.productId;
+      const sizeKey = item.size || 'Standard';
+      const cust = (item.customization || null) as Record<string, unknown> | null;
+      const garmentKey =
+        normalizeGarmentId(
+          (typeof cust?.garmentId === 'string' && cust.garmentId) ||
+            PLAIN_PRODUCT_TO_GARMENT[item.productId] ||
+            undefined,
+        ) || null;
+      const artworkCount = Array.isArray(cust?.layers)
+        ? cust.layers.length
+        : typeof cust?.customArtworkCount === 'number'
+          ? cust.customArtworkCount
+          : Array.isArray(cust?.uploadedArtworks)
+            ? cust.uploadedArtworks.length
+            : 0;
+
+      let resolvedPrice = typeof item.price === 'number' && item.price > 0 ? item.price : 639;
+      if (livePrices) {
+        if (item.productId.startsWith('design-') && garmentKey) {
+          const rawDesignPrice =
+            (item.size && typeof livePrices.sizes?.[item.productId]?.[item.size] === 'number'
+              ? livePrices.sizes[item.productId][item.size]
+              : undefined) ??
+            (typeof livePrices.products?.[item.productId] === 'number'
+              ? livePrices.products[item.productId]
+              : 0);
+          if (rawDesignPrice === 1) {
+            resolvedPrice = 1;
+          } else {
+            const garmentBase = getGarmentSizePrice(garmentKey, item.size, livePrices.garments);
+            const fee = getArtworkCharge(garmentKey, artworkCount, { curated: true });
+            resolvedPrice = Math.max(rawDesignPrice || 0, garmentBase) + fee;
+          }
+        } else if (
+          garmentKey &&
+          (item.productId === 'clothing-mockup' || Boolean(PLAIN_PRODUCT_TO_GARMENT[item.productId]))
+        ) {
+          const base = getGarmentSizePrice(garmentKey, item.size, livePrices.garments);
+          const curated = Boolean(cust?.designId && !cust?.isPlain);
+          resolvedPrice = base + getArtworkCharge(garmentKey, artworkCount, { curated });
+        } else if (!cust) {
+          const nonCustomLivePrice =
+            (item.size && livePrices.sizes?.[item.productId]?.[item.size]) ??
+            livePrices.products?.[item.productId];
+          if (typeof nonCustomLivePrice === 'number' && nonCustomLivePrice > 0) {
+            resolvedPrice = nonCustomLivePrice;
+          }
+        }
       }
+
+      await addItemToCart({
+        sessionId,
+        productId: item.productId,
+        productSlug: item.productSlug || item.productId,
+        productName: resolvedName,
+        variantId: item.variantId || 'default',
+        variantName: item.variantName || item.variantId || 'Standard',
+        size: sizeKey,
+        unitPrice: Math.max(1, Math.round(resolvedPrice)),
+        quantity: Math.max(1, Math.round(item.quantity || 1)),
+        imageUrl: item.imageUrl || item.image || '',
+        customization: cust,
+      });
     }
   }
 
