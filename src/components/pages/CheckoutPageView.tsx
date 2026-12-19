@@ -8,6 +8,11 @@ import { products } from '@/data/products';
 import { createClient } from '@/lib/supabase/client';
 import { getRuntimeApiBase, getAuthToken } from '@/lib/api';
 import { openRazorpayCheckout } from '@/lib/razorpay-client';
+import {
+  amountForFreeShipping,
+  calculateShippingFee,
+  FREE_SHIPPING_THRESHOLD_INR,
+} from '@/lib/shipping';
 
 type Step = 'shipping' | 'payment' | 'review';
 
@@ -44,7 +49,10 @@ export default function CheckoutPage() {
   const [isCouponError, setIsCouponError] = useState(false);
 
   const steps: Step[] = ['shipping', 'payment', 'review'];
-  const finalTotal = Math.max(0, totalPrice - discountAmount);
+  const discountedSubtotal = Math.max(0, totalPrice - discountAmount);
+  const shippingFee = calculateShippingFee(discountedSubtotal, cartItems.length > 0);
+  const remainingForFreeShipping = amountForFreeShipping(discountedSubtotal);
+  const finalTotal = discountedSubtotal + shippingFee;
 
   // Pre-fill email from authenticated user session & refresh live prices on mount
   useEffect(() => {
@@ -512,7 +520,7 @@ export default function CheckoutPage() {
                     }
                     className="bg-charcoal border border-smoke text-bone font-mono text-body-sm px-4 py-3 rounded-sm focus:outline-none focus:border-cobalt placeholder:text-ash"
                   />
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <input
                       placeholder="City *"
                       aria-label="City"
@@ -707,10 +715,28 @@ export default function CheckoutPage() {
 
             <div className="flex justify-between items-center py-4 border-b border-smoke/30">
               <span className="font-mono text-caption uppercase tracking-widest text-ash">
-                Shipping
+                Delivery
               </span>
-              <span className="font-mono text-body-sm text-bone">{formatPrice(0)}</span>
+              {shippingFee > 0 ? (
+                <span className="font-mono text-body-sm text-bone">{formatPrice(shippingFee)}</span>
+              ) : (
+                <span className="font-mono text-body-sm font-bold text-emerald-400">FREE</span>
+              )}
             </div>
+            {cartItems.length > 0 && (
+              <div className="pt-3 pb-1 font-mono text-[11px] leading-relaxed">
+                {shippingFee > 0 ? (
+                  <span className="text-amber-400">
+                    Add {formatPrice(remainingForFreeShipping)} more for FREE delivery (free on{' '}
+                    {formatPrice(FREE_SHIPPING_THRESHOLD_INR)}+)
+                  </span>
+                ) : (
+                  <span className="text-emerald-400">
+                    ✓ Free delivery unlocked ({formatPrice(FREE_SHIPPING_THRESHOLD_INR)}+)
+                  </span>
+                )}
+              </div>
+            )}
             <div className="flex justify-between items-center pt-4">
               <span className="font-mono text-body-md uppercase tracking-widest text-bone">
                 Total

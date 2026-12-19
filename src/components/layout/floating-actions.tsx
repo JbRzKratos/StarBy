@@ -15,7 +15,9 @@ export function FloatingActions() {
     pathname?.startsWith('/magazine/content-wizard') ||
     pathname?.startsWith('/admin') ||
     pathname?.startsWith('/wall-studio') ||
-    pathname?.startsWith('/customize');
+    pathname?.startsWith('/customize') ||
+    pathname?.startsWith('/cart') ||
+    pathname?.startsWith('/checkout');
 
   useEffect(() => {
     if (isExcludedRoute) return;

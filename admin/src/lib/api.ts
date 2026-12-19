@@ -29,6 +29,16 @@ export function setAuthToken(token: string | null) {
   }
 }
 
+export class AdminApiError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'AdminApiError';
+  }
+}
+
 export async function adminFetch<T = any>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getAuthToken();
   const headers = new Headers(init.headers);
@@ -39,10 +49,15 @@ export async function adminFetch<T = any>(path: string, init: RequestInit = {}):
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(`${getApiBase()}${path}`, {
-    ...init,
-    headers,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${getApiBase()}${path}`, {
+      ...init,
+      headers,
+    });
+  } catch (err) {
+    throw new AdminApiError(0, err instanceof Error ? err.message : 'Network error');
+  }
 
   const isJson = res.headers.get('content-type')?.includes('application/json');
   const data = isJson ? await res.json().catch(() => ({})) : await res.text();
@@ -52,7 +67,7 @@ export async function adminFetch<T = any>(path: string, init: RequestInit = {}):
       typeof data === 'object' && data && ('error' in data || 'message' in data)
         ? String((data as any).error || (data as any).message)
         : `HTTP ${res.status}`;
-    throw new Error(msg);
+    throw new AdminApiError(res.status, msg);
   }
 
   return data as T;

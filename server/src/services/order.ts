@@ -5,6 +5,7 @@ import { orderItems, orders, type ShippingAddressJson } from '../db/schema';
 import { clearCart, getCartWithItems } from './cart';
 import { validateCouponFromDb } from './catalog';
 import { sendOrderConfirmationEmails } from './email';
+import { calculateShippingFee } from '../../../src/lib/shipping';
 import {
   createCashfreeOrder,
   getCashfreeCredentials,
@@ -54,7 +55,9 @@ export async function initiateCheckout(input: CheckoutInput) {
     input.couponCode,
     cart.subtotal,
   );
-  const finalTotal = Math.max(1, cart.total - discount);
+  const discountedSubtotal = Math.max(0, cart.subtotal - discount);
+  const shippingFee = calculateShippingFee(discountedSubtotal, cart.items.length > 0);
+  const finalTotal = Math.max(1, discountedSubtotal + shippingFee);
   const publicOrderId = generatePublicOrderId();
 
   const cashfreeCreds = getCashfreeCredentials();
@@ -76,7 +79,7 @@ export async function initiateCheckout(input: CheckoutInput) {
       couponCode: appliedCoupon,
       discount,
       subtotal: cart.subtotal,
-      shippingFee: cart.shippingFee,
+      shippingFee,
       total: finalTotal,
       currency: 'INR',
       paymentProvider,
@@ -189,7 +192,7 @@ export async function initiateCheckout(input: CheckoutInput) {
           'pending_payment', 'pending', ${JSON.stringify(input.customer)}::jsonb,
           ${appliedCoupon}, ${discount}, 'standard', 'INR',
           ${gatewayOrderId}, ${paymentProvider}, ${publicOrderId},
-          ${cart.shippingFee}, ${cart.subtotal}, 0, NOW(), NOW()
+          ${shippingFee}, ${cart.subtotal}, 0, NOW(), NOW()
         )
       `;
       for (const item of cart.items) {
@@ -220,6 +223,8 @@ export async function initiateCheckout(input: CheckoutInput) {
       cfOrderId: cfOrder.cf_order_id,
       paymentSessionId: cfOrder.payment_session_id,
       cashfreeEnvironment: cashfreeCreds.environment,
+      subtotal: cart.subtotal,
+      shippingFee,
       amount: finalTotal,
       total: finalTotal,
       discount,
@@ -238,6 +243,8 @@ export async function initiateCheckout(input: CheckoutInput) {
       publicOrderId,
       paymentGateway: 'omniware' as const,
       omniware: omniwareSession,
+      subtotal: cart.subtotal,
+      shippingFee,
       amount: finalTotal,
       total: finalTotal,
       discount,
@@ -256,6 +263,8 @@ export async function initiateCheckout(input: CheckoutInput) {
     paymentGateway: 'razorpay' as const,
     razorpayOrderId: rzpOrder!.id,
     razorpayKeyId: rzpOrder!.keyId,
+    subtotal: cart.subtotal,
+    shippingFee,
     amount: rzpOrder!.amount,
     total: finalTotal,
     discount,
@@ -396,6 +405,9 @@ export async function verifyAndFinalizePayment(params: {
       publicOrderId: updated.publicOrderId,
       customerName: updated.customerName,
       customerEmail: updated.customerEmail,
+      subtotal: updated.subtotal,
+      discount: updated.discount,
+      shippingFee: updated.shippingFee,
       total: updated.total,
     }).catch((err) => console.warn('[Email] Order confirmation failed:', err));
   }
@@ -511,6 +523,9 @@ export async function finalizeOmniwareCallback(payload: Record<string, string>) 
           publicOrderId: existing[0].publicOrderId,
           customerName: existing[0].customerName,
           customerEmail: existing[0].customerEmail,
+          subtotal: existing[0].subtotal,
+          discount: existing[0].discount,
+          shippingFee: existing[0].shippingFee,
           total: existing[0].total,
         }).catch((err) => console.warn('[Email] Omniware order confirmation failed:', err));
       }

@@ -1,5 +1,5 @@
 import { desc, eq } from 'drizzle-orm';
-import { db, getPostgresSql } from '../db';
+import { db, getPostgresSql, resetPostgresSql } from '../db';
 import {
   categories as categoriesTable,
   coupons as couponsTable,
@@ -298,6 +298,7 @@ async function loadCatalogSnapshot(): Promise<CatalogSnapshot> {
         rawCategories = pgCats as Array<Record<string, any>>;
         rawWallLayouts = pgLayouts as Array<Record<string, any>>;
       } catch (err) {
+        resetPostgresSql();
         console.warn('[Catalog] Postgres load failed, falling back cleanly:', err);
         if (cache.categories && cache.products && cache.wallLayouts) {
           cache.expiresAt = Date.now() + 15_000;

@@ -73,7 +73,7 @@ authRouter.post('/signup', zValidator('json', signupSchema), async (c) => {
     phone: actor.phone,
   });
   const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 30);
-  await db.insert(sessions).values({ token, userId: created.id, expiresAt });
+  await db.insert(sessions).values({ token, userId: created.id, expiresAt }).onConflictDoNothing();
 
   sendWelcomeMemberEmail(created.email, created.fullName).catch(() => {});
   return c.json({ ok: true, token, user: actor }, 201);
@@ -125,7 +125,7 @@ authRouter.post('/login', zValidator('json', loginSchema), async (c) => {
       sub: synced.supabaseId,
     });
     const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 30);
-    await db.insert(sessions).values({ token, userId: synced.user.id, expiresAt });
+    await db.insert(sessions).values({ token, userId: synced.user.id, expiresAt }).onConflictDoNothing();
 
     return c.json({
       ok: true,
@@ -151,7 +151,7 @@ authRouter.post('/login', zValidator('json', loginSchema), async (c) => {
     phone: actor.phone,
   });
   const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 30);
-  await db.insert(sessions).values({ token, userId: localUser.id, expiresAt });
+  await db.insert(sessions).values({ token, userId: localUser.id, expiresAt }).onConflictDoNothing();
 
   return c.json({ ok: true, token, user: actor });
 });

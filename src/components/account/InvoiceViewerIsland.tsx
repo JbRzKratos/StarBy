@@ -81,7 +81,7 @@ export function InvoiceViewerIsland() {
       <div className="flex justify-end">
         <div className="w-64 space-y-1.5 font-mono text-xs">
           <div className="flex justify-between"><span>Subtotal</span><span>₹{order.subtotal}</span></div>
-          <div className="flex justify-between"><span>Shipping</span><span>₹{order.shippingFee}</span></div>
+          <div className="flex justify-between"><span>Shipping</span><span>{order.shippingFee > 0 ? `₹${order.shippingFee}` : 'FREE'}</span></div>
           {order.discount > 0 && <div className="flex justify-between"><span>Discount</span><span>-₹{order.discount}</span></div>}
           <div className="flex justify-between font-bold text-base border-t border-black pt-2">
             <span>Total</span><span>₹{order.total}</span>

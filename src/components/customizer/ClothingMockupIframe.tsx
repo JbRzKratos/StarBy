@@ -87,6 +87,17 @@ export function ClothingMockupIframe({
           designId: activeDesignId,
           garmentId: activeGarmentId,
         };
+        try {
+          iframeRef.current?.contentWindow?.postMessage(
+            {
+              type: 'STARBY_SYNC_PLACEMENTS',
+              placements,
+              designId: activeDesignId,
+              garmentId: activeGarmentId,
+            },
+            '*',
+          );
+        } catch {}
       } catch {}
     };
 
@@ -114,7 +125,12 @@ export function ClothingMockupIframe({
         setIframeSrc(nextSrc);
       }
     };
-    const fallbackTimer = window.setTimeout(finish, 900);
+    const fallbackTimer = window.setTimeout(async () => {
+      if (!settled) {
+        await loadStaticFallback();
+        finish();
+      }
+    }, 2500);
 
     fetch(placementUrl, { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))

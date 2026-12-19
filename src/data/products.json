@@ -333,88 +333,6 @@
     ]
   },
   {
-    "id": "design-099",
-    "slug": "design-099",
-    "name": "Devdoss Sir Tamil Dialogue",
-    "tagline": "240 GSM Heavyweight Tee",
-    "description": "Premium graphic design tailored on heavyweight cotton. Click to choose garment cut, approved fabric color, and place in interactive 3D.",
-    "categorySlug": "tees",
-    "basePrice": 639,
-    "variants": [
-      {
-        "id": "v-design-099-black",
-        "name": "Black",
-        "color": "black",
-        "colorHex": "#111216",
-        "price": 639,
-        "images": [
-          "/api/clothing-designs/design-099/preview?artId=art-1&type=thumbnail"
-        ],
-        "inStock": true
-      },
-      {
-        "id": "v-design-099-white",
-        "name": "White",
-        "color": "white",
-        "colorHex": "#FFFFFF",
-        "price": 639,
-        "images": [
-          "/api/clothing-designs/design-099/preview?artId=art-1&type=thumbnail"
-        ],
-        "inStock": true
-      }
-    ],
-    "customizable": true,
-    "tags": [
-      "apparel",
-      "featured",
-      "clothing-design",
-      "indian-cinema",
-      "kollywood",
-      "tamil",
-      "humor",
-      "typography",
-      "apparel",
-      "clothing-design"
-    ],
-    "featured": true,
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL",
-      "2XL",
-      "3XL"
-    ],
-    "sizePrices": {
-      "L": 639,
-      "M": 639,
-      "S": 639,
-      "XL": 639,
-      "2XL": 659,
-      "3XL": 659,
-      "XXL": 659,
-      "XXXL": 659
-    },
-    "comingSoon": false,
-    "cdnThumbnailUrl": "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/clothing-designs/design-099/previews/thumb_art-1.webp",
-    "designTags": [
-      "indian-cinema",
-      "kollywood",
-      "tamil",
-      "humor",
-      "typography",
-      "apparel",
-      "clothing-design"
-    ],
-    "compatibleGarments": [
-      "regular-t-shirt",
-      "oversized-t-shirt",
-      "acid-wash-t-shirt",
-      "hoodie"
-    ]
-  },
-  {
     "id": "design-100",
     "slug": "design-100",
     "name": "Ho Ho Hold My Beer Santa",
@@ -4920,7 +4838,7 @@
     "id": "design-055",
     "slug": "design-055",
     "name": "Spotify Vibes Music Walk",
-    "tagline": "240 GSM Heavyweight Tee",
+    "tagline": "2 Artwork Files • 3D Customizer",
     "description": "Premium graphic design tailored on heavyweight cotton. Click to choose garment cut, approved fabric color, and place in interactive 3D.",
     "categorySlug": "tees",
     "basePrice": 639,
@@ -4932,7 +4850,8 @@
         "colorHex": "#111216",
         "price": 639,
         "images": [
-          "/api/clothing-designs/design-055/preview?artId=art-1&type=thumbnail"
+          "/api/clothing-designs/design-055/preview?artId=art-1&type=thumbnail",
+          "/api/clothing-designs/design-055/preview?artId=art-2&type=thumbnail"
         ],
         "inStock": true
       },
@@ -4943,7 +4862,8 @@
         "colorHex": "#FFFFFF",
         "price": 639,
         "images": [
-          "/api/clothing-designs/design-055/preview?artId=art-1&type=thumbnail"
+          "/api/clothing-designs/design-055/preview?artId=art-1&type=thumbnail",
+          "/api/clothing-designs/design-055/preview?artId=art-2&type=thumbnail"
         ],
         "inStock": true
       }

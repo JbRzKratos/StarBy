@@ -8,6 +8,11 @@ import { usePrice } from '@/lib/hooks/usePrice';
 import Link from 'next/link';
 import Image from 'next/image';
 import { getR2AssetUrl } from '@/lib/r2-public';
+import {
+  amountForFreeShipping,
+  calculateShippingFee,
+  FREE_SHIPPING_THRESHOLD_INR,
+} from '@/lib/shipping';
 
 export function CartDrawer() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -23,6 +28,9 @@ export function CartDrawer() {
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const totalPrice = useCartStore((s) => s.items.reduce((sum, i) => sum + i.price * i.quantity, 0));
   const totalItems = useCartStore((s) => s.items.reduce((sum, i) => sum + i.quantity, 0));
+  const shippingFee = calculateShippingFee(totalPrice, items.length > 0);
+  const remainingForFreeShipping = amountForFreeShipping(totalPrice);
+  const estimatedTotal = totalPrice + shippingFee;
   const { formatPrice } = usePrice();
 
   const [mounted, setMounted] = useState(() => typeof window !== 'undefined');
@@ -334,12 +342,21 @@ export function CartDrawer() {
         </div>
 
         {/* Sticky Mobile Checkout Bar */}
-        <div className="p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] bg-[#121214]/95 border-t border-smoke/30 shadow-2xl flex flex-col gap-3 shrink-0">
+        <div className="p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] bg-[#121214]/95 border-t border-smoke/30 shadow-2xl flex flex-col gap-2.5 shrink-0">
+          {items.length > 0 && (
+            <div className="flex items-center justify-between text-[11px] font-mono">
+              <span className={shippingFee > 0 ? 'text-amber-400' : 'text-emerald-400'}>
+                {shippingFee > 0
+                  ? `Delivery ${formatPrice(shippingFee)} · Add ${formatPrice(remainingForFreeShipping)} for FREE`
+                  : `✓ Free delivery unlocked (${formatPrice(FREE_SHIPPING_THRESHOLD_INR)}+)`}
+              </span>
+            </div>
+          )}
           <div className="flex items-baseline justify-between">
             <span className="font-mono text-xs uppercase tracking-wider text-pearl">
-              Subtotal ({totalItems} items)
+              Total ({totalItems} items)
             </span>
-            <span className="font-mono text-xl font-bold text-bone">{formatPrice(totalPrice)}</span>
+            <span className="font-mono text-xl font-bold text-bone">{formatPrice(estimatedTotal)}</span>
           </div>
 
           <Link
@@ -407,14 +424,23 @@ export function CartDrawer() {
               Bag.
             </h1>
 
-            <div className="flex items-baseline gap-4 mb-8">
-              <span className="font-mono text-body-lg text-pearl uppercase">Total</span>
-              <span className="font-mono text-display-md text-bone tracking-normal">
-                {formatPrice(totalPrice)}
-              </span>
-              <span className="font-mono text-caption text-ash uppercase ml-2">
-                ({totalItems} items)
-              </span>
+            <div className="flex flex-col gap-2 mb-8">
+              <div className="flex items-baseline gap-4">
+                <span className="font-mono text-body-lg text-pearl uppercase">Total</span>
+                <span className="font-mono text-display-md text-bone tracking-normal">
+                  {formatPrice(estimatedTotal)}
+                </span>
+                <span className="font-mono text-caption text-ash uppercase ml-2">
+                  ({totalItems} items)
+                </span>
+              </div>
+              {items.length > 0 && (
+                <p className={`font-mono text-caption ${shippingFee > 0 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                  {shippingFee > 0
+                    ? `Includes ${formatPrice(shippingFee)} delivery · Add ${formatPrice(remainingForFreeShipping)} more for FREE delivery`
+                    : `✓ Free delivery unlocked (${formatPrice(FREE_SHIPPING_THRESHOLD_INR)}+)`}
+                </p>
+              )}
             </div>
 
             <Link

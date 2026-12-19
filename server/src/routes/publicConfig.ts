@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { appConfig } from '../config/env';
-import { getPostgresSql } from '../db';
+import { getPostgresSql, resetPostgresSql } from '../db';
 import { getCashfreeCredentials } from '../services/cashfree';
 import { getOmniwareCredentials } from '../services/omniware';
 import { getRazorpayCredentials } from '../services/razorpay';
@@ -20,13 +20,21 @@ publicConfigRouter.get('/public', async (c) => {
 
   const sql = getPostgresSql();
   if (sql) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const rows = await sql`
+      const q = sql`
         SELECT "storeName", "contactEmail"
         FROM public."StoreSettings"
         WHERE id = 'singleton'
         LIMIT 1
       `;
+      const t = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          resetPostgresSql();
+          reject(new Error('StoreSettings read timed out'));
+        }, 2500);
+      });
+      const rows = await Promise.race([q, t]);
       if (rows[0]) {
         if (typeof rows[0].storeName === 'string' && rows[0].storeName.trim()) {
           storeName = rows[0].storeName.trim();
@@ -36,7 +44,10 @@ publicConfigRouter.get('/public', async (c) => {
         }
       }
     } catch {
+      resetPostgresSql();
       // Fallback safely to env defaults when DB is offline
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 

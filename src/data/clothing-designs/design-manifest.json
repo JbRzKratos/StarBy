@@ -1,7 +1,7 @@
 {
   "version": "3.0.0",
-  "generatedAt": "2026-12-19T10:44:37.000Z",
-  "totalDesigns": 111,
+  "generatedAt": "2026-12-19T15:16:25.802Z",
+  "totalDesigns": 110,
   "totalArtworks": 180,
   "designs": [
     {
@@ -2971,7 +2971,9 @@
         "vibes",
         "lo-fi",
         "apparel",
-        "clothing-design"
+        "clothing-design",
+        "kollywood",
+        "tamil"
       ],
       "artworks": [
         {
@@ -2986,12 +2988,26 @@
           "previewObjectKey": "clothing-designs/design-055/previews/studio_art-1.webp",
           "previewUrl": "/api/clothing-designs/design-055/preview?artId=art-1&type=thumbnail&v=v3",
           "studioPreviewUrl": "/api/clothing-designs/design-055/preview?artId=art-1&type=studio&v=v3"
+        },
+        {
+          "id": "art-2",
+          "fileName": "Front.png",
+          "name": "Front Graphic",
+          "suggestedPlacement": "front-center",
+          "colorHint": "any",
+          "originalPath": "Front.png",
+          "originalObjectKey": "clothing-designs/design-055/original/Front.png",
+          "thumbnailObjectKey": "clothing-designs/design-055/previews/thumb_art-2.webp",
+          "previewObjectKey": "clothing-designs/design-055/previews/studio_art-2.webp",
+          "previewUrl": "/api/clothing-designs/design-055/preview?artId=art-2&type=thumbnail&v=v3",
+          "studioPreviewUrl": "/api/clothing-designs/design-055/preview?artId=art-2&type=studio&v=v3"
         }
       ],
-      "defaultArtworkId": "art-1",
-      "defaultSurface": "back",
+      "defaultArtworkId": "art-2",
+      "defaultSurface": "front",
       "availableSurfaces": [
-        "back"
+        "back",
+        "front"
       ],
       "previewUrl": "/api/clothing-designs/design-055/preview?artId=art-1&type=thumbnail&v=v3",
       "studioPreviewUrl": "/api/clothing-designs/design-055/preview?artId=art-1&type=studio&v=v3",
@@ -5422,51 +5438,6 @@
       ],
       "previewUrl": "/api/clothing-designs/design-098/preview?artId=art-1&type=thumbnail&v=v3",
       "studioPreviewUrl": "/api/clothing-designs/design-098/preview?artId=art-1&type=studio&v=v3",
-      "status": "active",
-      "compatibleGarments": [
-        "regular-t-shirt",
-        "oversized-t-shirt",
-        "acid-wash-t-shirt",
-        "hoodie"
-      ],
-      "createdAt": "2026-12-19T10:44:37.000Z"
-    },
-    {
-      "id": "design-099",
-      "folder": "Design 99",
-      "name": "Devdoss Sir Tamil Dialogue",
-      "category": "tees",
-      "tags": [
-        "indian-cinema",
-        "kollywood",
-        "tamil",
-        "humor",
-        "typography",
-        "apparel",
-        "clothing-design"
-      ],
-      "artworks": [
-        {
-          "id": "art-1",
-          "fileName": "Front.png",
-          "name": "Front Graphic",
-          "suggestedPlacement": "front-center",
-          "colorHint": "any",
-          "originalPath": "Front.png",
-          "originalObjectKey": "clothing-designs/design-099/original/Front.png",
-          "thumbnailObjectKey": "clothing-designs/design-099/previews/thumb_art-1.webp",
-          "previewObjectKey": "clothing-designs/design-099/previews/studio_art-1.webp",
-          "previewUrl": "/api/clothing-designs/design-099/preview?artId=art-1&type=thumbnail&v=v3",
-          "studioPreviewUrl": "/api/clothing-designs/design-099/preview?artId=art-1&type=studio&v=v3"
-        }
-      ],
-      "defaultArtworkId": "art-1",
-      "defaultSurface": "front",
-      "availableSurfaces": [
-        "front"
-      ],
-      "previewUrl": "/api/clothing-designs/design-099/preview?artId=art-1&type=thumbnail&v=v3",
-      "studioPreviewUrl": "/api/clothing-designs/design-099/preview?artId=art-1&type=studio&v=v3",
       "status": "active",
       "compatibleGarments": [
         "regular-t-shirt",

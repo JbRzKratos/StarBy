@@ -13,6 +13,26 @@ import wallLayoutsSeed from '../../../src/data/wall-studio/layouts.json';
 export type PostgresSql = ReturnType<typeof postgres>;
 let pgSql: PostgresSql | null = null;
 
+function sanitizePostgresUrl(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    for (const prismaParam of ['pgbouncer', 'connection_limit', 'pool_timeout', 'schema']) {
+      parsed.searchParams.delete(prismaParam);
+    }
+    return parsed.toString();
+  } catch {
+    return rawUrl;
+  }
+}
+
+export function resetPostgresSql(): void {
+  const stale = pgSql;
+  pgSql = null;
+  if (stale) {
+    void stale.end({ timeout: 1 }).catch(() => {});
+  }
+}
+
 /**
  * Returns the shared Supabase Postgres pool when `DATABASE_URL` is configured,
  * or `null` when running offline with local PGlite only.
@@ -20,14 +40,20 @@ let pgSql: PostgresSql | null = null;
 export function getPostgresSql(): PostgresSql | null {
   if (!appConfig.databaseUrl) return null;
   if (!pgSql) {
-    pgSql = postgres(appConfig.databaseUrl, {
+    const cleanUrl = sanitizePostgresUrl(appConfig.databaseUrl);
+    pgSql = postgres(cleanUrl, {
       prepare: false,
       fetch_types: false,
       ssl: 'require',
-      max: 6,
+      max: 10,
+      max_pipeline: 1,
+      onread: false,
       idle_timeout: 15,
-      max_lifetime: 300,
-      connect_timeout: 10,
+      max_lifetime: 60,
+      keep_alive: 20,
+      connect_timeout: 8,
+      query_timeout: 10,
+      queue_timeout: 8,
     });
   }
   return pgSql;

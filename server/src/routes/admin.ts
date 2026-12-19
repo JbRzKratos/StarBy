@@ -35,7 +35,7 @@ import {
   sendOrderStatusUpdateEmail,
 } from '../services/email';
 import { MAGAZINE_TEMPLATE_CATALOG } from '../../../src/data/magazineTemplates/catalog';
-import { getPostgresSql } from '../db';
+import { getPostgresSql, resetPostgresSql } from '../db';
 import { handlePostgresAdminApi } from '../services/admin';
 
 export const adminRouter = new Hono();
@@ -111,6 +111,7 @@ adminRouter.use('*', async (c, next) => {
       return c.json(res.body as Record<string, unknown>, res.status as 200);
     }
   } catch (err) {
+    resetPostgresSql();
     return c.json(
       { ok: false, error: err instanceof Error ? err.message : 'Supabase database error' },
       502,

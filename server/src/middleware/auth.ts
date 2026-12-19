@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import type { Context, Next } from 'hono';
 import { appConfig } from '../config/env';
-import { db, getPostgresSql } from '../db';
+import { db, getPostgresSql, resetPostgresSql } from '../db';
 import { sessions, users } from '../db/schema';
 import {
   getSupabaseUserDisplayName,
@@ -30,6 +30,7 @@ export interface SignedTokenPayload {
   name: string;
   phone: string;
   sub?: string | null;
+  jti?: string;
   exp: number;
 }
 
@@ -37,6 +38,7 @@ export function signAuthToken(payload: Omit<SignedTokenPayload, 'exp'>, ttlDays 
   const body: SignedTokenPayload = {
     ...payload,
     email: payload.email.trim().toLowerCase(),
+    jti: crypto.randomUUID().slice(0, 8),
     exp: Date.now() + ttlDays * 24 * 60 * 60 * 1000,
   };
   const encoded = Buffer.from(JSON.stringify(body), 'utf8').toString('base64url');
@@ -93,13 +95,21 @@ export async function lookupSupabasePgProfile(
 ): Promise<{ id?: string; role?: string; name?: string; phone?: string } | null> {
   const sql = getPostgresSql();
   if (!sql) return null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const rows = await sql`
+    const queryPromise = sql`
       SELECT id, role, "fullName" as name, phone
       FROM public."User"
       WHERE LOWER(email) = ${email.toLowerCase()}
       LIMIT 1
     `;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        resetPostgresSql();
+        reject(new Error('lookupSupabasePgProfile timed out after 2500ms'));
+      }, 2500);
+    });
+    const rows = await Promise.race([queryPromise, timeoutPromise]);
     const row = rows[0];
     if (!row) return null;
     return {
@@ -109,7 +119,10 @@ export async function lookupSupabasePgProfile(
       phone: typeof row.phone === 'string' ? row.phone : undefined,
     };
   } catch {
+    resetPostgresSql();
     return null;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 
@@ -228,7 +241,9 @@ export async function getActorFromRequest(authHeader?: string): Promise<AuthActo
     .limit(1);
 
   if (found[0] && found[0].session.expiresAt >= new Date()) {
-    const pgProfile = await lookupSupabasePgProfile(found[0].user.email);
+    const pgProfile = isSuperAdminEmail(found[0].user.email)
+      ? null
+      : await lookupSupabasePgProfile(found[0].user.email);
     const mergedUser = pgProfile?.role
       ? { ...found[0].user, role: pgProfile.role }
       : found[0].user;

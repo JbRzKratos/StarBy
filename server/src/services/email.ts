@@ -477,6 +477,9 @@ export async function sendOrderConfirmationEmails(order: {
   publicOrderId: string;
   customerName: string;
   customerEmail: string;
+  subtotal?: number;
+  discount?: number;
+  shippingFee?: number;
   total: number;
 }) {
   let items: Array<{
@@ -518,6 +521,15 @@ export async function sendOrderConfirmationEmails(order: {
     )
     .join('');
 
+  const discountHtml =
+    order.discount && order.discount > 0
+      ? `<p style="margin:6px 0;font-size:13px;color:#34d399;">Discount: -₹${order.discount.toLocaleString('en-IN')}</p>`
+      : '';
+  const deliveryHtml =
+    typeof order.shippingFee === 'number'
+      ? `<p style="margin:6px 0;font-size:13px;">Delivery Charge: <strong>${order.shippingFee > 0 ? `₹${order.shippingFee.toLocaleString('en-IN')}` : 'FREE'}</strong></p>`
+      : '';
+
   const customerHtml = renderEmailShell({
     title: 'Order Confirmed',
     subtitle: `Order #${order.publicOrderId}`,
@@ -525,6 +537,8 @@ export async function sendOrderConfirmationEmails(order: {
     contentHtml: `
       <p style="margin:0 0 14px 0;">Thank you, <strong>${escapeEmailHtml(order.customerName)}</strong>. We are preparing your order for studio production.</p>
       <table width="100%" border="0" cellspacing="0" cellpadding="0" style="margin:14px 0;font-size:13px;">${itemsHtml}</table>
+      ${discountHtml}
+      ${deliveryHtml}
       <p style="margin:14px 0 20px 0;font-size:16px;"><strong>Total Paid: ₹${order.total.toLocaleString('en-IN')}</strong></p>
       <div style="text-align:center;">
         <a href="${escapeEmailHtml(invoiceUrl)}" style="display:inline-block;background:#ED9518;color:#000;font-weight:700;padding:12px 24px;border-radius:8px;text-decoration:none;">Download Tax Invoice PDF →</a>

@@ -1,6 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import { db } from '../db';
 import { cartItems, carts } from '../db/schema';
+import { calculateShippingFee } from '../../../src/lib/shipping';
 
 export interface AddToCartInput {
   sessionId: string;
@@ -42,7 +43,7 @@ export async function getCartWithItems(sessionId: string) {
 
   const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
-  const shippingFee = subtotal > 0 && subtotal < 999 ? 79 : 0;
+  const shippingFee = calculateShippingFee(subtotal, items.length > 0);
 
   return {
     cartId: cart.id,

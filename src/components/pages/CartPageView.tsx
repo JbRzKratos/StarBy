@@ -7,6 +7,11 @@ import { useCartStore } from '@/lib/stores/cart-store';
 import { usePrice } from '@/lib/hooks/usePrice';
 import { products as staticProducts } from '@/data/products';
 import { useLiveProducts } from '@/lib/live-catalog';
+import {
+  amountForFreeShipping,
+  calculateShippingFee,
+  FREE_SHIPPING_THRESHOLD_INR,
+} from '@/lib/shipping';
 
 export default function CartPage() {
   const products = useLiveProducts(staticProducts);
@@ -16,6 +21,9 @@ export default function CartPage() {
   const syncPrices = useCartStore((s) => s.syncPrices);
   const totalPrice = useCartStore((s) => s.items.reduce((sum, i) => sum + i.price * i.quantity, 0));
   const totalItems = useCartStore((s) => s.items.reduce((sum, i) => sum + i.quantity, 0));
+  const shippingFee = calculateShippingFee(totalPrice, items.length > 0);
+  const remainingForFreeShipping = amountForFreeShipping(totalPrice);
+  const estimatedTotal = totalPrice + shippingFee;
   const { formatPrice } = usePrice();
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -241,8 +249,24 @@ export default function CartPage() {
                   <span className="text-[#F5F1EA] font-semibold">{formatPrice(totalPrice)}</span>
                 </div>
                 <div className="flex justify-between text-[#F5F1EA]/70">
-                  <span>Shipping</span>
-                  <span className="text-emerald-400 text-xs">Calculated at checkout</span>
+                  <span>Delivery</span>
+                  {shippingFee > 0 ? (
+                    <span className="text-[#F5F1EA] font-semibold">{formatPrice(shippingFee)}</span>
+                  ) : (
+                    <span className="text-emerald-400 font-bold text-xs">FREE</span>
+                  )}
+                </div>
+                <div className="text-[11px] leading-relaxed">
+                  {shippingFee > 0 ? (
+                    <span className="text-[#ED9518]">
+                      Add {formatPrice(remainingForFreeShipping)} more for FREE delivery (free on{' '}
+                      {formatPrice(FREE_SHIPPING_THRESHOLD_INR)}+)
+                    </span>
+                  ) : (
+                    <span className="text-emerald-400">
+                      ✓ Free delivery unlocked ({formatPrice(FREE_SHIPPING_THRESHOLD_INR)}+)
+                    </span>
+                  )}
                 </div>
                 <div className="flex justify-between text-[#F5F1EA]/70">
                   <span>GST / Taxes</span>
@@ -256,7 +280,7 @@ export default function CartPage() {
                     Estimated Total
                   </span>
                   <span className="font-display text-3xl font-black text-[#F5F1EA] tracking-tight">
-                    {formatPrice(totalPrice)}
+                    {formatPrice(estimatedTotal)}
                   </span>
                 </div>
               </div>

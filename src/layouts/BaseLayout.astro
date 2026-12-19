@@ -41,7 +41,11 @@ const isFullBleedStudio =
   currentPath.startsWith('/account/orders/invoice');
 const hideNavbar = hideNavbarProp || isFullBleedStudio;
 const hideFooter = isFullBleedStudio || currentPath.startsWith('/customize');
-const hideFloatingActions = isFullBleedStudio || currentPath.startsWith('/customize');
+const hideFloatingActions =
+  isFullBleedStudio ||
+  currentPath.startsWith('/customize') ||
+  currentPath.startsWith('/checkout') ||
+  currentPath.startsWith('/cart');
 ---
 
 <!doctype html>

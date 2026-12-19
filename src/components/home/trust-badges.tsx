@@ -19,8 +19,8 @@ const BADGES = [
         <circle cx="18.5" cy="18.5" r="2.5" />
       </svg>
     ),
-    title: 'Free Shipping',
-    description: 'On all orders above ₹999 across India.',
+    title: 'Free Delivery',
+    description: 'Free on orders of ₹1,000+ across India (₹70 below ₹1,000).',
   },
   {
     icon: (

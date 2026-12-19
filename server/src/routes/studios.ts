@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { desc, eq, like, sql } from 'drizzle-orm';
 import fs from 'node:fs';
 import path from 'node:path';
-import { db, getPostgresSql } from '../db';
+import { db, getPostgresSql, resetPostgresSql } from '../db';
 import {
   clothingCuratedPlacements,
   magazineTemplates,
@@ -108,22 +108,40 @@ async function getMergedPlacements(designId?: string): Promise<Record<string, Sa
   // Primary source of truth: Supabase Postgres `public."ClothingCuratedPlacement"`
   const pg = getPostgresSql();
   if (pg) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const pgRows = designId
-        ? await pg`
+      const pgQuery = designId
+        ? pg`
             SELECT key, data
             FROM public."ClothingCuratedPlacement"
             WHERE key LIKE ${`${prefix}%`}
           `
-        : await pg`SELECT key, data FROM public."ClothingCuratedPlacement"`;
+        : pg`SELECT key, data FROM public."ClothingCuratedPlacement"`;
 
+      const timeout = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          resetPostgresSql();
+          reject(new Error('Postgres ClothingCuratedPlacement read timed out'));
+        }, 4500);
+      });
+
+      const pgRows = await Promise.race([pgQuery, timeout]);
       for (const row of pgRows) {
-        if (row?.key && row?.data) {
-          filteredBase[String(row.key)] = row.data as SavedPlacementItem;
+        if (!row?.key || !row?.data) continue;
+        try {
+          const parsed = typeof row.data === 'string' ? JSON.parse(row.data) : row.data;
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            filteredBase[String(row.key)] = parsed as SavedPlacementItem;
+          }
+        } catch {
+          // Ignore malformed JSON placement entry
         }
       }
     } catch (err) {
+      resetPostgresSql();
       console.warn('[studios] Failed reading Postgres ClothingCuratedPlacement:', err);
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 
@@ -137,7 +155,16 @@ async function getMergedPlacements(designId?: string): Promise<Record<string, Sa
 
     for (const row of dbRows) {
       const existing = filteredBase[row.key];
-      const localData = row.data as unknown as SavedPlacementItem;
+      let localData: SavedPlacementItem | null = null;
+      try {
+        const parsed = typeof row.data === 'string' ? JSON.parse(row.data) : row.data;
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          localData = parsed as SavedPlacementItem;
+        }
+      } catch {
+        localData = null;
+      }
+      if (!localData) continue;
       const pgTs = existing?.savedAt ? Date.parse(existing.savedAt) : 0;
       const localTs = localData?.savedAt ? Date.parse(localData.savedAt) : 0;
       if (!existing || localTs > pgTs) {
@@ -210,16 +237,42 @@ function withVersion(url: string | undefined, fallback: string): string {
   return url.includes('&v=') ? url : `${url}&v=v3`;
 }
 
-async function sql_upsertPgPlacement(
-  pg: NonNullable<ReturnType<typeof getPostgresSql>>,
-  key: string,
-  value: SavedPlacementItem,
-): Promise<void> {
-  await pg`
-    INSERT INTO public."ClothingCuratedPlacement" (key, data, "updatedAt")
-    VALUES (${key}, ${JSON.stringify(value)}::jsonb, NOW())
-    ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, "updatedAt" = NOW()
-  `;
+async function upsertPgPlacementsBatch(
+  entries: Array<[string, SavedPlacementItem]>,
+): Promise<boolean> {
+  if (entries.length === 0) return true;
+  const keys = entries.map(([k]) => k);
+  const dataJsonStrings = entries.map(([, v]) => JSON.stringify(v));
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const pg = getPostgresSql();
+    if (!pg) return true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const writePromise = pg`
+        INSERT INTO public."ClothingCuratedPlacement" (key, data, "updatedAt")
+        SELECT u.k, u.d::jsonb, NOW()
+        FROM unnest(${keys}::text[], ${dataJsonStrings}::text[]) AS u(k, d)
+        ON CONFLICT (key) DO UPDATE
+        SET data = EXCLUDED.data, "updatedAt" = NOW()
+      `;
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          resetPostgresSql();
+          reject(new Error('Postgres placement write timed out'));
+        }, 6000);
+      });
+      await Promise.race([writePromise, timeoutPromise]);
+      return true;
+    } catch (err) {
+      resetPostgresSql();
+      console.warn(`[studios] Postgres save-placement attempt ${attempt + 1} failed:`, err);
+      if (attempt === 1) return false;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+  return false;
 }
 
 // 1. Saved Placements Read / Persist
@@ -435,13 +488,14 @@ studiosRouter.post('/clothing-designs/save-placement', async (c) => {
   };
 
   const entries = Object.entries(updates);
-  const pg = getPostgresSql();
-  if (pg && entries.length > 0) {
-    await Promise.all(
-      entries.map(
-        ([k, v]) => sql_upsertPgPlacement(pg, k, v),
-      ),
-    );
+  if (getPostgresSql() && entries.length > 0) {
+    const pgSaved = await upsertPgPlacementsBatch(entries);
+    if (!pgSaved) {
+      return c.json(
+        { error: 'Database temporarily unavailable while saving placement. Please retry.' },
+        503,
+      );
+    }
   }
 
   for (const [k, v] of entries) {
