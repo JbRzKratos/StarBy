@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { MAGAZINE_TEMPLATE_CATALOG as INITIAL_TEMPLATES } from '@/data/magazineTemplates/catalog';
@@ -25,6 +25,8 @@ export default function MagazineStudioLanding() {
   const [selectedTemplateForPreview, setSelectedTemplateForPreview] =
     useState<MagazineTemplateMeta | null>(null);
   const [dbTemplates, setDbTemplates] = useState<MagazineTemplateMeta[]>([]);
+  const [highlightedTemplateId, setHighlightedTemplateId] = useState<string | null>(null);
+  const handledQueryTemplateRef = useRef(false);
 
   useEffect(() => {
     fetch(`${getRuntimeApiBase()}/api/admin/magazine-templates`)
@@ -52,6 +54,27 @@ export default function MagazineStudioLanding() {
     dbTemplates.forEach((tpl) => map.set(tpl.id, tpl));
     return Array.from(map.values());
   }, [dbTemplates]);
+
+  useEffect(() => {
+    if (handledQueryTemplateRef.current || typeof window === 'undefined') return;
+    const requested = new URLSearchParams(window.location.search).get('template');
+    if (!requested) {
+      handledQueryTemplateRef.current = true;
+      return;
+    }
+    const matched = allTemplates.find(
+      (tpl) => tpl.id === requested || tpl.slug === requested,
+    );
+    if (!matched) return;
+    handledQueryTemplateRef.current = true;
+    setActiveCategory('all');
+    setSearchQuery('');
+    setHighlightedTemplateId(matched.id);
+    requestAnimationFrame(() => {
+      const cardEl = document.getElementById(`magazine-template-${matched.id}`);
+      cardEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }, [allTemplates]);
 
   const filteredTemplates = allTemplates.filter((tpl) => {
     const matchesCategory = activeCategory === 'all' || tpl.category === activeCategory;
@@ -264,7 +287,12 @@ export default function MagazineStudioLanding() {
           {filteredTemplates.map((tpl) => (
             <div
               key={tpl.id}
-              className="group bg-[#121214] border border-[#F5F1EA]/10 hover:border-[#0057FF]/50 rounded-2xl p-5 space-y-4 transition-all duration-300 shadow-lg flex flex-col justify-between"
+              id={`magazine-template-${tpl.id}`}
+              className={`group bg-[#121214] rounded-2xl p-5 space-y-4 transition-all duration-300 shadow-lg flex flex-col justify-between border ${
+                highlightedTemplateId === tpl.id
+                  ? 'border-[#0057FF] ring-2 ring-[#0057FF]/60 shadow-[#0057FF]/20'
+                  : 'border-[#F5F1EA]/10 hover:border-[#0057FF]/50'
+              }`}
             >
               <div className="space-y-3">
                 <div

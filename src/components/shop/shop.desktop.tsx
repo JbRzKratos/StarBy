@@ -12,6 +12,7 @@ import { CategoryComingSoonPage } from './category-coming-soon-page';
 import { usePrice } from '@/lib/hooks/usePrice';
 import { getR2AssetUrl } from '@/lib/r2-public';
 import { isProductComingSoon, isCategoryComingSoon } from '@/data/categories';
+import { getProductHref } from '@/components/product/product-card/product-card.shared';
 
 import { ClothingDesignsGallery } from './clothing-designs-gallery';
 import { ClothingProductModalLoading } from './clothing-product-modal-loading';
@@ -128,12 +129,7 @@ function DesktopProductCard({
     );
   }
 
-  const productHref =
-    product.categorySlug === 'skins'
-      ? '/products/skins'
-      : isSplitPoster
-        ? `/products/split-posters/${product.slug || product.id}`
-        : `/products/${product.categorySlug}/${product.slug || product.id}`;
+  const productHref = getProductHref(product);
 
   return (
     <Link

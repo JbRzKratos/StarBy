@@ -35,18 +35,31 @@ const initialCatalog = isClothingGallery
       garment: categoryData.slug === 'hoodies' ? 'hoodie' : undefined,
     })
   : null;
+const isMagazineCategory = categoryData.slug === 'magazine';
 ---
 
 <BaseLayout
   title={`${categoryData.name} — Fregoro Studios`}
   description={categoryData.description}
 >
-  <ShopPage
-    client:load
-    category={categoryData.slug}
-    products={products}
-    initialDesigns={initialCatalog?.designs}
-    initialTotal={initialCatalog?.total}
-    initialTotalPages={initialCatalog?.totalPages}
-  />
+  {isMagazineCategory ? (
+    <>
+      <meta http-equiv="refresh" content="0;url=/magazine/" />
+      <script is:inline>
+        window.location.replace('/magazine/');
+      </script>
+      <div class="min-h-screen flex items-center justify-center bg-[#0D0D0E] text-[#F5F1EA] font-mono text-xs uppercase tracking-widest">
+        <a href="/magazine/" class="underline">Redirecting to Magazine Studio…</a>
+      </div>
+    </>
+  ) : (
+    <ShopPage
+      client:load
+      category={categoryData.slug}
+      products={products}
+      initialDesigns={initialCatalog?.designs}
+      initialTotal={initialCatalog?.total}
+      initialTotalPages={initialCatalog?.totalPages}
+    />
+  )}
 </BaseLayout>

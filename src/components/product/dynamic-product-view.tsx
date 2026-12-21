@@ -7,6 +7,7 @@ import { getPrebuiltWallBySlug } from '@/lib/wall-studio/prebuilt-walls-data';
 import { ShopClient } from '@/components/shop/shop.client';
 import { ProductDetailClient } from '@/components/product/product-detail-client';
 import { PrebuiltWallDetail } from '@/components/wall-studio/prebuilt-wall-detail';
+import { getProductHref } from '@/components/product/product-card/product-card.shared';
 
 export function DynamicProductView() {
   const [pathname, setPathname] = useState('');
@@ -78,6 +79,10 @@ export function DynamicProductView() {
 
           if (cancelled) return;
           if (foundProd) {
+            if (foundProd.categorySlug === 'magazine') {
+              window.location.replace(getProductHref(foundProd));
+              return;
+            }
             setResolvedProduct(foundProd);
             setResolvedCategory(
               foundCat ||

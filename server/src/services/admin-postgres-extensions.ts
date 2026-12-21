@@ -13,6 +13,7 @@ import { getActorFromRequest, type AuthActor } from '../middleware/auth';
 import {
   getLiveLimitedEditions,
   getLiveMagazineTemplates,
+  getLiveProductBySlugOrId,
   getLiveProducts,
   invalidateCatalogCache,
 } from './catalog';
@@ -109,6 +110,33 @@ export async function adminPostgresExtensionsMiddleware(c: Context, next: Next) 
   // and still gets automatic catalog cache invalidation on mutation.
   const actor = async (): Promise<AuthActor | null> =>
     getActorFromRequest(c.req.header('authorization'));
+
+  // 0. Live Postgres Admin Product reads (so Wall Studio layouts, Posters & price overrides match DB)
+  if (subPath === 'products' && method === 'GET') {
+    const staff = await actor();
+    if (!staff?.isStaff) return c.json({ error: 'Unauthorized' }, 401);
+    const catalog = await getLiveProducts({ limit: 5000 });
+    return c.json({
+      products: catalog.products,
+      categories: catalog.categories.map((cat) => ({ slug: cat.slug, name: cat.name })),
+    });
+  }
+
+  const getProductMatch = subPath.match(/^products\/([^/]+)$/);
+  if (getProductMatch && method === 'GET') {
+    const staff = await actor();
+    if (!staff?.isStaff) return c.json({ error: 'Unauthorized' }, 401);
+    const id = decodeURIComponent(getProductMatch[1]);
+    const [found, catalog] = await Promise.all([
+      getLiveProductBySlugOrId(id),
+      getLiveProducts({ limit: 1 }),
+    ]);
+    if (!found) return c.json({ error: 'Product not found' }, 404);
+    return c.json({
+      product: found.product,
+      categories: catalog.categories.map((cat) => ({ slug: cat.slug, name: cat.name })),
+    });
+  }
 
   // 1. Batch category price update: POST /api/admin/products/batch-price
   if (subPath === 'products/batch-price' && method === 'POST') {
@@ -264,6 +292,60 @@ export async function adminPostgresExtensionsMiddleware(c: Context, next: Next) 
 
     invalidateCatalogCache();
     return c.json({ ok: true, success: true, basePrice: sanitized, product: updated });
+  }
+
+  // 2b. Single product name update: PATCH /api/admin/products/:id/name
+  const nameMatch = subPath.match(/^products\/([^/]+)\/name$/);
+  if (nameMatch && method === 'PATCH') {
+    const staff = await actor();
+    if (!staff?.isStaff) return c.json({ error: 'Unauthorized' }, 401);
+    const id = decodeURIComponent(nameMatch[1]);
+    const b = (await c.req.json().catch(() => ({}))) as { name?: string };
+    if (!b.name?.trim()) return c.json({ error: 'Product name cannot be empty' }, 400);
+    const nextName = b.name.trim();
+    const [updated] = await sql`
+      UPDATE public."Product" SET name = ${nextName}, "updatedAt" = NOW() WHERE id = ${id} RETURNING *
+    `;
+    if (!updated) return c.json({ error: 'Product not found' }, 404);
+    await db
+      .update(productsTable)
+      .set({ name: nextName, updatedAt: new Date() })
+      .where(eq(productsTable.id, id))
+      .catch(() => {});
+    invalidateCatalogCache();
+    return c.json({ success: true, name: nextName, product: updated });
+  }
+
+  // 2c. Single product size-pricing & stock update: PATCH /api/admin/products/:id/size-pricing
+  const sizePricingMatch = subPath.match(/^products\/([^/]+)\/size-pricing$/);
+  if (sizePricingMatch && method === 'PATCH') {
+    const admin = await actor();
+    if (!admin?.isAdmin) return c.json({ error: 'Forbidden' }, 403);
+    const id = decodeURIComponent(sizePricingMatch[1]);
+    const b = (await c.req.json().catch(() => ({}))) as {
+      sizePrices?: Record<string, number> | null;
+      sizeStock?: Record<string, unknown> | null;
+    };
+    const [updated] = await sql`
+      UPDATE public."Product"
+      SET "sizePrices" = ${b.sizePrices === undefined ? null : JSON.stringify(b.sizePrices)}::text::jsonb,
+          "sizeStock" = ${b.sizeStock === undefined ? null : JSON.stringify(b.sizeStock)}::text::jsonb,
+          "updatedAt" = NOW()
+      WHERE id = ${id}
+      RETURNING *
+    `;
+    if (!updated) return c.json({ error: 'Product not found' }, 404);
+    await db
+      .update(productsTable)
+      .set({
+        sizePrices: b.sizePrices ?? null,
+        sizeStock: b.sizeStock ?? null,
+        updatedAt: new Date(),
+      })
+      .where(eq(productsTable.id, id))
+      .catch(() => {});
+    invalidateCatalogCache();
+    return c.json({ success: true, product: updated });
   }
 
   // 3. Full product PATCH: PATCH /api/admin/products/:id
@@ -554,10 +636,23 @@ export async function adminPostgresExtensionsMiddleware(c: Context, next: Next) 
       await sql`
         UPDATE public."LimitedEdition" SET enabled = ${Boolean(b.enabled)}, "updatedAt" = NOW() WHERE id = ${id}
       `;
+      await db
+        .update(limitedEditionsTable)
+        .set({ enabled: Boolean(b.enabled), updatedAt: new Date() })
+        .where(eq(limitedEditionsTable.id, id))
+        .catch(() => {});
     } else {
-      await sql`
+      const updatedLe = await sql`
         UPDATE public."LimitedEdition" SET enabled = NOT enabled, "updatedAt" = NOW() WHERE id = ${id}
+        RETURNING enabled
       `;
+      if (updatedLe[0]) {
+        await db
+          .update(limitedEditionsTable)
+          .set({ enabled: Boolean(updatedLe[0].enabled), updatedAt: new Date() })
+          .where(eq(limitedEditionsTable.id, id))
+          .catch(() => {});
+      }
     }
     invalidateCatalogCache();
     return c.json({ ok: true });

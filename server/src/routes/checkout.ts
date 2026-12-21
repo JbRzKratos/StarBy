@@ -10,6 +10,8 @@ import {
   normalizeGarmentId,
   PLAIN_PRODUCT_TO_GARMENT,
 } from '../../../src/lib/garment-pricing';
+import { resolvePosterUnitPrice } from '../../../src/lib/poster-pricing';
+import { WALL_CUSTOM_UPLOAD_FEE } from '../../../src/lib/wall-studio/pricing-constants';
 import {
   finalizeOmniwareCallback,
   getOrderByPublicId,
@@ -116,6 +118,55 @@ checkoutRouter.post('/checkout', zValidator('json', checkoutSchema), async (c) =
           const base = getGarmentSizePrice(garmentKey, item.size, livePrices.garments);
           const curated = Boolean(cust?.designId && !cust?.isPlain);
           resolvedPrice = base + getArtworkCharge(garmentKey, artworkCount, { curated });
+        } else if (
+          Boolean(cust?.isWallProduct) ||
+          item.productId.startsWith('wall_') ||
+          item.productId.startsWith('prebuilt_')
+        ) {
+          const layoutSlug =
+            typeof cust?.layoutSlug === 'string' ? cust.layoutSlug : '';
+          const layoutId = typeof cust?.layoutId === 'string' ? cust.layoutId : '';
+          const wallBasePrice =
+            (layoutSlug && typeof livePrices.wallLayouts?.[layoutSlug] === 'number'
+              ? livePrices.wallLayouts[layoutSlug]
+              : undefined) ??
+            (layoutId && typeof livePrices.wallLayouts?.[layoutId] === 'number'
+              ? livePrices.wallLayouts[layoutId]
+              : undefined) ??
+            (typeof livePrices.products?.[item.productId] === 'number'
+              ? livePrices.products[item.productId]
+              : undefined);
+          if (typeof wallBasePrice === 'number' && wallBasePrice > 0) {
+            const uploadCount =
+              typeof cust?.customUploadCount === 'number'
+                ? Math.max(0, Math.round(cust.customUploadCount))
+                : 0;
+            const uploadSurcharge =
+              uploadCount > 0
+                ? uploadCount * WALL_CUSTOM_UPLOAD_FEE
+                : typeof cust?.customUploadSurcharge === 'number'
+                  ? Math.max(0, Math.round(cust.customUploadSurcharge))
+                  : 0;
+            resolvedPrice = wallBasePrice + uploadSurcharge;
+          }
+        } else if (item.productId.startsWith('poster_')) {
+          const variantList = Array.isArray(livePrices.variants?.[item.productId])
+            ? livePrices.variants[item.productId]
+            : [];
+          const matchedVar = variantList.find(
+            (v: any) =>
+              v.id === item.variantId ||
+              (item.variantName && v.name?.toLowerCase() === item.variantName.toLowerCase()),
+          );
+          resolvedPrice = resolvePosterUnitPrice({
+            sizePrices: livePrices.sizes?.[item.productId],
+            basePrice: livePrices.products?.[item.productId],
+            variantPrice: matchedVar?.price,
+            variantId: item.variantId,
+            variantName: item.variantName || matchedVar?.name,
+            size: item.size,
+            isSinglePoster: true,
+          });
         } else if (!cust) {
           const nonCustomLivePrice =
             (item.size && livePrices.sizes?.[item.productId]?.[item.size]) ??

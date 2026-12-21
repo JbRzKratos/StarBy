@@ -5,6 +5,7 @@ import { getPrebuiltWallBySlug } from '@/lib/wall-studio/prebuilt-walls-data';
 import { getStaticCatalogPage } from '@/lib/clothing-designs/catalog-page';
 import { ProductDetailClient } from '@/components/product/product-detail-client';
 import { PrebuiltWallDetail } from '@/components/wall-studio/prebuilt-wall-detail';
+import { getProductHref } from '@/components/product/product-card/product-card.shared';
 
 export function getStaticPaths() {
   const paths: Array<{ params: { category: string; slug: string }; props: { product: (typeof products)[number] } }> = [];
@@ -43,13 +44,25 @@ const catalogRes = isDesign
   ? getStaticCatalogPage({ id: product.id, limit: 1, garment: placementGarment })
   : null;
 const clothingDesign = catalogRes?.designs?.[0] || null;
+const isMagazineProduct = product.categorySlug === 'magazine';
+const magazineTargetUrl = isMagazineProduct ? getProductHref(product) : null;
 ---
 
 <BaseLayout
   title={`${product.name} — Fregoro Studios`}
   description={product.description || product.tagline}
 >
-  {prebuilt ? (
+  {magazineTargetUrl ? (
+    <>
+      <meta http-equiv="refresh" content={`0;url=${magazineTargetUrl}`} />
+      <script is:inline define:vars={{ magazineTargetUrl }}>
+        window.location.replace(magazineTargetUrl);
+      </script>
+      <div class="min-h-screen flex items-center justify-center bg-[#0D0D0E] text-[#F5F1EA] font-mono text-xs uppercase tracking-widest">
+        <a href={magazineTargetUrl} class="underline">Redirecting to Magazine Studio…</a>
+      </div>
+    </>
+  ) : prebuilt ? (
     <PrebuiltWallDetail
       client:load
       wall={prebuilt}

@@ -7,6 +7,8 @@ import {
   getGarmentSizePrice,
   PLAIN_PRODUCT_TO_GARMENT,
 } from '@/lib/config/garment-pricing';
+import { resolvePosterUnitPrice } from '@/lib/poster-pricing';
+import { WALL_CUSTOM_UPLOAD_FEE } from '@/lib/wall-studio/pricing-constants';
 
 export interface CartCustomization {
   color?: string;
@@ -37,6 +39,7 @@ export interface CartCustomization {
   gsm?: number | string;
   fabric?: string;
   isSplitPoster?: boolean;
+  isSinglePoster?: boolean;
   finish?: string;
   layoutStyle?: string;
   orientation?: string;
@@ -315,13 +318,66 @@ export const useCartStore = create<CartState & CartActions>()(
                     ? (data.products[item.productId] as number)
                     : undefined);
 
+                if (
+                  item.productId.startsWith('poster_') ||
+                  item.customization?.isSinglePoster
+                ) {
+                  const resolvedPosterPrice = resolvePosterUnitPrice({
+                    sizePrices: data.sizes?.[item.productId],
+                    basePrice:
+                      typeof data.products[item.productId] === 'number'
+                        ? (data.products[item.productId] as number)
+                        : undefined,
+                    variantPrice,
+                    variantId: item.variantId,
+                    variantName: item.variant,
+                    size: item.size,
+                    isSinglePoster: true,
+                  });
+                  return { ...item, name: liveName, price: resolvedPosterPrice };
+                }
+
+                if (
+                  Boolean(item.customization?.isWallProduct) ||
+                  item.productId.startsWith('wall_') ||
+                  item.productId.startsWith('prebuilt_')
+                ) {
+                  const custObj = (item.customization || {}) as Record<string, unknown>;
+                  const layoutSlug =
+                    typeof custObj.layoutSlug === 'string' ? custObj.layoutSlug : '';
+                  const layoutId = typeof custObj.layoutId === 'string' ? custObj.layoutId : '';
+                  const liveWallBase =
+                    (layoutSlug && typeof data.wallLayouts?.[layoutSlug] === 'number'
+                      ? (data.wallLayouts[layoutSlug] as number)
+                      : undefined) ??
+                    (layoutId && typeof data.wallLayouts?.[layoutId] === 'number'
+                      ? (data.wallLayouts[layoutId] as number)
+                      : undefined) ??
+                    (typeof data.products[item.productId] === 'number'
+                      ? (data.products[item.productId] as number)
+                      : undefined);
+                  if (typeof liveWallBase === 'number' && liveWallBase > 0) {
+                    const uploadCount =
+                      typeof custObj.customUploadCount === 'number'
+                        ? Math.max(0, Math.round(custObj.customUploadCount))
+                        : 0;
+                    const uploadSurcharge =
+                      uploadCount > 0
+                        ? uploadCount * WALL_CUSTOM_UPLOAD_FEE
+                        : typeof custObj.customUploadSurcharge === 'number'
+                          ? Math.max(0, Math.round(custObj.customUploadSurcharge))
+                          : 0;
+                    return { ...item, name: liveName, price: liveWallBase + uploadSurcharge };
+                  }
+                }
+
                 if (typeof baseLivePrice === 'number' && baseLivePrice > 0) {
                   // Preserve explicit finish/frame surcharges encoded on customized items without overwriting blindly
                   const extraFee =
                     item.customization && typeof (item.customization as Record<string, unknown>).finishSurcharge === 'number'
                       ? Number((item.customization as Record<string, unknown>).finishSurcharge)
                       : 0;
-                  if (!item.customization || extraFee > 0 || item.productId.startsWith('design-') || Boolean((item as unknown as Record<string, unknown>).isWallProduct)) {
+                  if (!item.customization || extraFee > 0 || item.productId.startsWith('design-')) {
                     return { ...item, name: liveName, price: baseLivePrice + extraFee };
                   }
                 }

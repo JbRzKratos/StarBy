@@ -24,6 +24,10 @@ import {
 } from '@/lib/config/apparel-variants';
 import { isProductComingSoon } from '@/data/categories';
 import { fetchLivePrices, useLiveProduct } from '@/lib/live-catalog';
+import {
+  POSTER_GLOSS_SURCHARGE_INR,
+  resolvePosterUnitPrice,
+} from '@/lib/poster-pricing';
 import { ClothingProductModalLoading } from '@/components/shop/clothing-product-modal-loading';
 import { prefetchClothingProductModal } from '@/components/shop/clothing-product-modal-prefetch';
 
@@ -269,34 +273,28 @@ export function ProductDetailClient({
     { scope: containerRef },
   );
 
-  // Effective price for selected size and finish (handles sizePrices, aluminium sublimation sizes, and adds +₹20 for Gloss)
+  // Effective price for selected size and finish (handles A6/A5/A4/A3/13x19 poster pricing, aluminium sizes, and +₹20 Gloss surcharge)
   const currentNonApparelPrice = useMemo(() => {
     if (!variant) return product.basePrice;
 
-    if (isAluminium) {
-      if (product.sizePrices && typeof product.sizePrices === 'object' && product.sizePrices[selectedSize]) {
-        return product.sizePrices[selectedSize];
-      }
-      if (selectedSize === '600x300mm') return 1640;
-      if (selectedSize === '600x1200mm') return 6200;
-      return 640;
+    if (isSinglePoster || isAluminium) {
+      return resolvePosterUnitPrice({
+        sizePrices: product.sizePrices as Record<string, number> | null | undefined,
+        basePrice: product.basePrice,
+        variantPrice: variant.price,
+        variantId: variant.id,
+        variantName: variant.name,
+        size: selectedSize,
+        isSinglePoster,
+      });
     }
 
-    if (product.sizePrices && typeof product.sizePrices === 'object' && product.sizePrices[selectedSize]) {
-      const baseForSize = product.sizePrices[selectedSize];
-      return isGloss ? baseForSize + 20 : baseForSize;
-    }
-
-    // Respect Admin product.basePrice updates even when variant.price wasn't synced individually
     const base = product.basePrice > 0 ? product.basePrice : variant.price;
-    if (isSinglePoster) {
-      return isGloss ? base + 20 : base;
-    }
     if (product.variants && product.variants.length <= 1) {
       return base;
     }
     return variant.price > 0 ? variant.price : base;
-  }, [variant, isAluminium, isGloss, isSinglePoster, product.basePrice, product.sizePrices, product.variants, selectedSize]);
+  }, [variant, isAluminium, isSinglePoster, product.basePrice, product.sizePrices, product.variants, selectedSize]);
 
   const isComingSoon = isProductComingSoon(product);
 
@@ -632,9 +630,15 @@ export function ProductDetailClient({
                         v.name.toLowerCase().includes('sublimation') ||
                         v.name.toLowerCase().includes('metal');
 
-                      const liveBasePoster =
-                        (product.sizePrices as Record<string, number> | undefined)?.[selectedSize] ??
-                        (product.basePrice > 0 ? product.basePrice : v.price);
+                      const liveBasePoster = resolvePosterUnitPrice({
+                        sizePrices: product.sizePrices as Record<string, number> | null | undefined,
+                        basePrice: product.basePrice,
+                        variantPrice: v.price,
+                        variantId: v.id,
+                        variantName: 'Matte Finish',
+                        size: selectedSize,
+                        isSinglePoster: true,
+                      });
                       let finishPriceLabel = `₹${v.price || product.basePrice}`;
                       let finishDesc = '300 GSM Archival';
                       let icon = '✦';
@@ -644,9 +648,9 @@ export function ProductDetailClient({
                         icon = '✦';
                         finishPriceLabel = formatPrice(liveBasePoster);
                       } else if (isVarGloss) {
-                        finishDesc = '300 GSM • Vibrant Lustre (+₹20)';
+                        finishDesc = `300 GSM • Vibrant Lustre (+₹${POSTER_GLOSS_SURCHARGE_INR})`;
                         icon = '✧';
-                        finishPriceLabel = formatPrice(liveBasePoster + 20);
+                        finishPriceLabel = formatPrice(liveBasePoster + POSTER_GLOSS_SURCHARGE_INR);
                       } else if (isVarAlum) {
                         finishDesc = 'Rigid Aluminium Sheet';
                         icon = '◆';
@@ -868,9 +872,13 @@ export function ProductDetailClient({
                       ) : (
                         <Link
                           href={
-                            isApparel
-                              ? `/customize/clothing-mockup?garment=${encodeURIComponent(selectedGarment.garment3dId || selectedGarmentId)}&garmentName=${encodeURIComponent(selectedGarment.name)}&color=${encodeURIComponent(selectedApparelColor.hex)}&colorName=${encodeURIComponent(selectedApparelColor.name)}&size=${encodeURIComponent(selectedSize)}&price=${selectedApparelPrice || product.basePrice}&productId=${encodeURIComponent(product.id)}&plain=true`
-                              : `/customize/${product.id}`
+                            product.categorySlug === 'magazine'
+                              ? product.id.startsWith('tpl_')
+                                ? `/magazine/content-wizard?template=${encodeURIComponent(product.id)}`
+                                : '/magazine'
+                              : isApparel
+                                ? `/customize/clothing-mockup?garment=${encodeURIComponent(selectedGarment.garment3dId || selectedGarmentId)}&garmentName=${encodeURIComponent(selectedGarment.name)}&color=${encodeURIComponent(selectedApparelColor.hex)}&colorName=${encodeURIComponent(selectedApparelColor.name)}&size=${encodeURIComponent(selectedSize)}&price=${selectedApparelPrice || product.basePrice}&productId=${encodeURIComponent(product.id)}&plain=true`
+                                : `/customize/${product.id}`
                           }
                           className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-cobalt text-bone font-mono text-caption uppercase tracking-widest hover:bg-cobalt/90 transition-colors font-bold"
                         >

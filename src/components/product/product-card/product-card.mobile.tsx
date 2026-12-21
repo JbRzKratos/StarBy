@@ -6,8 +6,8 @@ import Image from 'next/image';
 import type { Product } from '@/data/products';
 import { useWishlistStore } from '@/lib/stores/wishlist-store';
 import { usePrice } from '@/lib/hooks/usePrice';
-import { getR2AssetUrl } from '@/lib/r2-public';
 import { isProductComingSoon } from '@/data/categories';
+import { getCategoryFallbackImage, getProductHref } from './product-card.shared';
 
 interface ProductCardProps {
   product: Product;
@@ -25,16 +25,12 @@ export const ProductCardMobile = memo(function ProductCardMobile({
   const { formatPrice } = usePrice();
   const [imgError, setImgError] = useState(false);
 
-  const isSplitPoster =
-    product.categorySlug === 'split-posters' || (product.tags?.includes('split-posters') ?? false);
-  const fallbackImg = isSplitPoster
-    ? `/images/split-posters/${product.slug || 'stepped-3-split-poster'}.webp`
-    : getR2AssetUrl('posters/Fregoro_Studios_Batman_standing_on_Gothams_highest_rooftop_duri_33c23a87-b982-4d38-a47f-af0c820e944e.webp');
+  const fallbackImg = getCategoryFallbackImage(product);
   const isComingSoon = isProductComingSoon(product);
   const variant = product.variants[0];
   const primaryImg = variant?.images?.[0] || fallbackImg;
   const imgSrc = imgError ? fallbackImg : primaryImg;
-  const href = `/products/${product.categorySlug}/${product.slug || product.id}`;
+  const href = getProductHref(product);
 
   return (
     <div

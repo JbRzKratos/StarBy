@@ -8,7 +8,7 @@ import { getRuntimeApiBase } from '@/lib/api';
 type EditionSummary = ReturnType<typeof editionSummary>;
 
 export function LimitedEditionFeature({ edition: initialEdition }: { edition: EditionSummary | null }) {
-  const [edition, setEdition] = useState<EditionSummary | null>(initialEdition);
+  const [edition, setEdition] = useState<EditionSummary | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -16,11 +16,11 @@ export function LimitedEditionFeature({ edition: initialEdition }: { edition: Ed
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled) return;
-        if (data?.edition === null) {
-          // Only hide if Admin explicitly disabled or removed all live editions after DB seed
+        if (!data || data.edition === null) {
+          setEdition(null);
           return;
         }
-        if (data?.edition) {
+        if (data.edition) {
           setEdition({
             slug: data.edition.slug,
             name: data.edition.name || data.edition.title,
@@ -30,11 +30,15 @@ export function LimitedEditionFeature({ edition: initialEdition }: { edition: Ed
           });
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled && initialEdition?.state === 'live') {
+          setEdition(initialEdition);
+        }
+      });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [initialEdition]);
 
   if (!edition) return null;
   const live = edition.state === 'live';

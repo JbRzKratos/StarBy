@@ -9,6 +9,7 @@ import { getRuntimeApiBase } from '@/lib/api';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Product } from '@/data/products';
+import { getProductHref } from '@/components/product/product-card/product-card.shared';
 
 export function WishlistDrawer() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -276,7 +277,7 @@ export function WishlistDrawer() {
                     className="wishlist-item group relative flex flex-col gap-3 p-3.5 bg-graphite/50 border border-smoke/40 rounded-xl"
                   >
                     <Link
-                      href={`/products/${product.categorySlug}/${product.slug}`}
+                      href={getProductHref(product)}
                       onClick={() => setWishlistOpen(false)}
                       className="block relative aspect-square w-full rounded-lg overflow-hidden bg-black/30"
                     >
@@ -420,7 +421,7 @@ export function WishlistDrawer() {
                     className="wishlist-item group relative flex flex-col gap-4 p-6 bg-graphite/40 border border-smoke/50 hover:border-ember/50 hover:bg-graphite/80 transition-colors duration-300 rounded-lg"
                   >
                     <Link
-                      href={`/products/${product.categorySlug}/${product.slug}`}
+                      href={getProductHref(product)}
                       onClick={() => setWishlistOpen(false)}
                       className="block relative aspect-square w-full rounded overflow-hidden"
                     >

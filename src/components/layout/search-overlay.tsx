@@ -8,6 +8,7 @@ import type { Product } from '@/data/products';
 import { usePrice } from '@/lib/hooks/usePrice';
 import { getRuntimeApiBase } from '@/lib/api';
 import { isProductComingSoon, isCategoryComingSoon } from '@/data/categories';
+import { getProductHref } from '@/components/product/product-card/product-card.shared';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -312,7 +313,7 @@ export function SearchOverlay() {
                   return (
                     <Link
                       key={product.id}
-                      href={`/products/${product.categorySlug}/${product.slug}`}
+                      href={getProductHref(product)}
                       onClick={() => setSearchOpen(false)}
                       className="group flex flex-col gap-3"
                     >

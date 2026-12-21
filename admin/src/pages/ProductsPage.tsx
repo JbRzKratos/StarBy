@@ -23,7 +23,7 @@ export const CUSTOMER_SELLING_CATEGORIES = [
   { id: 'tees', name: 'T-Shirts & Tees', icon: '👕', categorySlugs: ['tees', 'oversized-tees'], status: 'active' as const, badge: 'Selling Live', suggestedPrices: [699, 799, 899, 999, 1199] },
   { id: 'hoodies', name: 'Hoodies & Fleece', icon: '🧥', categorySlugs: ['hoodies'], status: 'active' as const, badge: 'Selling Live', suggestedPrices: [1499, 1799, 1999, 2299, 2499] },
   { id: 'magazine', name: 'Photo Magazine', icon: '📖', categorySlugs: ['magazine'], status: 'active' as const, badge: 'Selling Live', suggestedPrices: [1299, 1499, 1799, 1999] },
-  { id: 'posters', name: 'Framed Art Posters', icon: '🖼️', categorySlugs: ['posters'], status: 'active' as const, badge: 'Selling Live', suggestedPrices: [399, 499, 699, 899, 1299] },
+  { id: 'posters', name: 'Framed Art Posters', icon: '🖼️', categorySlugs: ['posters'], status: 'active' as const, badge: 'Selling Live', suggestedPrices: [20, 30, 40, 80, 129] },
   { id: 'split-posters', name: 'Split Posters', icon: '🧩', categorySlugs: ['split-posters'], status: 'active' as const, badge: 'Selling Live', suggestedPrices: [1299, 1499, 1899, 2299, 2799] },
   { id: 'wall-studio', name: 'Wall Studio Compositions', icon: '🏛️', categorySlugs: ['wall-studio'], status: 'active' as const, badge: 'Selling Live', suggestedPrices: [1499, 1999, 2499, 2999, 3999] },
   { id: 'mugs-cups', name: 'Cups & Mugs', icon: '☕', categorySlugs: ['mugs-cups'], status: 'coming-soon' as const, badge: 'Coming Soon', suggestedPrices: [349, 399, 449, 499, 599] },
@@ -52,6 +52,7 @@ export function ProductsPage({ currentUser }: { currentUser: AdminUser }) {
   const [priceDraft, setPriceDraft] = useState('');
   const [editingNameId, setEditingNameId] = useState<string | null>(null);
   const [nameDraft, setNameDraft] = useState('');
+  const [showAll, setShowAll] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -307,7 +308,7 @@ export function ProductsPage({ currentUser }: { currentUser: AdminUser }) {
                   </td>
                 </tr>
               ) : (
-                filtered.slice(0, 100).map((p) => {
+                (showAll ? filtered : filtered.slice(0, 100)).map((p) => {
                   const expanded = expandedId === p.id;
                   return (
                     <React.Fragment key={p.id}>
@@ -445,9 +446,16 @@ export function ProductsPage({ currentUser }: { currentUser: AdminUser }) {
             </tbody>
           </table>
         </div>
-        {filtered.length > 100 && (
-          <div className="px-4 py-2.5 border-t border-white/10 text-xs font-mono text-[#8C8C96]">
-            Showing first 100 of {filtered.length} matching products. Refine search to narrow down.
+        {!showAll && filtered.length > 100 && (
+          <div className="px-4 py-2.5 border-t border-white/10 text-xs font-mono text-[#8C8C96] flex items-center justify-between gap-4">
+            <span>Showing first 100 of {filtered.length} matching products. Refine search or show all.</span>
+            <button
+              type="button"
+              onClick={() => setShowAll(true)}
+              className="text-[#3B5EFF] hover:underline font-semibold cursor-pointer"
+            >
+              Show All ({filtered.length})
+            </button>
           </div>
         )}
       </div>
