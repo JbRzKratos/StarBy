@@ -267,7 +267,7 @@ function PaymentStatusContent() {
               </h1>
               <p className="font-mono text-sm text-[#F5F1EA]/70 mt-3 leading-relaxed">
                 Your bank or payment provider is confirming the transaction. Your order status will
-                update automatically once verified by Razorpay.
+                update automatically once verified by the payment gateway.
               </p>
             </div>
 

@@ -630,37 +630,51 @@ export function ProductDetailClient({
                         v.name.toLowerCase().includes('sublimation') ||
                         v.name.toLowerCase().includes('metal');
 
-                      const liveBasePoster = resolvePosterUnitPrice({
-                        sizePrices: product.sizePrices as Record<string, number> | null | undefined,
-                        basePrice: product.basePrice,
-                        variantPrice: v.price,
-                        variantId: v.id,
-                        variantName: 'Matte Finish',
-                        size: selectedSize,
-                        isSinglePoster: true,
-                      });
-                      let finishPriceLabel = `₹${v.price || product.basePrice}`;
+                      const singlePosterPrice = isSinglePoster
+                        ? resolvePosterUnitPrice({
+                            sizePrices: product.sizePrices as Record<string, number> | null | undefined,
+                            basePrice: product.basePrice,
+                            variantPrice: v.price,
+                            variantId: v.id,
+                            variantName: v.name,
+                            size: isAluminium ? undefined : selectedSize,
+                            isSinglePoster: true,
+                          })
+                        : v.price > 0
+                          ? v.price
+                          : product.basePrice;
+                      let finishPriceLabel = formatPrice(singlePosterPrice);
                       let finishDesc = '300 GSM Archival';
                       let icon = '✦';
 
                       if (isVarMatte) {
                         finishDesc = '300 GSM • Smooth Matte';
                         icon = '✦';
-                        finishPriceLabel = formatPrice(liveBasePoster);
+                        if (isSinglePoster && isAluminium) {
+                          finishPriceLabel = `From ${formatPrice(singlePosterPrice)}`;
+                        }
                       } else if (isVarGloss) {
-                        finishDesc = `300 GSM • Vibrant Lustre (+₹${POSTER_GLOSS_SURCHARGE_INR})`;
+                        finishDesc = `300 GSM • Gloss (+${formatPrice(POSTER_GLOSS_SURCHARGE_INR)})`;
                         icon = '✧';
-                        finishPriceLabel = formatPrice(liveBasePoster + POSTER_GLOSS_SURCHARGE_INR);
+                        if (isSinglePoster && isAluminium) {
+                          finishPriceLabel = `From ${formatPrice(singlePosterPrice)}`;
+                        }
                       } else if (isVarAlum) {
                         finishDesc = 'Rigid Aluminium Sheet';
                         icon = '◆';
                         if (isSelected && selectedSize) {
-                          const p =
-                            (product.sizePrices as Record<string, number>)?.[selectedSize] ||
-                            (selectedSize === '600x300mm' ? 1640 : selectedSize === '600x1200mm' ? 6200 : 640);
+                          const p = resolvePosterUnitPrice({
+                            sizePrices: product.sizePrices as Record<string, number> | null | undefined,
+                            basePrice: product.basePrice,
+                            variantPrice: v.price,
+                            variantId: v.id,
+                            variantName: v.name,
+                            size: selectedSize,
+                            isSinglePoster: true,
+                          });
                           finishPriceLabel = formatPrice(p);
                         } else {
-                          finishPriceLabel = 'From ₹640';
+                          finishPriceLabel = `From ${formatPrice(640)}`;
                         }
                       }
 

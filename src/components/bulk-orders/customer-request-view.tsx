@@ -660,7 +660,7 @@ export function CustomerRequestView({ requestId }: CustomerRequestViewProps) {
                       ) : (
                         <>
                           <CreditCard className="w-4 h-4" />
-                          <span>Pay Approved Quote (Razorpay)</span>
+                          <span>Pay Approved Quote</span>
                         </>
                       )}
                     </button>

@@ -265,7 +265,11 @@ export const PrebuiltWallDetail: React.FC<PrebuiltWallDetailProps> = ({
             <div className="pt-4 border-t border-white/10 grid grid-cols-2 gap-3 text-[11px] font-mono text-white/60">
               <div className="flex items-center gap-2">
                 <Truck className="w-4 h-4 text-white/40" />
-                <span>Free Express Shipping Across India</span>
+                <span>
+                  {livePrice >= 1000
+                    ? 'Free Express Shipping Across India'
+                    : 'Free Delivery Above ₹1,000'}
+                </span>
               </div>
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-white/40" />

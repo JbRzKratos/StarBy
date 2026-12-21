@@ -168,7 +168,7 @@ export function RightInspector({
             </div>
           </div>
 
-          {/* Geometry & Transform â€” sliders + manual inputs, both live-update canvas */}
+          {/* Geometry & Transform — sliders + manual inputs, both live-update canvas */}
           <div className="space-y-3">
             <span className="font-mono text-[10px] text-[#F5F1EA]/50 uppercase font-bold block">
               Geometry &amp; Transform (%)
