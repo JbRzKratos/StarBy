@@ -28,7 +28,7 @@ export const ProductCardMobile = memo(function ProductCardMobile({
   const fallbackImg = getCategoryFallbackImage(product);
   const isComingSoon = isProductComingSoon(product);
   const variant = product.variants[0];
-  const primaryImg = variant?.images?.[0] || fallbackImg;
+  const primaryImg = product.cdnThumbnailUrl || variant?.images?.[0] || fallbackImg;
   const imgSrc = imgError ? fallbackImg : primaryImg;
   const href = getProductHref(product);
 

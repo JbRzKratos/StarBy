@@ -20,8 +20,8 @@
       "Gaming",
       "Cars"
     ],
-    "basePrice": 1699,
-    "compareAtPrice": 2299,
+    "basePrice": 239,
+    "compareAtPrice": 329,
     "slots": [
       {
         "id": "slot-stf5-left-a4",
@@ -140,8 +140,8 @@
       "Cinematic",
       "Gaming"
     ],
-    "basePrice": 2499,
-    "compareAtPrice": 3399,
+    "basePrice": 329,
+    "compareAtPrice": 449,
     "slots": [
       {
         "id": "slot-stc7-crown",
@@ -288,8 +288,8 @@
       "Gaming",
       "Space"
     ],
-    "basePrice": 2299,
-    "compareAtPrice": 3199,
+    "basePrice": 339,
+    "compareAtPrice": 459,
     "slots": [
       {
         "id": "slot-swf9-left-top",
@@ -470,8 +470,8 @@
       "Anime",
       "Art"
     ],
-    "basePrice": 3299,
-    "compareAtPrice": 4499,
+    "basePrice": 459,
+    "compareAtPrice": 619,
     "slots": [
       {
         "id": "slot-swh11-arch-left",
@@ -680,8 +680,8 @@
       "Art",
       "Cars"
     ],
-    "basePrice": 2199,
-    "compareAtPrice": 2999,
+    "basePrice": 309,
+    "compareAtPrice": 419,
     "slots": [
       {
         "id": "slot-g2h6-arch-left",
@@ -815,8 +815,8 @@
       "Marvel",
       "Cinema"
     ],
-    "basePrice": 2199,
-    "compareAtPrice": 2999,
+    "basePrice": 329,
+    "compareAtPrice": 449,
     "slots": [
       {
         "id": "slot-g32-top-a4",
@@ -1013,8 +1013,8 @@
       "Gaming",
       "Anime"
     ],
-    "basePrice": 2899,
-    "compareAtPrice": 3899,
+    "basePrice": 369,
+    "compareAtPrice": 499,
     "slots": [
       {
         "id": "slot-g33-arch-left",
@@ -1234,8 +1234,8 @@
       "Cinema",
       "DC"
     ],
-    "basePrice": 2399,
-    "compareAtPrice": 3299,
+    "basePrice": 349,
+    "compareAtPrice": 479,
     "slots": [
       {
         "id": "slot-c3h9-top-1",
@@ -1409,8 +1409,8 @@
       "Space",
       "Anime"
     ],
-    "basePrice": 2299,
-    "compareAtPrice": 3099,
+    "basePrice": 329,
+    "compareAtPrice": 449,
     "slots": [
       {
         "id": "slot-c4c8-top-1",
@@ -1573,8 +1573,8 @@
       "Marvel",
       "Cinema"
     ],
-    "basePrice": 3499,
-    "compareAtPrice": 4799,
+    "basePrice": 429,
+    "compareAtPrice": 579,
     "slots": [
       {
         "id": "slot-c5g9-arch-left",
@@ -1754,8 +1754,8 @@
       "Art",
       "Gaming"
     ],
-    "basePrice": 2099,
-    "compareAtPrice": 2899,
+    "basePrice": 319,
+    "compareAtPrice": 439,
     "slots": [
       {
         "id": "slot-v3t7-left-top",
@@ -1900,8 +1900,8 @@
       "Marvel",
       "Cinema"
     ],
-    "basePrice": 2199,
-    "compareAtPrice": 2999,
+    "basePrice": 329,
+    "compareAtPrice": 449,
     "slots": [
       {
         "id": "slot-v4m8-left-top",
@@ -2064,8 +2064,8 @@
       "Gaming",
       "Cars"
     ],
-    "basePrice": 2499,
-    "compareAtPrice": 3399,
+    "basePrice": 349,
+    "compareAtPrice": 479,
     "slots": [
       {
         "id": "slot-stq9-left-top",
@@ -2240,8 +2240,8 @@
       "Nature",
       "Cinema"
     ],
-    "basePrice": 2299,
-    "compareAtPrice": 3099,
+    "basePrice": 329,
+    "compareAtPrice": 449,
     "slots": [
       {
         "id": "slot-g2w8-top-a4",
@@ -2404,8 +2404,8 @@
       "DC",
       "Space"
     ],
-    "basePrice": 2599,
-    "compareAtPrice": 3499,
+    "basePrice": 319,
+    "compareAtPrice": 439,
     "slots": [
       {
         "id": "slot-c3a7-left-top",
@@ -2550,8 +2550,8 @@
       "Travel",
       "Art"
     ],
-    "basePrice": 2599,
-    "compareAtPrice": 3499,
+    "basePrice": 329,
+    "compareAtPrice": 449,
     "slots": [
       {
         "id": "slot-v5s11-left-1",
@@ -2758,8 +2758,8 @@
       "Anime",
       "Gaming"
     ],
-    "basePrice": 699,
-    "compareAtPrice": 899,
+    "basePrice": 259,
+    "compareAtPrice": 349,
     "published": true,
     "version": 1,
     "sortOrder": 20,
@@ -2858,8 +2858,8 @@
       "Music",
       "Quotes"
     ],
-    "basePrice": 899,
-    "compareAtPrice": 1199,
+    "basePrice": 349,
+    "compareAtPrice": 479,
     "published": true,
     "version": 1,
     "sortOrder": 21,
@@ -2992,8 +2992,8 @@
       "Kollywood",
       "Gaming"
     ],
-    "basePrice": 1199,
-    "compareAtPrice": 1599,
+    "basePrice": 399,
+    "compareAtPrice": 539,
     "published": true,
     "version": 1,
     "sortOrder": 22,
@@ -3153,8 +3153,8 @@
       "Cars",
       "Music"
     ],
-    "basePrice": 1149,
-    "compareAtPrice": 1499,
+    "basePrice": 379,
+    "compareAtPrice": 519,
     "published": true,
     "version": 1,
     "sortOrder": 23,
@@ -3309,8 +3309,8 @@
       "Street",
       "Music"
     ],
-    "basePrice": 1299,
-    "compareAtPrice": 1699,
+    "basePrice": 449,
+    "compareAtPrice": 609,
     "published": true,
     "version": 1,
     "sortOrder": 24,
@@ -3484,8 +3484,8 @@
       "Anime",
       "Motorsport"
     ],
-    "basePrice": 599,
-    "compareAtPrice": 799,
+    "basePrice": 209,
+    "compareAtPrice": 289,
     "published": true,
     "version": 1,
     "sortOrder": 25,
@@ -3567,8 +3567,8 @@
       "Cars",
       "Aesthetic"
     ],
-    "basePrice": 699,
-    "compareAtPrice": 899,
+    "basePrice": 249,
+    "compareAtPrice": 339,
     "published": true,
     "version": 1,
     "sortOrder": 26,
@@ -3661,8 +3661,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 1399,
-    "compareAtPrice": 1699,
+    "basePrice": 639,
+    "compareAtPrice": 869,
     "slots": [
       {
         "id": "wall-large-spot-1",
@@ -3961,8 +3961,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 1399,
-    "compareAtPrice": 1699,
+    "basePrice": 699,
+    "compareAtPrice": 949,
     "slots": [
       {
         "id": "wall-track-spot-1",
@@ -4309,8 +4309,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 1799,
-    "compareAtPrice": 2099,
+    "basePrice": 799,
+    "compareAtPrice": 1079,
     "slots": [
       {
         "id": "wall-garage-spot-1",
@@ -4699,8 +4699,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 899,
-    "compareAtPrice": 1199,
+    "basePrice": 349,
+    "compareAtPrice": 479,
     "slots": [
       {
         "id": "wall-classic-spot-1",
@@ -4845,8 +4845,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 999,
-    "compareAtPrice": 1299,
+    "basePrice": 419,
+    "compareAtPrice": 569,
     "slots": [
       {
         "id": "wall-studio-spot-1",
@@ -5021,8 +5021,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 699,
-    "compareAtPrice": 999,
+    "basePrice": 249,
+    "compareAtPrice": 339,
     "slots": [
       {
         "id": "wall-compact-spot-1",
@@ -5122,8 +5122,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 1799,
-    "compareAtPrice": 2099,
+    "basePrice": 829,
+    "compareAtPrice": 1119,
     "slots": [
       {
         "id": "wall-full-spot-1",
@@ -5512,8 +5512,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 899,
-    "compareAtPrice": 1199,
+    "basePrice": 459,
+    "compareAtPrice": 619,
     "slots": [
       {
         "id": "wall-gallery-spot-1",
@@ -5673,8 +5673,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 1099,
-    "compareAtPrice": 1399,
+    "basePrice": 549,
+    "compareAtPrice": 749,
     "slots": [
       {
         "id": "wall-centre-spot-1",
@@ -5864,8 +5864,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 1499,
-    "compareAtPrice": 1799,
+    "basePrice": 759,
+    "compareAtPrice": 1029,
     "slots": [
       {
         "id": "wall-mosaic-spot-1",
@@ -6194,8 +6194,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 1999,
-    "compareAtPrice": 2299,
+    "basePrice": 959,
+    "compareAtPrice": 1299,
     "slots": [
       {
         "id": "wall-mix-spot-1",
@@ -6644,8 +6644,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 2499,
-    "compareAtPrice": 2799,
+    "basePrice": 1249,
+    "compareAtPrice": 1689,
     "slots": [
       {
         "id": "wall-cinema2-spot-1",
@@ -7214,8 +7214,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 2999,
-    "compareAtPrice": 3299,
+    "basePrice": 1489,
+    "compareAtPrice": 2019,
     "slots": [
       {
         "id": "wall-collector-spot-1",
@@ -7931,8 +7931,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 1599,
-    "compareAtPrice": 1899,
+    "basePrice": 769,
+    "compareAtPrice": 1039,
     "slots": [
       {
         "id": "wall-hero-spot-1-panel-1",
@@ -8279,8 +8279,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 1599,
-    "compareAtPrice": 1899,
+    "basePrice": 789,
+    "compareAtPrice": 1069,
     "slots": [
       {
         "id": "wall-showcase-spot-1-panel-1",
@@ -8633,8 +8633,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 2799,
-    "compareAtPrice": 3099,
+    "basePrice": 1499,
+    "compareAtPrice": 2029,
     "slots": [
       {
         "id": "wall-trio-spot-1-panel-1",
@@ -9323,8 +9323,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 1599,
-    "compareAtPrice": 1899,
+    "basePrice": 769,
+    "compareAtPrice": 1039,
     "slots": [
       {
         "id": "wall-duo-spot-1",
@@ -9680,8 +9680,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 1299,
-    "compareAtPrice": 1599,
+    "basePrice": 629,
+    "compareAtPrice": 849,
     "slots": [
       {
         "id": "wall-heart-spot-1",
@@ -9931,8 +9931,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 1399,
-    "compareAtPrice": 1699,
+    "basePrice": 659,
+    "compareAtPrice": 889,
     "slots": [
       {
         "id": "wall-panorama-spot-1",
@@ -10212,8 +10212,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 1399,
-    "compareAtPrice": 1699,
+    "basePrice": 759,
+    "compareAtPrice": 1029,
     "slots": [
       {
         "id": "wall-cinema-spot-1-panel-1",
@@ -10512,8 +10512,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 2099,
-    "compareAtPrice": 2399,
+    "basePrice": 1159,
+    "compareAtPrice": 1569,
     "slots": [
       {
         "id": "wall-grand-spot-1",
@@ -10992,8 +10992,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 1499,
-    "compareAtPrice": 1799,
+    "basePrice": 1059,
+    "compareAtPrice": 1429,
     "slots": [
       {
         "id": "wall-museum-spot-1-panel-1",
@@ -11322,8 +11322,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 2699,
-    "compareAtPrice": 2999,
+    "basePrice": 1509,
+    "compareAtPrice": 2039,
     "slots": [
       {
         "id": "wall-statement-spot-1-panel-1",
@@ -11955,8 +11955,8 @@
       "anime",
       "dc"
     ],
-    "basePrice": 1899,
-    "compareAtPrice": 2199,
+    "basePrice": 1059,
+    "compareAtPrice": 1429,
     "slots": [
       {
         "id": "wall-mega-spot-1",

@@ -148,11 +148,23 @@ export function sortCatalogProducts<T extends CatalogProductLike>(products: T[],
 }
 
 const GENERAL_KEYWORD_SYNONYMS: Record<string, string[]> = {
-  car: ['automotive', 'jdm', 'gt3', 'porsche', 'supra', 'bmw', 'gtr', 'f1'],
-  cars: ['automotive', 'jdm', 'gt3', 'porsche', 'supra', 'bmw', 'gtr', 'f1'],
-  anime: ['manga', 'naruto', 'goku', 'luffy', 'gojo', 'zenitsu', 'itachi', 'zoro'],
-  football: ['soccer', 'ronaldo', 'messi', 'mbappe', 'neymar'],
-  marvel: ['superhero', 'batman', 'spiderman', 'spider-man', 'venom', 'iron', 'avengers'],
+  car: ['automotive', 'jdm', 'gt3', 'porsche', 'supra', 'bmw', 'gtr', 'f1', 'ferrari', 'lamborghini', 'dodge', 'mustang', 'bugatti', 'mclaren'],
+  cars: ['automotive', 'jdm', 'gt3', 'porsche', 'supra', 'bmw', 'gtr', 'f1', 'ferrari', 'lamborghini', 'dodge', 'mustang', 'bugatti', 'mclaren'],
+  anime: ['manga', 'naruto', 'goku', 'luffy', 'gojo', 'zenitsu', 'itachi', 'zoro', 'toji', 'demon-slayer', 'jujutsu-kaisen', 'one-piece'],
+  football: ['soccer', 'ronaldo', 'cr7', 'neymar', 'messi', 'mbappe', 'portugal', 'brazil'],
+  marvel: ['superhero', 'spiderman', 'spider-man', 'spider-gwen', 'miles-morales', 'venom', 'carnage', 'iron-man', 'avengers', 'wolverine', 'deadpool', 'moon-knight', 'doctor-doom', 'doctor-strange', 'thor', 'hulk', 'black-panther'],
+  dc: ['superhero', 'batman', 'gotham', 'joker', 'superman', 'wonder-woman', 'the-flash', 'aquaman', 'nightwing', 'harley-quinn', 'green-lantern', 'cyborg', 'justice-league'],
+  superhero: ['marvel', 'dc', 'batman', 'spider-man', 'iron-man', 'avengers', 'justice-league', 'joker'],
+  kpop: ['bts', 'blackpink', 'lisa', 'jennie', 'lalisa', 'pink-venom', 'love-yourself'],
+  bts: ['kpop', 'army', 'love-yourself', 'bulletproof'],
+  blackpink: ['kpop', 'lisa', 'jennie', 'pink-venom'],
+  f1: ['formula-1', 'formula', 'verstappen', 'hamilton', 'leclerc', 'piastri', 'ferrari', 'red-bull', 'mclaren', 'racing'],
+  kollywood: ['tamil', 'vijay', 'thalapathy', 'rajinikanth', 'kamal', 'vadivelu', 'ilaiyaraaja', 'leo', 'jailer', 'baashha'],
+  cricket: ['dhoni', 'kohli', 'sachin', 'tendulkar', 'india', 'csk'],
+  music: ['the-weeknd', 'ilaiyaraaja', 'nwa', 'bts', 'blackpink', 'lisa', 'jennie', 'kpop', 'hip-hop', 'jazz', 'boombox'],
+  quotes: ['quote', 'humor', 'typography', 'motivation', 'kaapi', 'namaste', 'gamer'],
+  actress: ['samantha', 'sydney-sweeney', 'ana-de-armas', 'kayadu-lohar', 'jenna-ortega', 'kalyani-priyadarshan', 'mamitha-baiju', 'preity-mukhundhan', 'rukmini-vasanth', 'krithi-shetty'],
+  bikes: ['bike', 'motorcycle', 'ducati', 'yamaha', 'r1', 'ktm', 'rossi', 'motogp', 's1000rr'],
   plain: ['blank', 'essential'],
   blank: ['plain', 'essential'],
   hoodie: ['hoodies', 'fleece'],
@@ -204,14 +216,82 @@ export const QUICK_FILTER_PRESETS: QuickFilterPreset[] = [
   { id: 'tees-designs', label: 'Tees & Hoodie Graphics', badge: '3D Canvas', icon: '🎨' },
   { id: 'posters', label: 'Posters', badge: 'Wall Art', icon: '🖼️' },
   { id: 'split-posters', label: 'Split Posters', badge: 'Multi-Panel', icon: '🧩' },
+  { id: 'kpop', label: 'K-Pop (BTS & Blackpink)', icon: '🎤' },
+  { id: 'anime', label: 'Anime & Manga', icon: '⛩️' },
+  { id: 'f1', label: 'Formula 1', icon: '🏁' },
+  { id: 'automotive', label: 'Cars & JDM', icon: '🏎️' },
+  { id: 'bikes', label: 'Superbikes & MotoGP', icon: '🏍️' },
+  { id: 'football', label: 'Football & Cricket', icon: '⚽' },
+  { id: 'marvel', label: 'Marvel & DC Heroes', icon: '⚡' },
+  { id: 'actress', label: 'Actress & Icons', icon: '🎬' },
+  { id: 'kollywood', label: 'Kollywood & Mass', icon: '🎞️' },
+  { id: 'gamers', label: 'Gaming', icon: '🎮' },
+  { id: 'quotes', label: 'Quotes & Typography', icon: '💬' },
   { id: 'oversized', label: 'Oversized Fits', icon: '📐' },
   { id: 'hoodies', label: 'Hoodies', icon: '🧥' },
-  { id: 'anime', label: 'Anime & Manga', icon: '⛩️' },
-  { id: 'automotive', label: 'Cars & JDM', icon: '🏎️' },
-  { id: 'football', label: 'Football & Sports', icon: '⚽' },
-  { id: 'marvel', label: 'Superheroes', icon: '⚡' },
-  { id: 'vintage', label: 'Vintage Washed', icon: '🎞️' },
+  { id: 'vintage', label: 'Vintage Washed', icon: '🏷️' },
 ];
+
+export interface PosterGenreFilter {
+  id: string;
+  label: string;
+}
+
+export const POSTER_GENRE_FILTERS: PosterGenreFilter[] = [
+  { id: 'all', label: 'All Genres' },
+  { id: 'marvel', label: 'Marvel' },
+  { id: 'dc', label: 'DC' },
+  { id: 'anime', label: 'Anime' },
+  { id: 'kpop', label: 'K-Pop' },
+  { id: 'f1', label: 'Formula 1' },
+  { id: 'cars', label: 'Cars' },
+  { id: 'bikes', label: 'Bikes' },
+  { id: 'football', label: 'Football' },
+  { id: 'cricket', label: 'Cricket' },
+  { id: 'actress', label: 'Actress' },
+  { id: 'kollywood', label: 'Kollywood' },
+  { id: 'gamers', label: 'Gamers' },
+  { id: 'quotes', label: 'Quotes & Humor' },
+  { id: 'music', label: 'Music' },
+  { id: 'ben-10', label: 'Ben 10' },
+  { id: 'netflix-series', label: 'Netflix Series' },
+  { id: 'game-of-thrones', label: 'Game of Thrones' },
+  { id: 'breaking-bad', label: 'Breaking Bad' },
+  { id: 'interstellar', label: 'Interstellar' },
+  { id: 'disney', label: 'Disney & Dragons' },
+  { id: 'movies', label: 'Movies' },
+  { id: 'cute-photos', label: 'Cute Pets' },
+  { id: 'christmas', label: 'Christmas' },
+];
+
+export function filterPosterProducts<T extends CatalogProductLike>(
+  products: T[],
+  genre: string,
+  orient: string,
+): T[] {
+  let out = products;
+  if (genre && genre !== 'all') {
+    const g = genre.toLowerCase();
+    out = out.filter((p) => {
+      const tags = (p.tags || []).map((t) => String(t).toLowerCase());
+      return tags.includes(g);
+    });
+  }
+  if (orient && orient !== 'all') {
+    const o = orient.toLowerCase();
+    out = out.filter((p) => {
+      const tags = (p.tags || []).map((t) => String(t).toLowerCase());
+      if (o === 'portrait') {
+        return tags.includes('portrait') || tags.includes('standard-portrait');
+      }
+      if (o === 'landscape') {
+        return tags.includes('landscape') || tags.includes('standard-landscape') || tags.includes('panoramic');
+      }
+      return true;
+    });
+  }
+  return out;
+}
 
 export function filterByPreset<T extends CatalogProductLike>(products: T[], presetId: string): T[] {
   if (!presetId || presetId === 'all') return products;
@@ -241,12 +321,26 @@ export function filterByPreset<T extends CatalogProductLike>(products: T[], pres
       );
     case 'anime':
       return products.filter((p) => matchesProductSearch(p, 'anime manga'));
+    case 'kpop':
+      return products.filter((p) => matchesProductSearch(p, 'kpop'));
+    case 'f1':
+      return products.filter((p) => matchesProductSearch(p, 'f1'));
+    case 'bikes':
+      return products.filter((p) => matchesProductSearch(p, 'bikes'));
+    case 'quotes':
+      return products.filter((p) => matchesProductSearch(p, 'quotes'));
+    case 'actress':
+      return products.filter((p) => matchesProductSearch(p, 'actress'));
+    case 'kollywood':
+      return products.filter((p) => matchesProductSearch(p, 'kollywood'));
+    case 'gamers':
+      return products.filter((p) => (p.tags || []).some((t) => t.toLowerCase() === 'gamers'));
     case 'automotive':
       return products.filter((p) => matchesProductSearch(p, 'car automotive jdm'));
     case 'football':
-      return products.filter((p) => matchesProductSearch(p, 'football soccer ronaldo'));
+      return products.filter((p) => matchesProductSearch(p, 'football cricket ronaldo dhoni'));
     case 'marvel':
-      return products.filter((p) => matchesProductSearch(p, 'marvel superhero batman'));
+      return products.filter((p) => matchesProductSearch(p, 'superhero marvel dc'));
     case 'vintage':
       return products.filter((p) => matchesProductSearch(p, 'vintage acid wash'));
     default:

@@ -47,6 +47,7 @@ export interface LiveProduct {
   sizes: string[];
   sizePrices: Record<string, number> | null;
   sizeStock: Record<string, unknown> | null;
+  cdnThumbnailUrl?: string;
   variants: LiveVariant[];
   createdAt?: string;
 }
@@ -209,6 +210,7 @@ function mapProductRow(
     sizes: sizes.length > 0 ? sizes : seed?.sizes || [],
     sizePrices: parsedSizePrices,
     sizeStock: parsedSizeStock,
+    cdnThumbnailUrl: p.cdnThumbnailUrl ?? p.cdn_thumbnail_url ?? seed?.cdnThumbnailUrl,
     variants,
     createdAt: p.createdAt ? new Date(p.createdAt).toISOString() : undefined,
   };
@@ -231,6 +233,7 @@ function getSeedProducts(): LiveProduct[] {
       sizes: Array.isArray(p.sizes) ? p.sizes.map(String) : [],
       sizePrices: p.sizePrices && typeof p.sizePrices === 'object' ? (p.sizePrices as Record<string, number>) : null,
       sizeStock: p.sizeStock && typeof p.sizeStock === 'object' ? (p.sizeStock as Record<string, unknown>) : null,
+      cdnThumbnailUrl: typeof p.cdnThumbnailUrl === 'string' ? p.cdnThumbnailUrl : undefined,
       variants: Array.isArray(p.variants) ? p.variants.map((v: Record<string, any>) => mapVariantRow(v, bp)) : [],
     };
   });
@@ -440,10 +443,13 @@ async function loadCatalogSnapshot(): Promise<CatalogSnapshot> {
         prodByKey.get(`wall-layout-${cleanSlug}`) ||
         prodByKey.get(wl.id);
       if (linkedProd && linkedProd.basePrice > 0) {
+        const cleanLinkedName = linkedProd.name
+          ? linkedProd.name.replace(/\s*\(\d+\s*Prints?\)\s*$/i, '').trim()
+          : '';
         return {
           ...wl,
           basePrice: linkedProd.basePrice,
-          name: linkedProd.name || wl.name,
+          name: cleanLinkedName || wl.name,
         };
       }
       return wl;

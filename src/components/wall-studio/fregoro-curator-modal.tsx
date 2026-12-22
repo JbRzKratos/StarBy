@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useWallStudioStore } from '@/lib/wall-studio/store';
 import { FREGORO_THEMES } from '@/lib/wall-studio/themes-data';
-import { FREGORO_LAYOUTS } from '@/lib/wall-studio/layouts-data';
+import { FREGORO_LAYOUTS, getLayoutById } from '@/lib/wall-studio/layouts-data';
 import { oneTapThemeFill } from '@/lib/wall-studio/recommendations';
 import { X, Sparkles, Wand2 } from 'lucide-react';
 
@@ -35,7 +35,7 @@ export const FregoroCuratorModal: React.FC = () => {
       targetLayoutId = 'core-14';
     }
 
-    const layout = FREGORO_LAYOUTS.find((l) => l.id === targetLayoutId) || FREGORO_LAYOUTS[4];
+    const layout = getLayoutById(targetLayoutId) || FREGORO_LAYOUTS.find((l) => l.id === 'compact-01') || FREGORO_LAYOUTS[0];
     const filledSelections = oneTapThemeFill(layout, {}, selectedTheme);
 
     setLayout(layout.id, filledSelections);

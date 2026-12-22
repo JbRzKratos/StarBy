@@ -55,7 +55,7 @@ export const FREGORO_THEMES: WallThemeData[] = [
     "description": "Valentino Rossi 46, Brad Binder KTM, Yamaha YZF-R1 wheelies, and track day apex machines.",
     "accentColor": "#FF6600",
     "gradient": "linear-gradient(135deg, #1A0D04 0%, #FF6600 100%)",
-    "previewImage": "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/3 Split Poster.webp",
+    "previewImage": "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/valentino-rossi-vr46-yamaha-motogp.webp",
     "featured": true,
     "sortOrder": 4
   },
@@ -151,7 +151,7 @@ export const FREGORO_THEMES: WallThemeData[] = [
     "description": "Cristiano Ronaldo, Neymar Jr, Champions League scissor kicks, and stadium floodlight roars.",
     "accentColor": "#10B981",
     "gradient": "linear-gradient(135deg, #04140D 0%, #10B981 100%)",
-    "previewImage": "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Ronaldo_ The Iconic Football Legend.webp",
+    "previewImage": "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/cristiano-ronaldo-the-icon.webp",
     "featured": true,
     "sortOrder": 12
   },
@@ -252,6 +252,30 @@ export const FREGORO_THEMES: WallThemeData[] = [
     "sortOrder": 20
   },
   {
+    "id": "theme-kpop",
+    "slug": "kpop",
+    "name": "K-Pop",
+    "tagline": "Global icons, tours & editorial collages.",
+    "description": "BTS Love Yourself & Bulletproof editions alongside BLACKPINK, Lisa, and Jennie Kim fine art prints.",
+    "accentColor": "#F43F5E",
+    "gradient": "linear-gradient(135deg, #1E0711 0%, #F43F5E 100%)",
+    "previewImage": "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/blackpink-monochrome-pink-editorial.webp",
+    "featured": true,
+    "sortOrder": 21
+  },
+  {
+    "id": "theme-quotes",
+    "slug": "quotes",
+    "name": "Quotes & Humor",
+    "tagline": "Bold typography, mindset & studio wit.",
+    "description": "Minimalist typographic statements, motivational wall art, and graphic studio humor prints.",
+    "accentColor": "#FB923C",
+    "gradient": "linear-gradient(135deg, #1C0E04 0%, #FB923C 100%)",
+    "previewImage": "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Fregoro_Studios_Extend_the_existing_background_into_the_empty_1182bc79-808e-4df6-a867-968d578238aa_2.webp",
+    "featured": true,
+    "sortOrder": 22
+  },
+  {
     "id": "theme-christmas",
     "slug": "christmas",
     "name": "Christmas",
@@ -261,7 +285,7 @@ export const FREGORO_THEMES: WallThemeData[] = [
     "gradient": "linear-gradient(135deg, #1A0505 0%, #DC2626 100%)",
     "previewImage": "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Merry_Christmas_Golden_Bokeh_Red_Bauble_Poster.webp",
     "featured": true,
-    "sortOrder": 21
+    "sortOrder": 23
   },
   {
     "id": "theme-movies",
@@ -273,7 +297,7 @@ export const FREGORO_THEMES: WallThemeData[] = [
     "gradient": "linear-gradient(135deg, #171404 0%, #EAB308 100%)",
     "previewImage": "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Night_Shift_Underground_Poster.webp",
     "featured": true,
-    "sortOrder": 22
+    "sortOrder": 24
   }
 ];
 

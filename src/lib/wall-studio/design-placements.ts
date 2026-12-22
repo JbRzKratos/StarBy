@@ -1979,7 +1979,7 @@ export const FREGORO_DESIGN_PLACEMENTS: DesignPlacement[] = [
       },
       "slot-v5s11-right-3": {
         "slotId": "slot-v5s11-right-3",
-        "artworkId": "art-net-06",
+        "artworkId": "art-net-05",
         "title": "Squid Game Red Light Green Light",
         "imageUrl": "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Fregoro_Studios_httpss.mj.runhN8HHckwMtM_Horizontal_widescreen__46343113-95ae-4e1d-b187-ef145ae189f7.webp",
         "thumbnailUrl": "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Fregoro_Studios_httpss.mj.runhN8HHckwMtM_Horizontal_widescreen__46343113-95ae-4e1d-b187-ef145ae189f7.webp",

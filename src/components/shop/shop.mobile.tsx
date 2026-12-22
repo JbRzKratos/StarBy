@@ -31,7 +31,9 @@ import {
   sortCatalogProducts,
   matchesProductSearch,
   filterByPreset,
+  filterPosterProducts,
   QUICK_FILTER_PRESETS,
+  POSTER_GENRE_FILTERS,
 } from '@/lib/shop/product-classifier';
 
 function MobileProductCard({
@@ -58,7 +60,7 @@ function MobileProductCard({
   const fallbackImg = isSplitPoster
     ? `/images/split-posters/${product.slug || 'stepped-3-split-poster'}.webp`
     : getR2AssetUrl('posters/Fregoro_Studios_Batman_standing_on_Gothams_highest_rooftop_duri_33c23a87-b982-4d38-a47f-af0c820e944e.webp');
-  const primaryImg = product.variants[0]?.images?.[0] || fallbackImg;
+  const primaryImg = product.cdnThumbnailUrl || product.variants[0]?.images?.[0] || fallbackImg;
   const imgSrc = imgError ? fallbackImg : primaryImg;
 
   if (isClothingDesign) {
@@ -200,6 +202,8 @@ export function ShopMobile({
   const [activeTab, setActiveTab] = useState(category || 'all');
   const [filterType, setFilterType] = useState('all');
   const [quickPreset, setQuickPreset] = useState('all');
+  const [posterGenre, setPosterGenre] = useState('all');
+  const [posterOrient, setPosterOrient] = useState('all');
   const [sortMethod, setSortMethod] = useState('featured');
   const [searchQuery, setSearchQuery] = useState('');
   const [minPrice, setMinPrice] = useState('');
@@ -251,6 +255,8 @@ export function ShopMobile({
   useEffect(() => {
     setFilterType(searchParams.get('type') || 'all');
     setQuickPreset(searchParams.get('preset') || 'all');
+    setPosterGenre(searchParams.get('genre') || 'all');
+    setPosterOrient(searchParams.get('orient') || 'all');
     setSortMethod(searchParams.get('sort') || 'featured');
     setSearchQuery(searchParams.get('q') || '');
     setMinPrice(searchParams.get('min') || '');
@@ -261,7 +267,27 @@ export function ShopMobile({
   const handleTabClick = (tabId: string) => {
     setActiveTab(tabId);
     setQuickPreset('all');
+    setPosterGenre('all');
+    setPosterOrient('all');
     router.push(`/products/${tabId}`, { scroll: false });
+  };
+
+  const handleGenreClick = (genreId: string) => {
+    const next = posterGenre === genreId ? 'all' : genreId;
+    setPosterGenre(next);
+    const params = new URLSearchParams(searchParams.toString());
+    if (next !== 'all') params.set('genre', next);
+    else params.delete('genre');
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+
+  const handleOrientClick = (orientId: string) => {
+    const next = posterOrient === orientId ? 'all' : orientId;
+    setPosterOrient(next);
+    const params = new URLSearchParams(searchParams.toString());
+    if (next !== 'all') params.set('orient', next);
+    else params.delete('orient');
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
   const handleFilterChange = (type: string) => {
@@ -333,6 +359,11 @@ export function ShopMobile({
   // Quick preset keyword filter
   if (quickPreset !== 'all') {
     filteredProducts = filterByPreset(filteredProducts, quickPreset);
+  }
+
+  // Poster genre & orientation filtering
+  if (posterGenre !== 'all' || posterOrient !== 'all') {
+    filteredProducts = filterPosterProducts(filteredProducts, posterGenre, posterOrient);
   }
 
   // Enhanced semantic keyword search (matches query tokens & everyday synonyms)
@@ -425,26 +456,46 @@ export function ShopMobile({
           <div className="pointer-events-none absolute right-0 top-0 bottom-2 w-10 bg-gradient-to-l from-charcoal to-transparent" />
         </div>
 
-        {/* Quick Filter Keyword Pills on Mobile */}
+        {/* Quick Filter Keyword Pills or Poster Genre Pills on Mobile */}
         <div className="relative">
-          <div className="px-5 pb-3 pt-1 flex items-center gap-1.5 overflow-x-auto hide-scrollbar snap-x scroll-smooth pr-10">
-            {QUICK_FILTER_PRESETS.map((preset) => {
-              const isActive = quickPreset === preset.id;
-              return (
-                <button
-                  key={preset.id}
-                  onClick={() => handlePresetClick(preset.id)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-wider whitespace-nowrap snap-start transition-all active:scale-95 ${isActive
-                      ? 'bg-bone text-charcoal font-bold shadow-md shadow-white/10'
-                      : 'bg-white/5 text-bone/70 border border-white/5 active:bg-white/10'
-                    }`}
-                >
-                  {preset.icon && <span className="opacity-80 text-[11px]">{preset.icon}</span>}
-                  <span>{preset.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          {activeTab === 'posters' || quickPreset === 'posters' ? (
+            <div className="px-5 pb-3 pt-1 flex items-center gap-1.5 overflow-x-auto hide-scrollbar snap-x scroll-smooth pr-10">
+              {POSTER_GENRE_FILTERS.map((g) => {
+                const isActive = posterGenre === g.id;
+                return (
+                  <button
+                    key={g.id}
+                    onClick={() => handleGenreClick(g.id)}
+                    className={`px-3 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-wider whitespace-nowrap snap-start transition-all active:scale-95 ${isActive
+                        ? 'bg-cobalt text-white font-bold shadow-md shadow-cobalt/20'
+                        : 'bg-white/5 text-bone/75 border border-white/10 active:bg-white/10'
+                      }`}
+                  >
+                    {g.label}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="px-5 pb-3 pt-1 flex items-center gap-1.5 overflow-x-auto hide-scrollbar snap-x scroll-smooth pr-10">
+              {QUICK_FILTER_PRESETS.map((preset) => {
+                const isActive = quickPreset === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    onClick={() => handlePresetClick(preset.id)}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-wider whitespace-nowrap snap-start transition-all active:scale-95 ${isActive
+                        ? 'bg-bone text-charcoal font-bold shadow-md shadow-white/10'
+                        : 'bg-white/5 text-bone/70 border border-white/5 active:bg-white/10'
+                      }`}
+                  >
+                    {preset.icon && <span className="opacity-80 text-[11px]">{preset.icon}</span>}
+                    <span>{preset.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {/* Subtle right-edge fade gradient cue */}
           <div className="pointer-events-none absolute right-0 top-0 bottom-3 w-10 bg-gradient-to-l from-charcoal to-transparent" />
         </div>
@@ -509,6 +560,9 @@ export function ShopMobile({
                 <button
                   onClick={() => {
                     setFilterType('all');
+                    setQuickPreset('all');
+                    setPosterGenre('all');
+                    setPosterOrient('all');
                     setSortMethod('featured');
                     setSearchQuery('');
                     setMinPrice('');
@@ -597,26 +651,69 @@ export function ShopMobile({
 
         {/* Quick Filter Keyword Presets */}
         <h3 className="font-mono text-[9px] text-pearl uppercase tracking-widest mb-3">
-          Quick Keyword Filter
+          {activeTab === 'posters' || quickPreset === 'posters' ? 'Poster Genre & Orientation' : 'Quick Keyword Filter'}
         </h3>
-        <div className="flex flex-wrap gap-1.5 mb-8">
-          {QUICK_FILTER_PRESETS.map((preset) => {
-            const isActive = quickPreset === preset.id;
-            return (
-              <button
-                key={preset.id}
-                onClick={() => handlePresetClick(preset.id)}
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-wider transition-all active:scale-95 ${isActive
-                    ? 'bg-bone text-charcoal font-bold shadow-md shadow-white/10'
-                    : 'bg-smoke/15 text-bone/70 border border-smoke/20'
-                  }`}
-              >
-                {preset.icon && <span>{preset.icon}</span>}
-                <span>{preset.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        {activeTab === 'posters' || quickPreset === 'posters' ? (
+          <div className="mb-8 space-y-4">
+            <div className="flex flex-wrap gap-1.5">
+              {POSTER_GENRE_FILTERS.map((g) => {
+                const isActive = posterGenre === g.id;
+                return (
+                  <button
+                    key={g.id}
+                    onClick={() => handleGenreClick(g.id)}
+                    className={`px-3 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-wider transition-all active:scale-95 ${isActive
+                        ? 'bg-cobalt text-white font-bold shadow-md shadow-cobalt/20'
+                        : 'bg-smoke/15 text-bone/75 border border-smoke/20'
+                      }`}
+                  >
+                    {g.label}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { id: 'all', label: 'All Orientations' },
+                { id: 'portrait', label: 'Portrait (5:7)' },
+                { id: 'landscape', label: 'Landscape (7:5)' },
+              ].map((o) => {
+                const isActive = posterOrient === o.id;
+                return (
+                  <button
+                    key={o.id}
+                    onClick={() => handleOrientClick(o.id)}
+                    className={`px-3 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-wider transition-all ${isActive
+                        ? 'bg-bone text-charcoal font-bold'
+                        : 'bg-smoke/15 text-bone/70 border border-smoke/20'
+                      }`}
+                  >
+                    {o.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-1.5 mb-8">
+            {QUICK_FILTER_PRESETS.map((preset) => {
+              const isActive = quickPreset === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  onClick={() => handlePresetClick(preset.id)}
+                  className={`flex items-center gap-1 px-3 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-wider transition-all active:scale-95 ${isActive
+                      ? 'bg-bone text-charcoal font-bold shadow-md shadow-white/10'
+                      : 'bg-smoke/15 text-bone/70 border border-smoke/20'
+                    }`}
+                >
+                  {preset.icon && <span>{preset.icon}</span>}
+                  <span>{preset.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Category / Type Filter */}
         <h3 className="font-mono text-[9px] text-pearl uppercase tracking-widest mb-4">

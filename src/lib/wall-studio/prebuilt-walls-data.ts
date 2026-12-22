@@ -17,8 +17,8 @@ export const FREGORO_PREBUILT_WALLS: PrebuiltWallProductData[] = [
       'A commanding 15-print tribute to the Dark Knight. Features a continuous 3-panel A3 Stepped Hero centerpiece of Gotham’s skyline, framed by shadow portraits, iconic Bat-insignias, and high-contrast typography.',
     themeSlug: 'dc',
     layoutId: 'hybrid-vertical3-totem-flank-7',
-    basePrice: 1699,
-    compareAtPrice: 2299,
+    basePrice: 319,
+    compareAtPrice: 439,
     heroImage:
       'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Fregoro_Studios_Extend_the_existing_background_into_the_empty_9776c4f2-ec7d-46df-b71b-7b83937385ca_3.webp',
     roomPhoto:
@@ -97,8 +97,8 @@ export const FREGORO_PREBUILT_WALLS: PrebuiltWallProductData[] = [
       'Engineered for entertainment & media setups. A seamless multi-piece continuous split capturing the Toyota Supra MK4 in mid-drift smoke, flanked by JDM performance studies.',
     themeSlug: 'cars',
     layoutId: 'hybrid-classic3-horizon-sandwich-9',
-    basePrice: 1899,
-    compareAtPrice: 2499,
+    basePrice: 349,
+    compareAtPrice: 479,
     heroImage:
       'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Fregoro_Studios_Extend_the_existing_background_into_the_empty_3d45351d-0d64-4e6c-91eb-a97f774dea00_2.webp',
     roomPhoto:
@@ -125,8 +125,8 @@ export const FREGORO_PREBUILT_WALLS: PrebuiltWallProductData[] = [
       'Immerse your space in battlefield intensity. Features a continuous panoramic split of Simon Ghost Riley, surrounded by combat loadouts and night-vision tactical reconnaissance.',
     themeSlug: 'gamers',
     layoutId: 'hybrid-classic5-grand-panorama-9',
-    basePrice: 1799,
-    compareAtPrice: 2399,
+    basePrice: 429,
+    compareAtPrice: 579,
     heroImage:
       'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Fregoro_Studios_Extend_the_existing_background_into_the_empty_f0134bff-f4ac-4ae8-89ff-3ce9931423a3_3.webp',
     roomPhoto:
@@ -151,8 +151,8 @@ export const FREGORO_PREBUILT_WALLS: PrebuiltWallProductData[] = [
       'The eternal struggle between Peter Parker and the Venom symbiote. High-contrast split panels with raw comic ink and explosive dynamic composition.',
     themeSlug: 'marvel',
     layoutId: 'hybrid-stepped-triptych-flank-5',
-    basePrice: 1599,
-    compareAtPrice: 2199,
+    basePrice: 239,
+    compareAtPrice: 329,
     heroImage:
       'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/Fregoro_Studios_Extend_the_existing_background_into_the_empty_14b9a2cc-0d91-43f3-a299-36b138754a76_3.webp',
     roomPhoto:

@@ -9,6 +9,7 @@ import { usePrice } from '@/lib/hooks/usePrice';
 import { getRuntimeApiBase } from '@/lib/api';
 import { isProductComingSoon, isCategoryComingSoon } from '@/data/categories';
 import { getProductHref } from '@/components/product/product-card/product-card.shared';
+import { matchesProductSearch } from '@/lib/shop/product-classifier';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -33,6 +34,7 @@ function scoreProduct(p: Product, q: string): number {
   if (p.name.toLowerCase().includes(lq)) return 3;
   if (p.categorySlug.includes(lq)) return 2;
   if (p.tags && p.tags.some((t) => t.toLowerCase().includes(lq))) return 1;
+  if (matchesProductSearch(p, q)) return 0.5;
   return 0;
 }
 
@@ -318,9 +320,9 @@ export function SearchOverlay() {
                       className="group flex flex-col gap-3"
                     >
                       <div className="aspect-[4/5] relative rounded-xl overflow-hidden bg-graphite border border-smoke/30">
-                        {product.variants[0]?.images[0] ? (
+                        {(product.cdnThumbnailUrl || product.variants[0]?.images[0]) ? (
                           <Image
-                            src={product.variants[0].images[0]}
+                            src={product.cdnThumbnailUrl || product.variants[0].images[0]}
                             alt={product.name}
                             fill
                             sizes="(max-width: 424px) 100vw, (max-width: 1023px) 50vw, 33vw"

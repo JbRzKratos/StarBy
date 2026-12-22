@@ -32,8 +32,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Gaming",
       "Cars"
     ],
-    "basePrice": 1699,
-    "compareAtPrice": 2299,
+    "basePrice": 239,
+    "compareAtPrice": 329,
     "slots": [
       {
         "id": "slot-stf5-left-a4",
@@ -152,8 +152,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Cinematic",
       "Gaming"
     ],
-    "basePrice": 2499,
-    "compareAtPrice": 3399,
+    "basePrice": 329,
+    "compareAtPrice": 449,
     "slots": [
       {
         "id": "slot-stc7-crown",
@@ -300,8 +300,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Gaming",
       "Space"
     ],
-    "basePrice": 2299,
-    "compareAtPrice": 3199,
+    "basePrice": 339,
+    "compareAtPrice": 459,
     "slots": [
       {
         "id": "slot-swf9-left-top",
@@ -482,8 +482,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Anime",
       "Art"
     ],
-    "basePrice": 3299,
-    "compareAtPrice": 4499,
+    "basePrice": 459,
+    "compareAtPrice": 619,
     "slots": [
       {
         "id": "slot-swh11-arch-left",
@@ -692,8 +692,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Art",
       "Cars"
     ],
-    "basePrice": 2199,
-    "compareAtPrice": 2999,
+    "basePrice": 309,
+    "compareAtPrice": 419,
     "slots": [
       {
         "id": "slot-g2h6-arch-left",
@@ -827,8 +827,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Marvel",
       "Cinema"
     ],
-    "basePrice": 2199,
-    "compareAtPrice": 2999,
+    "basePrice": 329,
+    "compareAtPrice": 449,
     "slots": [
       {
         "id": "slot-g32-top-a4",
@@ -1025,8 +1025,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Gaming",
       "Anime"
     ],
-    "basePrice": 2899,
-    "compareAtPrice": 3899,
+    "basePrice": 369,
+    "compareAtPrice": 499,
     "slots": [
       {
         "id": "slot-g33-arch-left",
@@ -1246,8 +1246,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Cinema",
       "DC"
     ],
-    "basePrice": 2399,
-    "compareAtPrice": 3299,
+    "basePrice": 349,
+    "compareAtPrice": 479,
     "slots": [
       {
         "id": "slot-c3h9-top-1",
@@ -1421,8 +1421,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Space",
       "Anime"
     ],
-    "basePrice": 2299,
-    "compareAtPrice": 3099,
+    "basePrice": 329,
+    "compareAtPrice": 449,
     "slots": [
       {
         "id": "slot-c4c8-top-1",
@@ -1585,8 +1585,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Marvel",
       "Cinema"
     ],
-    "basePrice": 3499,
-    "compareAtPrice": 4799,
+    "basePrice": 429,
+    "compareAtPrice": 579,
     "slots": [
       {
         "id": "slot-c5g9-arch-left",
@@ -1766,8 +1766,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Art",
       "Gaming"
     ],
-    "basePrice": 2099,
-    "compareAtPrice": 2899,
+    "basePrice": 319,
+    "compareAtPrice": 439,
     "slots": [
       {
         "id": "slot-v3t7-left-top",
@@ -1912,8 +1912,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Marvel",
       "Cinema"
     ],
-    "basePrice": 2199,
-    "compareAtPrice": 2999,
+    "basePrice": 329,
+    "compareAtPrice": 449,
     "slots": [
       {
         "id": "slot-v4m8-left-top",
@@ -2076,8 +2076,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Gaming",
       "Cars"
     ],
-    "basePrice": 2499,
-    "compareAtPrice": 3399,
+    "basePrice": 349,
+    "compareAtPrice": 479,
     "slots": [
       {
         "id": "slot-stq9-left-top",
@@ -2252,8 +2252,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Nature",
       "Cinema"
     ],
-    "basePrice": 2299,
-    "compareAtPrice": 3099,
+    "basePrice": 329,
+    "compareAtPrice": 449,
     "slots": [
       {
         "id": "slot-g2w8-top-a4",
@@ -2416,8 +2416,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "DC",
       "Space"
     ],
-    "basePrice": 2599,
-    "compareAtPrice": 3499,
+    "basePrice": 319,
+    "compareAtPrice": 439,
     "slots": [
       {
         "id": "slot-c3a7-left-top",
@@ -2562,8 +2562,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Travel",
       "Art"
     ],
-    "basePrice": 2599,
-    "compareAtPrice": 3499,
+    "basePrice": 329,
+    "compareAtPrice": 449,
     "slots": [
       {
         "id": "slot-v5s11-left-1",
@@ -2770,8 +2770,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Anime",
       "Gaming"
     ],
-    "basePrice": 699,
-    "compareAtPrice": 899,
+    "basePrice": 259,
+    "compareAtPrice": 349,
     "published": true,
     "version": 1,
     "sortOrder": 20,
@@ -2870,8 +2870,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Music",
       "Quotes"
     ],
-    "basePrice": 899,
-    "compareAtPrice": 1199,
+    "basePrice": 349,
+    "compareAtPrice": 479,
     "published": true,
     "version": 1,
     "sortOrder": 21,
@@ -3004,8 +3004,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Kollywood",
       "Gaming"
     ],
-    "basePrice": 1199,
-    "compareAtPrice": 1599,
+    "basePrice": 399,
+    "compareAtPrice": 539,
     "published": true,
     "version": 1,
     "sortOrder": 22,
@@ -3165,8 +3165,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Cars",
       "Music"
     ],
-    "basePrice": 1149,
-    "compareAtPrice": 1499,
+    "basePrice": 379,
+    "compareAtPrice": 519,
     "published": true,
     "version": 1,
     "sortOrder": 23,
@@ -3321,8 +3321,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Street",
       "Music"
     ],
-    "basePrice": 1299,
-    "compareAtPrice": 1699,
+    "basePrice": 449,
+    "compareAtPrice": 609,
     "published": true,
     "version": 1,
     "sortOrder": 24,
@@ -3496,8 +3496,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Anime",
       "Motorsport"
     ],
-    "basePrice": 599,
-    "compareAtPrice": 799,
+    "basePrice": 209,
+    "compareAtPrice": 289,
     "published": true,
     "version": 1,
     "sortOrder": 25,
@@ -3579,8 +3579,8 @@ export const FREGORO_LAYOUTS: WallLayoutData[] = [
       "Cars",
       "Aesthetic"
     ],
-    "basePrice": 699,
-    "compareAtPrice": 899,
+    "basePrice": 249,
+    "compareAtPrice": 339,
     "published": true,
     "version": 1,
     "sortOrder": 26,
