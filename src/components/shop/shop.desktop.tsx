@@ -13,6 +13,7 @@ import { usePrice } from '@/lib/hooks/usePrice';
 import { getR2AssetUrl } from '@/lib/r2-public';
 import { isProductComingSoon, isCategoryComingSoon } from '@/data/categories';
 import { getProductHref } from '@/components/product/product-card/product-card.shared';
+import { useCatalogScrollRestore, markFreshNavigationTarget } from '@/lib/shop/use-scroll-restore';
 
 import { ClothingDesignsGallery } from './clothing-designs-gallery';
 import { ClothingProductModalLoading } from './clothing-product-modal-loading';
@@ -219,6 +220,7 @@ export function ShopDesktop({
   initialTotal,
   initialTotalPages,
   shopTabs = SHOP_CATEGORIES,
+  isActiveVariant = true,
 }: {
   category: string;
   products: Product[];
@@ -226,6 +228,7 @@ export function ShopDesktop({
   initialTotal?: number;
   initialTotalPages?: number;
   shopTabs?: { id: string; label: string }[];
+  isActiveVariant?: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -241,6 +244,7 @@ export function ShopDesktop({
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [visibleCount, setVisibleCount] = useState(16);
+  const [filtersHydrated, setFiltersHydrated] = useState(false);
   const [selectedClothingDesign, setSelectedClothingDesign] = useState<ClothingDesignEntry | null>(null);
   const [openingDesignId, setOpeningDesignId] = useState<string | null>(null);
   const openRequestRef = useRef(0);
@@ -293,6 +297,7 @@ export function ShopDesktop({
     setSearchQuery(searchParams.get('q') || '');
     setMinPrice(searchParams.get('min') || '');
     setMaxPrice(searchParams.get('max') || '');
+    setFiltersHydrated(true);
   }, [searchParams]);
 
   const handleTabClick = (tabId: string) => {
@@ -300,6 +305,7 @@ export function ShopDesktop({
     setQuickPreset('all');
     setPosterGenre('all');
     setPosterOrient('all');
+    markFreshNavigationTarget(`/products/${tabId}`);
     router.push(`/products/${tabId}`, { scroll: false });
   };
 
@@ -407,6 +413,25 @@ export function ShopDesktop({
   if (maxPrice) {
     filteredProducts = filteredProducts.filter((p) => p.basePrice <= Number(maxPrice));
   }
+
+  useCatalogScrollRestore({
+    enabled:
+      isActiveVariant &&
+      activeTab !== 'tees' &&
+      activeTab !== 'hoodies' &&
+      !isCategoryComingSoon(activeTab),
+    ready: filtersHydrated && filteredProducts.length > 0,
+    stateKey: `${visibleCount}:${searchQuery}:${posterGenre}:${posterOrient}:${quickPreset}:${filterType}:${sortMethod}`,
+    getState: () => ({
+      search: typeof window !== 'undefined' ? window.location.search : '',
+      visibleCount,
+    }),
+    onRestoreState: (snap) => {
+      if (snap.visibleCount && snap.visibleCount > 16) {
+        setVisibleCount(snap.visibleCount);
+      }
+    },
+  });
 
   const displayProducts = filteredProducts.slice(0, visibleCount);
 
@@ -550,6 +575,7 @@ export function ShopDesktop({
             initialDesigns={initialDesigns}
             initialTotal={initialTotal}
             initialTotalPages={initialTotalPages}
+            isActiveVariant={isActiveVariant}
           />
         ) : (
           /* Filters & Grid */

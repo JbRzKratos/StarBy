@@ -11,6 +11,17 @@ import {
   wishlistItems,
 } from '../db/schema';
 import { getUserFromRequest } from './auth';
+import {
+  createPgAddress,
+  createPgSavedDesign,
+  deletePgAddress,
+  getPgWishlistItems,
+  listPgAccountOrders,
+  listPgAddresses,
+  listPgSavedDesigns,
+  resolvePgUserId,
+  togglePgWishlistItem,
+} from '../services/account-store';
 
 export const accountRouter = new Hono();
 
@@ -19,6 +30,12 @@ export const accountRouter = new Hono();
 accountRouter.get('/wishlist', async (c) => {
   const sessionId = c.req.header('x-cart-session') || 'guest-default';
   const user = await getUserFromRequest(c.req.header('authorization'));
+  const pgUserId = await resolvePgUserId(user);
+
+  const pgItems = await getPgWishlistItems(pgUserId, sessionId);
+  if (pgItems !== null) {
+    return c.json({ ok: true, items: pgItems });
+  }
 
   const rows = await db
     .select()
@@ -41,6 +58,12 @@ accountRouter.post('/wishlist/toggle', zValidator('json', wishlistToggleSchema),
   const sessionId = c.req.header('x-cart-session') || 'guest-default';
   const user = await getUserFromRequest(c.req.header('authorization'));
   const { productId } = c.req.valid('json');
+  const pgUserId = await resolvePgUserId(user);
+
+  const pgItems = await togglePgWishlistItem(pgUserId, sessionId, productId);
+  if (pgItems !== null) {
+    return c.json({ ok: true, items: pgItems });
+  }
 
   const existing = await db
     .select()
@@ -76,32 +99,54 @@ accountRouter.post('/wishlist/toggle', zValidator('json', wishlistToggleSchema),
 accountRouter.get('/account/orders', async (c) => {
   const sessionId = c.req.header('x-cart-session') || 'guest-default';
   const user = await getUserFromRequest(c.req.header('authorization'));
+  const pgUserId = await resolvePgUserId(user);
 
-  const foundOrders = await db
-    .select()
-    .from(orders)
-    .where(
-      user
-        ? or(
-            eq(orders.userId, user.id),
-            eq(orders.customerEmail, user.email),
-            eq(orders.sessionId, sessionId),
-          )
-        : eq(orders.sessionId, sessionId),
-    )
-    .orderBy(desc(orders.createdAt));
-
-  const enriched = await Promise.all(
-    foundOrders.map(async (ord) => {
-      const items = await db
+  const [pgOrders, localOrders] = await Promise.all([
+    user ? listPgAccountOrders(pgUserId, user.email) : Promise.resolve(null),
+    (async () => {
+      const foundOrders = await db
         .select()
-        .from(orderItems)
-        .where(eq(orderItems.orderId, ord.id));
-      return { ...ord, items };
-    }),
+        .from(orders)
+        .where(
+          user
+            ? or(
+                eq(orders.userId, user.id),
+                eq(orders.customerEmail, user.email),
+                eq(orders.sessionId, sessionId),
+              )
+            : eq(orders.sessionId, sessionId),
+        )
+        .orderBy(desc(orders.createdAt));
+
+      return Promise.all(
+        foundOrders.map(async (ord) => {
+          const items = await db
+            .select()
+            .from(orderItems)
+            .where(eq(orderItems.orderId, ord.id));
+          return { ...ord, items };
+        }),
+      );
+    })(),
+  ]);
+
+  // Merge Postgres + session local orders deduplicated by publicOrderId (prefer Postgres)
+  const merged = new Map<string, any>();
+  for (const ord of pgOrders || []) {
+    merged.set(String(ord.publicOrderId || ord.id), ord);
+  }
+  for (const ord of localOrders || []) {
+    const key = String(ord.publicOrderId || ord.id);
+    if (!merged.has(key)) {
+      merged.set(key, ord);
+    }
+  }
+
+  const sorted = Array.from(merged.values()).sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
   );
 
-  return c.json({ ok: true, orders: enriched });
+  return c.json({ ok: true, orders: sorted });
 });
 
 // ── Saved Addresses ───────────────────────────────────────────────────────────
@@ -109,6 +154,14 @@ accountRouter.get('/account/orders', async (c) => {
 accountRouter.get('/account/addresses', async (c) => {
   const user = await getUserFromRequest(c.req.header('authorization'));
   if (!user) return c.json({ ok: false, error: 'Authentication required' }, 401);
+
+  const pgUserId = await resolvePgUserId(user);
+  if (pgUserId) {
+    const pgList = await listPgAddresses(pgUserId);
+    if (pgList !== null) {
+      return c.json({ ok: true, addresses: pgList });
+    }
+  }
 
   const list = await db
     .select()
@@ -136,6 +189,14 @@ accountRouter.post('/account/addresses', zValidator('json', addressSchema), asyn
   if (!user) return c.json({ ok: false, error: 'Authentication required' }, 401);
 
   const body = c.req.valid('json');
+  const pgUserId = await resolvePgUserId(user);
+  if (pgUserId) {
+    const pgCreated = await createPgAddress(pgUserId, body);
+    if (pgCreated) {
+      return c.json({ ok: true, address: pgCreated }, 201);
+    }
+  }
+
   const [created] = await db
     .insert(addresses)
     .values({ userId: user.id, ...body })
@@ -148,10 +209,18 @@ accountRouter.delete('/account/addresses/:id', async (c) => {
   const user = await getUserFromRequest(c.req.header('authorization'));
   if (!user) return c.json({ ok: false, error: 'Authentication required' }, 401);
 
-  const id = Number(c.req.param('id'));
-  await db
-    .delete(addresses)
-    .where(and(eq(addresses.id, id), eq(addresses.userId, user.id)));
+  const rawId = c.req.param('id').trim();
+  const pgUserId = await resolvePgUserId(user);
+  if (pgUserId && rawId) {
+    await deletePgAddress(pgUserId, rawId);
+  }
+
+  const numericId = Number(rawId);
+  if (Number.isInteger(numericId) && numericId > 0) {
+    await db
+      .delete(addresses)
+      .where(and(eq(addresses.id, numericId), eq(addresses.userId, user.id)));
+  }
 
   return c.json({ ok: true });
 });
@@ -161,6 +230,12 @@ accountRouter.delete('/account/addresses/:id', async (c) => {
 accountRouter.get('/account/designs', async (c) => {
   const sessionId = c.req.header('x-cart-session') || 'guest-default';
   const user = await getUserFromRequest(c.req.header('authorization'));
+  const pgUserId = await resolvePgUserId(user);
+
+  const pgDesigns = await listPgSavedDesigns(pgUserId, sessionId);
+  if (pgDesigns !== null) {
+    return c.json({ ok: true, designs: pgDesigns });
+  }
 
   const designs = await db
     .select()
@@ -187,6 +262,12 @@ accountRouter.post('/account/designs', zValidator('json', saveDesignSchema), asy
   const sessionId = c.req.header('x-cart-session') || 'guest-default';
   const user = await getUserFromRequest(c.req.header('authorization'));
   const body = c.req.valid('json');
+  const pgUserId = await resolvePgUserId(user);
+
+  const pgCreated = await createPgSavedDesign(pgUserId, sessionId, body);
+  if (pgCreated) {
+    return c.json({ ok: true, design: pgCreated }, 201);
+  }
 
   const [created] = await db
     .insert(savedDesigns)

@@ -954,22 +954,55 @@ adminRouter.get('/customers', async (c) => {
   const staff = await getStaff(c);
   if (!staff) return c.json({ error: 'Unauthorized' }, 401);
 
-  const [customerRows, allOrders] = await Promise.all([
-    db.select().from(users).where(eq(users.role, 'CUSTOMER')).orderBy(desc(users.createdAt)),
-    db.select().from(orders),
+  const [customerRows, allOrders, allItems] = await Promise.all([
+    db.select().from(users).orderBy(desc(users.createdAt)),
+    db.select().from(orders).orderBy(desc(orders.createdAt)),
+    db.select().from(orderItems),
   ]);
 
+  const itemsByOrder = new Map<number, Array<{ name: string; quantity: number }>>();
+  for (const it of allItems) {
+    const list = itemsByOrder.get(it.orderId) || [];
+    list.push({ name: it.productName || 'Item', quantity: it.quantity || 1 });
+    itemsByOrder.set(it.orderId, list);
+  }
+
   const customers = customerRows.map((u) => {
-    const uOrders = allOrders.filter((o) => o.userId === u.id);
+    const uEmail = u.email.trim().toLowerCase();
+    const uOrders = allOrders.filter(
+      (o) => o.userId === u.id || (uEmail && o.customerEmail.trim().toLowerCase() === uEmail),
+    );
     const totalSpent = uOrders
       .filter((o) => ['paid', 'completed'].includes(o.paymentStatus))
       .reduce((s, o) => s + (o.total || 0), 0);
+    const itemQtyMap = new Map<string, number>();
+    for (const ord of uOrders) {
+      for (const it of itemsByOrder.get(ord.id) || []) {
+        itemQtyMap.set(it.name, (itemQtyMap.get(it.name) || 0) + it.quantity);
+      }
+    }
+    const orderedItems = Array.from(itemQtyMap.entries()).map(([name, quantity]) => ({
+      name,
+      quantity,
+    }));
+    const displayName = u.fullName || u.email.split('@')[0] || '—';
     return {
       id: String(u.id),
-      name: u.fullName || '—',
+      name: displayName,
+      fullName: displayName,
       email: u.email,
+      phone: u.phone || '',
+      role: u.role || 'CUSTOMER',
+      authProvider: u.authProvider || 'email',
       orderCount: uOrders.length,
+      ordersCount: uOrders.length,
       totalSpent,
+      orderedItems,
+      lastOrderAt: uOrders[0]?.createdAt ? uOrders[0].createdAt.toISOString() : null,
+      visitCount: u.visitCount || 0,
+      loginCount: u.loginCount || 0,
+      lastVisitedAt: u.lastVisitedAt ? u.lastVisitedAt.toISOString() : null,
+      lastLoginAt: u.lastLoginAt ? u.lastLoginAt.toISOString() : null,
       createdAt: u.createdAt.toISOString(),
     };
   });
@@ -983,15 +1016,40 @@ adminRouter.get('/customers/:id', async (c) => {
   const found = await db.select().from(users).where(eq(users.id, id)).limit(1);
   if (!found[0]) return c.json({ error: 'Customer not found' }, 404);
   const u = found[0];
-  const uOrders = await db.select().from(orders).where(eq(orders.userId, id)).orderBy(desc(orders.createdAt));
+  const uOrders = await db
+    .select()
+    .from(orders)
+    .where(or(eq(orders.userId, id), eq(orders.customerEmail, u.email)))
+    .orderBy(desc(orders.createdAt));
+  const orderIds = uOrders.map((o) => o.id);
+  const itemsRows =
+    orderIds.length > 0
+      ? await db.select().from(orderItems).where(inArray(orderItems.orderId, orderIds))
+      : [];
+  const itemsByOrder = new Map<number, typeof itemsRows>();
+  for (const it of itemsRows) {
+    const list = itemsByOrder.get(it.orderId) || [];
+    list.push(it);
+    itemsByOrder.set(it.orderId, list);
+  }
+  const totalSpent = uOrders
+    .filter((o) => ['paid', 'completed'].includes(o.paymentStatus))
+    .reduce((s, o) => s + (o.total || 0), 0);
 
   return c.json({
     customer: {
       id: String(u.id),
-      fullName: u.fullName || '—',
+      fullName: u.fullName || u.email.split('@')[0] || '—',
       email: u.email,
-      phone: u.phone || '—',
+      phone: u.phone || '',
+      role: u.role || 'CUSTOMER',
+      authProvider: u.authProvider || 'email',
       notes: u.notes || '',
+      visitCount: u.visitCount || 0,
+      loginCount: u.loginCount || 0,
+      lastVisitedAt: u.lastVisitedAt ? u.lastVisitedAt.toISOString() : null,
+      lastLoginAt: u.lastLoginAt ? u.lastLoginAt.toISOString() : null,
+      totalSpent,
       createdAt: u.createdAt.toISOString(),
       orders: uOrders.map((o) => ({
         id: String(o.id),
@@ -1000,6 +1058,17 @@ adminRouter.get('/customers/:id', async (c) => {
         paymentStatus: o.paymentStatus,
         total: o.total,
         createdAt: o.createdAt.toISOString(),
+        items: (itemsByOrder.get(o.id) || []).map((it) => ({
+          id: String(it.id),
+          productId: it.productId,
+          name: it.productName,
+          variantName: it.variantName,
+          size: it.size,
+          quantity: it.quantity,
+          unitPrice: it.unitPrice,
+          totalPrice: it.totalPrice,
+          imageUrl: it.imageUrl,
+        })),
       })),
     },
   });

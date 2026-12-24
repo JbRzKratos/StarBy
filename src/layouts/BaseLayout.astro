@@ -73,6 +73,180 @@ const hideFloatingActions =
     <link rel="icon" href="/icon-256.png" sizes="256x256" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      (function () {
+        if (typeof window === 'undefined') return;
+        var norm = function (p) {
+          var t = String(p || '/').replace(/\/+$/, '');
+          return t || '/';
+        };
+        var currPath = norm(window.location.pathname);
+        var currSearch = window.location.search || '';
+        var navType = 'navigate';
+        try {
+          var navEntries = performance.getEntriesByType('navigation');
+          if (navEntries && navEntries[0] && navEntries[0].type) {
+            navType = navEntries[0].type;
+          }
+        } catch (e) {}
+
+        var freshTarget = '';
+        var prevPath = '';
+        try {
+          freshTarget = window.sessionStorage.getItem('fregoro_fresh_nav_target') || '';
+          prevPath = window.sessionStorage.getItem('fregoro_last_route') || '';
+          window.sessionStorage.removeItem('fregoro_fresh_nav_target');
+          window.sessionStorage.setItem('fregoro_last_route', currPath);
+        } catch (e) {}
+
+        var isCatalogRoute = currPath === '/products' || currPath.indexOf('/products/') === 0;
+        var isFreshNav = freshTarget === currPath || navType === 'reload';
+
+        if (isFreshNav) {
+          window.__FREGORO_RESTORE_ROUTE__ = null;
+          try {
+            window.sessionStorage.removeItem('fregoro_catalog_state:' + currPath);
+            window.sessionStorage.removeItem('fregoro_page_scroll:' + currPath + currSearch);
+          } catch (e) {}
+        } else {
+          var returningFromOtherPage =
+            navType === 'back_forward' ||
+            (Boolean(prevPath) && prevPath !== currPath);
+          var hasCatalogSnap = false;
+          var hasPageSnap = false;
+          try {
+            var catRaw = window.sessionStorage.getItem('fregoro_catalog_state:' + currPath);
+            if (catRaw) {
+              var catParsed = JSON.parse(catRaw);
+              if (
+                catParsed &&
+                catParsed.search === currSearch &&
+                Date.now() - Number(catParsed.updatedAt || 0) < 1800000 &&
+                (Number(catParsed.scrollY || 0) > 0 ||
+                  Number(catParsed.visibleCount || 0) > 16 ||
+                  Number(catParsed.page || 1) > 1 ||
+                  (catParsed.activeTheme && catParsed.activeTheme !== 'all'))
+              ) {
+                hasCatalogSnap = true;
+              }
+            }
+            var pageRaw = window.sessionStorage.getItem('fregoro_page_scroll:' + currPath + currSearch);
+            if (pageRaw) {
+              var pageParsed = JSON.parse(pageRaw);
+              if (
+                pageParsed &&
+                Date.now() - Number(pageParsed.updatedAt || 0) < 1800000 &&
+                Number(pageParsed.scrollY || 0) > 20
+              ) {
+                hasPageSnap = true;
+              }
+            }
+          } catch (e) {}
+
+          if (returningFromOtherPage && (hasCatalogSnap || hasPageSnap)) {
+            window.__FREGORO_RESTORE_ROUTE__ = currPath;
+            try {
+              if ('scrollRestoration' in window.history) {
+                window.history.scrollRestoration = 'manual';
+              }
+            } catch (e) {}
+          } else {
+            window.__FREGORO_RESTORE_ROUTE__ = null;
+          }
+        }
+
+        // Keep last_route accurate even across BFCache pageshow transitions
+        window.addEventListener('pageshow', function (ev) {
+          if (!ev.persisted) return;
+          try {
+            window.sessionStorage.setItem('fregoro_last_route', currPath);
+          } catch (e) {}
+        });
+
+        // Track explicit Navbar/Footer clicks as fresh navigations (reset scroll to top)
+        document.addEventListener(
+          'click',
+          function (e) {
+            var el = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+            if (!el) return;
+            try {
+              var url = new URL(el.href, window.location.origin);
+              if (url.origin !== window.location.origin) return;
+              var inHeaderOrFooter = !el.closest('main') && Boolean(el.closest('header, nav, footer'));
+              if (inHeaderOrFooter) {
+                window.sessionStorage.setItem('fregoro_fresh_nav_target', norm(url.pathname));
+              } else {
+                window.sessionStorage.removeItem('fregoro_fresh_nav_target');
+              }
+            } catch (err) {}
+          },
+          true
+        );
+
+        // Fallback scroll save & restore for non-paginated pages (Home /, /split-poster, etc.)
+        if (!isCatalogRoute) {
+          var pageKey = 'fregoro_page_scroll:' + currPath + currSearch;
+          var savePageScroll = function () {
+            try {
+              var y = Math.max(0, Math.round(window.scrollY || 0));
+              window.sessionStorage.setItem(
+                pageKey,
+                JSON.stringify({ scrollY: y, updatedAt: Date.now() })
+              );
+            } catch (e) {}
+          };
+          var scrollTimer = null;
+          window.addEventListener(
+            'scroll',
+            function () {
+              if (scrollTimer) clearTimeout(scrollTimer);
+              scrollTimer = setTimeout(savePageScroll, 120);
+            },
+            { passive: true }
+          );
+          window.addEventListener('pagehide', savePageScroll);
+
+          if (window.__FREGORO_RESTORE_ROUTE__ === currPath) {
+            var targetY = 0;
+            try {
+              var raw = window.sessionStorage.getItem(pageKey);
+              targetY = raw ? Number(JSON.parse(raw).scrollY || 0) : 0;
+            } catch (e) {}
+            if (targetY > 20) {
+              var stopped = false;
+              var stopRestore = function () {
+                stopped = true;
+                document.documentElement.style.scrollBehavior = '';
+              };
+              window.addEventListener('wheel', stopRestore, { passive: true, once: true });
+              window.addEventListener('touchstart', stopRestore, { passive: true, once: true });
+              var attempts = 0;
+              var applyPageScroll = function () {
+                if (stopped) return;
+                attempts += 1;
+                document.documentElement.style.scrollBehavior = 'auto';
+                var maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+                window.scrollTo(0, Math.min(targetY, maxY));
+                if (Math.abs((window.scrollY || 0) - targetY) <= 8 && attempts >= 3) {
+                  stopRestore();
+                  return;
+                }
+                if (attempts < 45) {
+                  window.setTimeout(applyPageScroll, 50);
+                } else {
+                  stopRestore();
+                }
+              };
+              if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', applyPageScroll, { once: true });
+              } else {
+                applyPageScroll();
+              }
+            }
+          }
+        }
+      })();
+    </script>
   </head>
   <body class="min-h-screen flex flex-col bg-charcoal text-bone antialiased">
     <TopProgressBar client:load />

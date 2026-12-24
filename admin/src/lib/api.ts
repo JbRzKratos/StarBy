@@ -7,9 +7,17 @@ export function getApiBase(): string {
     configured && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(configured),
   );
   if (typeof window !== 'undefined') {
-    const h = window.location.hostname;
+    const h = window.location.hostname.toLowerCase();
     const isLocalPage = h === 'localhost' || h === '127.0.0.1';
     if (!isLocalPage) {
+      if (
+        h === 'fregorostudios.com' ||
+        h.endsWith('.fregorostudios.com') ||
+        h.endsWith('.fregorostudios.pages.dev') ||
+        h === 'fregorostudios.pages.dev'
+      ) {
+        return '';
+      }
       return configured && !isLocalConfigured ? configured : '';
     }
     return configured || 'http://localhost:4000';

@@ -47,6 +47,7 @@ export function ShopClient({
             initialTotal={initialTotal}
             initialTotalPages={initialTotalPages}
             shopTabs={shopTabs}
+            isActiveVariant={false}
           />
         </div>
         <div className="block md:hidden">
@@ -57,6 +58,7 @@ export function ShopClient({
             initialTotal={initialTotal}
             initialTotalPages={initialTotalPages}
             shopTabs={shopTabs}
+            isActiveVariant={false}
           />
         </div>
       </>
@@ -71,6 +73,7 @@ export function ShopClient({
       initialTotal={initialTotal}
       initialTotalPages={initialTotalPages}
       shopTabs={shopTabs}
+      isActiveVariant={true}
     />
   ) : (
     <ShopMobile
@@ -80,6 +83,7 @@ export function ShopClient({
       initialTotal={initialTotal}
       initialTotalPages={initialTotalPages}
       shopTabs={shopTabs}
+      isActiveVariant={true}
     />
   );
 }

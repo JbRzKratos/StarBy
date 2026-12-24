@@ -112,33 +112,42 @@ export function createClient() {
           };
         }
       },
-      async signInWithOAuth() {
-        return {
-          data: null,
-          error: { message: 'Use email/password login in local backend mode.' },
-        };
+      async signInWithOAuth({
+        provider,
+        options,
+      }: {
+        provider?: string;
+        options?: { redirectTo?: string };
+      } = {}) {
+        if (provider && provider !== 'google') {
+          return {
+            data: null,
+            error: { message: `OAuth provider "${provider}" is not configured.` },
+          };
+        }
+        if (typeof window !== 'undefined') {
+          const next = options?.redirectTo || '';
+          const qs = next ? `?redirectTo=${encodeURIComponent(next)}` : '';
+          window.location.href = `${getRuntimeApiBase()}/api/auth/google${qs}`;
+        }
+        return { data: { provider: 'google' }, error: null };
       },
       async resetPasswordForEmail(email: string, _options?: { redirectTo?: string }) {
-        const res = await fetch(`${getRuntimeApiBase()}/api/auth/forgot-password`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email }),
-        }).catch(() => null);
-        if (!res || !res.ok) return { error: { message: 'Could not send reset email' } };
-        return { error: null };
+        try {
+          await api.forgotPassword(email);
+          return { error: null };
+        } catch (err) {
+          return { error: { message: err instanceof Error ? err.message : 'Could not send reset email' } };
+        }
       },
       async updateUser({ password }: { password?: string }) {
         if (!password) return { error: null };
-        const res = await fetch(`${getRuntimeApiBase()}/api/auth/reset-password`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(getAuthToken() ? { Authorization: `Bearer ${getAuthToken()}` } : {}),
-          },
-          body: JSON.stringify({ newPassword: password }),
-        }).catch(() => null);
-        if (!res || !res.ok) return { error: { message: 'Could not update password' } };
-        return { error: null };
+        try {
+          await api.resetPassword('', password);
+          return { error: null };
+        } catch (err) {
+          return { error: { message: err instanceof Error ? err.message : 'Could not update password' } };
+        }
       },
       async signOut() {
         await api.logout().catch(() => {});

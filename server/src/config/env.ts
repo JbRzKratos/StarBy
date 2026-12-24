@@ -59,6 +59,16 @@ export const appConfig = {
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean),
 
+  superAdminPhones: (readEnv('SUPERADMIN_PHONES') || '9940922440')
+    .split(',')
+    .map((p) => p.replace(/[^0-9]/g, '').slice(-10))
+    .filter((p) => p.length === 10),
+
+  google: {
+    clientId: readEnv('GOOGLE_CLIENT_ID', 'GOOGLE_OAUTH_CLIENT_ID'),
+    clientSecret: readEnv('GOOGLE_CLIENT_SECRET', 'GOOGLE_OAUTH_CLIENT_SECRET'),
+  },
+
   razorpay: {
     keyId: readEnv('RAZORPAY_KEY_ID', 'PUBLIC_RAZORPAY_KEY_ID', 'NEXT_PUBLIC_RAZORPAY_KEY_ID'),
     keySecret: readEnv('RAZORPAY_KEY_SECRET'),

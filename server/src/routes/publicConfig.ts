@@ -71,6 +71,7 @@ publicConfigRouter.get('/public', async (c) => {
     omniwareMode: omni.mode,
     razorpayKeyId: rzp.configured ? rzp.keyId : '',
     razorpayConfigured: rzp.configured,
+    googleAuthEnabled: Boolean(appConfig.google.clientId && appConfig.google.clientSecret),
     storeName,
     contactEmail,
   });

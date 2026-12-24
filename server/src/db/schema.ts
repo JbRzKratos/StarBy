@@ -18,6 +18,11 @@ export const users = pgTable('users', {
   phone: text('phone').default('').notNull(),
   role: text('role').default('CUSTOMER').notNull(),
   notes: text('notes').default('').notNull(),
+  visitCount: integer('visit_count').default(0).notNull(),
+  loginCount: integer('login_count').default(0).notNull(),
+  lastVisitedAt: timestamp('last_visited_at'),
+  lastLoginAt: timestamp('last_login_at'),
+  authProvider: text('auth_provider').default('email').notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 

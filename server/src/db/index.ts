@@ -98,6 +98,11 @@ export async function ensureDatabaseReady() {
     );
     ALTER TABLE users ADD COLUMN IF NOT EXISTS role TEXT DEFAULT 'CUSTOMER' NOT NULL;
     ALTER TABLE users ADD COLUMN IF NOT EXISTS notes TEXT DEFAULT '' NOT NULL;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS visit_count INTEGER DEFAULT 0 NOT NULL;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS login_count INTEGER DEFAULT 0 NOT NULL;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS last_visited_at TIMESTAMP;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMP;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_provider TEXT DEFAULT 'email' NOT NULL;
     UPDATE users SET role = 'ADMIN' WHERE LOWER(email) = 'gokul30sep@gmail.com' AND role <> 'ADMIN';
 
     CREATE TABLE IF NOT EXISTS sessions (

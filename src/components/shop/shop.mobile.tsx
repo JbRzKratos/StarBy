@@ -13,6 +13,7 @@ import { usePrice } from '@/lib/hooks/usePrice';
 import dynamic from 'next/dynamic';
 import { isProductComingSoon, isCategoryComingSoon } from '@/data/categories';
 import { getProductHref } from '@/components/product/product-card/product-card.shared';
+import { useCatalogScrollRestore, markFreshNavigationTarget } from '@/lib/shop/use-scroll-restore';
 import { ClothingDesignsGallery } from './clothing-designs-gallery';
 import { ClothingProductModalLoading } from './clothing-product-modal-loading';
 import { prefetchClothingProductModal } from './clothing-product-modal-prefetch';
@@ -187,6 +188,7 @@ export function ShopMobile({
   initialTotal,
   initialTotalPages,
   shopTabs = SHOP_CATEGORIES,
+  isActiveVariant = true,
 }: {
   category: string;
   products: Product[];
@@ -194,6 +196,7 @@ export function ShopMobile({
   initialTotal?: number;
   initialTotalPages?: number;
   shopTabs?: { id: string; label: string }[];
+  isActiveVariant?: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -209,6 +212,7 @@ export function ShopMobile({
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [visibleCount, setVisibleCount] = useState(12);
+  const [filtersHydrated, setFiltersHydrated] = useState(false);
   const [selectedClothingDesign, setSelectedClothingDesign] = useState<ClothingDesignEntry | null>(null);
   const [openingDesignId, setOpeningDesignId] = useState<string | null>(null);
   const openRequestRef = useRef(0);
@@ -261,6 +265,7 @@ export function ShopMobile({
     setSearchQuery(searchParams.get('q') || '');
     setMinPrice(searchParams.get('min') || '');
     setMaxPrice(searchParams.get('max') || '');
+    setFiltersHydrated(true);
   }, [searchParams]);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
@@ -269,6 +274,7 @@ export function ShopMobile({
     setQuickPreset('all');
     setPosterGenre('all');
     setPosterOrient('all');
+    markFreshNavigationTarget(`/products/${tabId}`);
     router.push(`/products/${tabId}`, { scroll: false });
   };
 
@@ -377,6 +383,25 @@ export function ShopMobile({
   if (maxPrice) {
     filteredProducts = filteredProducts.filter((p) => p.basePrice <= Number(maxPrice));
   }
+
+  useCatalogScrollRestore({
+    enabled:
+      isActiveVariant &&
+      activeTab !== 'tees' &&
+      activeTab !== 'hoodies' &&
+      !isCategoryComingSoon(activeTab),
+    ready: filtersHydrated && filteredProducts.length > 0,
+    stateKey: `${visibleCount}:${searchQuery}:${posterGenre}:${posterOrient}:${quickPreset}:${filterType}:${sortMethod}`,
+    getState: () => ({
+      search: typeof window !== 'undefined' ? window.location.search : '',
+      visibleCount,
+    }),
+    onRestoreState: (snap) => {
+      if (snap.visibleCount && snap.visibleCount > 12) {
+        setVisibleCount(snap.visibleCount);
+      }
+    },
+  });
 
   const displayProducts = filteredProducts.slice(0, visibleCount);
 
@@ -513,6 +538,7 @@ export function ShopMobile({
             initialDesigns={initialDesigns}
             initialTotal={initialTotal}
             initialTotalPages={initialTotalPages}
+            isActiveVariant={isActiveVariant}
           />
         ) : (
           <div className="flex flex-col">

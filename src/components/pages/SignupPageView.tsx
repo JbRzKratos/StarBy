@@ -1,10 +1,12 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import Image from 'next/image';
 import { getR2AssetUrl } from '@/lib/r2-public';
+import { isSuperAdminEmail } from '@/lib/auth-constants';
+import { GoogleAuthButton } from '@/components/auth/google-auth-button';
 
 export default function SignUpPage() {
   const [fullName, setFullName] = useState('');
@@ -12,6 +14,19 @@ export default function SignUpPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const errParam = new URLSearchParams(window.location.search).get('error');
+      if (errParam) setError(errParam);
+    }
+    const supabase = createClient();
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) {
+        window.location.href = isSuperAdminEmail(session.user.email) ? '/admin' : '/account';
+      }
+    });
+  }, []);
 
   const handleSignUp = async (e: FormEvent) => {
     e.preventDefault();
@@ -124,9 +139,29 @@ export default function SignUpPage() {
                   }
                 />
               </svg>
-              {error}
+              <div className="flex flex-col gap-1">
+                <span>{error}</span>
+                {/already exists/i.test(error) && (
+                  <Link
+                    href="/login"
+                    className="text-cobalt hover:underline font-bold uppercase tracking-wider text-[11px]"
+                  >
+                    Go to Sign In →
+                  </Link>
+                )}
+              </div>
             </div>
           )}
+
+          <div className="mb-7">
+            <GoogleAuthButton redirectTo="/account" />
+            <div className="relative flex items-center justify-center my-6">
+              <div className="w-full border-t border-smoke/20" />
+              <span className="px-3 bg-charcoal text-[10px] font-mono uppercase tracking-widest text-pearl shrink-0">
+                or register with email
+              </span>
+            </div>
+          </div>
 
           <form onSubmit={handleSignUp} className="flex flex-col gap-6">
             <div>

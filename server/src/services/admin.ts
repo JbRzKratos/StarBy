@@ -2,6 +2,7 @@ import { getPostgresSql } from '../db';
 import { getR2StorageUsage, isR2Configured } from './r2';
 import type { AuthActor } from '../middleware/auth';
 import { formatPaymentProvider } from './business-details';
+import { ensurePgAuthSchema } from './auth-store';
 
 export interface AdminApiResult {
   status: number;
@@ -627,25 +628,88 @@ export async function handlePostgresAdminApi(params: {
   }
 
   if (path === 'admin/customers' && method === 'GET') {
-    const [allUsers, orderAgg] = await Promise.all([
-      sql`SELECT id, email, "fullName", phone, role, notes, "createdAt" FROM public."User" ORDER BY "createdAt" DESC`,
-      sql`SELECT "userId", count(*)::int as orders_count, coalesce(sum(total), 0)::float as total_spent FROM public."Order" GROUP BY "userId"`,
+    await ensurePgAuthSchema().catch(() => false);
+    const [allUsers, allOrders, allItems] = await Promise.all([
+      sql`
+        SELECT id, email, "fullName", phone, role, notes,
+               COALESCE("visitCount", 0)::int AS "visitCount",
+               COALESCE("loginCount", 0)::int AS "loginCount",
+               "lastVisitedAt", "lastLoginAt",
+               COALESCE("authProvider", 'email') AS "authProvider",
+               "createdAt"
+        FROM public."User"
+        ORDER BY "createdAt" DESC
+      `,
+      sql`
+        SELECT id, "userId", "shippingAddress", total, "paymentStatus", status, "createdAt"
+        FROM public."Order"
+        ORDER BY "createdAt" DESC
+      `,
+      sql`
+        SELECT "orderId", "productNameSnapshot", quantity
+        FROM public."OrderItem"
+      `,
     ]);
-    const aggMap = new Map(orderAgg.map((r) => [String(r.userId), r]));
+
+    const itemsByOrder = new Map<string, Array<{ name: string; quantity: number }>>();
+    for (const it of allItems) {
+      const oid = String(it.orderId);
+      const list = itemsByOrder.get(oid) || [];
+      list.push({
+        name: String(it.productNameSnapshot || 'Item'),
+        quantity: Number(it.quantity || 1),
+      });
+      itemsByOrder.set(oid, list);
+    }
+
     return {
       status: 200,
       body: {
         customers: allUsers.map((u) => {
-          const agg = aggMap.get(String(u.id));
+          const uid = String(u.id);
+          const uEmail = String(u.email || '').trim().toLowerCase();
+          const uOrders = allOrders.filter((o) => {
+            if (String(o.userId || '') === uid) return true;
+            if (!uEmail) return false;
+            const addr = parseJsonRecord(o.shippingAddress);
+            return String(addr.email || '').trim().toLowerCase() === uEmail;
+          });
+          const totalSpent = uOrders
+            .filter((o) => ['paid', 'completed'].includes(String(o.paymentStatus || '').toLowerCase()))
+            .reduce((s, o) => s + Number(o.total || 0), 0);
+
+          const itemQtyMap = new Map<string, number>();
+          for (const ord of uOrders) {
+            for (const it of itemsByOrder.get(String(ord.id)) || []) {
+              itemQtyMap.set(it.name, (itemQtyMap.get(it.name) || 0) + it.quantity);
+            }
+          }
+          const orderedItems = Array.from(itemQtyMap.entries()).map(([name, quantity]) => ({
+            name,
+            quantity,
+          }));
+
+          const displayName =
+            String(u.fullName || '').trim() || String(u.email || '').split('@')[0] || '—';
+          const isGuest = uid.startsWith('guest_');
           return {
-            id: String(u.id),
+            id: uid,
+            name: displayName,
+            fullName: displayName,
             email: String(u.email || ''),
-            fullName: String(u.fullName || ''),
             phone: String(u.phone || ''),
             role: String(u.role || 'CUSTOMER'),
+            authProvider: isGuest ? 'guest' : String(u.authProvider || 'email'),
             notes: String(u.notes || ''),
-            ordersCount: Number(agg?.orders_count || 0),
-            totalSpent: Number(agg?.total_spent || 0),
+            orderCount: uOrders.length,
+            ordersCount: uOrders.length,
+            totalSpent,
+            orderedItems,
+            lastOrderAt: uOrders[0]?.createdAt ? toIso(uOrders[0].createdAt) : null,
+            visitCount: Number(u.visitCount || 0),
+            loginCount: Number(u.loginCount || 0),
+            lastVisitedAt: u.lastVisitedAt ? toIso(u.lastVisitedAt) : null,
+            lastLoginAt: u.lastLoginAt ? toIso(u.lastLoginAt) : null,
             createdAt: toIso(u.createdAt),
           };
         }),
@@ -655,13 +719,96 @@ export async function handlePostgresAdminApi(params: {
 
   const customerMatch = path.match(/^admin\/customers\/([^/]+)$/);
   if (customerMatch && method === 'GET') {
+    await ensurePgAuthSchema().catch(() => false);
     const id = decodeURIComponent(customerMatch[1]);
-    const [userRows, userOrders] = await Promise.all([
-      sql`SELECT id, email, "fullName", phone, role, notes, "createdAt" FROM public."User" WHERE id = ${id} LIMIT 1`,
-      sql`SELECT * FROM public."Order" WHERE "userId" = ${id} ORDER BY "createdAt" DESC`,
-    ]);
+    const userRows = await sql`
+      SELECT id, email, "fullName", phone, role, notes,
+             COALESCE("visitCount", 0)::int AS "visitCount",
+             COALESCE("loginCount", 0)::int AS "loginCount",
+             "lastVisitedAt", "lastLoginAt",
+             COALESCE("authProvider", 'email') AS "authProvider",
+             "createdAt"
+      FROM public."User"
+      WHERE id = ${id}
+      LIMIT 1
+    `;
     if (!userRows[0]) return { status: 404, body: { error: 'Customer not found' } };
-    return { status: 200, body: { customer: { ...userRows[0], orders: userOrders } } };
+    const u = userRows[0];
+    const uEmail = String(u.email || '').trim().toLowerCase();
+    const recentOrders = await sql`
+      SELECT id, "publicOrderId", "userId", "shippingAddress",
+             subtotal, discount, "shippingFee", total, status, "paymentStatus", "paymentProvider", "createdAt"
+      FROM public."Order"
+      ORDER BY "createdAt" DESC
+      LIMIT 1000
+    `;
+    const userOrders = recentOrders.filter((o) => {
+      if (String(o.userId || '') === id) return true;
+      if (!uEmail) return false;
+      const addr = parseJsonRecord(o.shippingAddress);
+      return String(addr.email || '').trim().toLowerCase() === uEmail;
+    });
+    const orderIds = userOrders.map((o) => String(o.id));
+    const orderItemsRows =
+      orderIds.length > 0
+        ? await sql`
+            SELECT id, "orderId", "productId", "productNameSnapshot", size, quantity, "unitPrice", "totalPrice", price
+            FROM public."OrderItem"
+            WHERE "orderId" = ANY(${orderIds})
+            ORDER BY id ASC
+          `
+        : [];
+    const itemsByOrder = new Map<string, Array<Record<string, any>>>();
+    for (const it of orderItemsRows) {
+      const oid = String(it.orderId);
+      const list = itemsByOrder.get(oid) || [];
+      const qty = Number(it.quantity || 1);
+      const unitP = Number(it.unitPrice ?? it.price ?? 0);
+      list.push({
+        id: String(it.id),
+        productId: String(it.productId || ''),
+        name: String(it.productNameSnapshot || 'Item'),
+        size: String(it.size || ''),
+        quantity: qty,
+        unitPrice: unitP,
+        totalPrice: Number(it.totalPrice ?? unitP * qty),
+      });
+      itemsByOrder.set(oid, list);
+    }
+
+    const totalSpent = userOrders
+      .filter((o) => ['paid', 'completed'].includes(String(o.paymentStatus || '').toLowerCase()))
+      .reduce((s, o) => s + Number(o.total || 0), 0);
+
+    return {
+      status: 200,
+      body: {
+        customer: {
+          id: String(u.id),
+          fullName: String(u.fullName || '').trim() || String(u.email || '').split('@')[0] || '—',
+          email: String(u.email || ''),
+          phone: String(u.phone || ''),
+          role: String(u.role || 'CUSTOMER'),
+          authProvider: String(u.id).startsWith('guest_') ? 'guest' : String(u.authProvider || 'email'),
+          notes: String(u.notes || ''),
+          visitCount: Number(u.visitCount || 0),
+          loginCount: Number(u.loginCount || 0),
+          lastVisitedAt: u.lastVisitedAt ? toIso(u.lastVisitedAt) : null,
+          lastLoginAt: u.lastLoginAt ? toIso(u.lastLoginAt) : null,
+          totalSpent,
+          createdAt: toIso(u.createdAt),
+          orders: userOrders.map((o) => ({
+            id: String(o.id),
+            publicOrderId: String(o.publicOrderId || `#${o.id}`),
+            status: String(o.status || 'pending'),
+            paymentStatus: String(o.paymentStatus || 'pending'),
+            total: Number(o.total || 0),
+            createdAt: toIso(o.createdAt),
+            items: itemsByOrder.get(String(o.id)) || [],
+          })),
+        },
+      },
+    };
   }
 
   const customerNotesMatch = path.match(/^admin\/customers\/([^/]+)\/notes$/);

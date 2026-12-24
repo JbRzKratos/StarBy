@@ -9,9 +9,22 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
     <p id="confirm-status" class="text-sm font-mono text-[#8C8C96]">Please wait a moment.</p>
   </div>
   <script>
-    import { getRuntimeApiBase } from '@/lib/api';
+    import { getRuntimeApiBase, setAuthToken } from '@/lib/api';
     (async () => {
       const sp = new URLSearchParams(window.location.search);
+      const hashStr = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
+      const hp = new URLSearchParams(hashStr);
+      const oauthToken = hp.get('oauth_token') || '';
+      const hashNext = hp.get('next') || '';
+
+      if (oauthToken) {
+        setAuthToken(oauthToken);
+        const targetNext =
+          hashNext && hashNext.startsWith('/') && !hashNext.startsWith('//') ? hashNext : '/account';
+        window.location.replace(new URL(targetNext, window.location.origin).toString());
+        return;
+      }
+
       const type = sp.get('type') || '';
       const token = sp.get('token') || sp.get('token_hash') || '';
       const email = sp.get('email') || '';

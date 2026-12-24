@@ -18,9 +18,23 @@ export function edgeJson(data: unknown, status = 200): Response {
     headers: {
       'Content-Type': 'application/json',
       'Cache-Control': 'no-store',
+      'Access-Control-Allow-Origin': '*',
     },
   });
 }
+
+const HOP_BY_HOP_REQUEST_HEADERS = [
+  'host',
+  'connection',
+  'content-length',
+  'cf-connecting-ip',
+  'cf-ipcountry',
+  'cf-ray',
+  'cf-visitor',
+  'x-forwarded-host',
+  'x-forwarded-proto',
+  'x-real-ip',
+];
 
 export async function proxyApiToBackend(context: EdgePagesContext): Promise<Response | null> {
   const rawBackend =
@@ -33,7 +47,10 @@ export async function proxyApiToBackend(context: EdgePagesContext): Promise<Resp
 
   try {
     const headers = new Headers(context.request.headers);
-    headers.delete('host');
+    for (const h of HOP_BY_HOP_REQUEST_HEADERS) {
+      headers.delete(h);
+    }
+    headers.set('x-forwarded-origin', incomingUrl.origin);
 
     const init: RequestInit = {
       method: context.request.method,
@@ -41,7 +58,10 @@ export async function proxyApiToBackend(context: EdgePagesContext): Promise<Resp
       redirect: 'manual',
     };
     if (context.request.method !== 'GET' && context.request.method !== 'HEAD') {
-      init.body = context.request.body;
+      const contentType = (context.request.headers.get('content-type') || '').toLowerCase();
+      init.body = contentType.includes('multipart/form-data')
+        ? context.request.body
+        : await context.request.arrayBuffer();
     }
 
     return await fetch(targetUrl.toString(), init);

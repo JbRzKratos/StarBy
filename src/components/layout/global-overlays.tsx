@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useCartStore } from '@/lib/stores/cart-store';
 import { useWishlistStore } from '@/lib/stores/wishlist-store';
 import { useSearchStore } from '@/lib/stores/search-store';
+import { getAuthToken, getRuntimeApiBase } from '@/lib/api';
 
 const CartDrawer = dynamic(
   () => import('@/components/layout/cart-drawer').then((module) => module.CartDrawer),
@@ -68,10 +69,31 @@ export function GlobalOverlays() {
     window.addEventListener('fregoro:open-cart', onOpenCart);
     window.addEventListener('fregoro:open-wishlist', onOpenWishlist);
     window.addEventListener('fregoro:open-search', onOpenSearch);
+
+    const trackSignedInVisit = () => {
+      const token = getAuthToken();
+      if (!token) return;
+      const marker = token.slice(0, 24);
+      try {
+        if (sessionStorage.getItem('fregoro_visit_tracked') === marker) return;
+        sessionStorage.setItem('fregoro_visit_tracked', marker);
+      } catch {
+        // ignore storage errors
+      }
+      void fetch(`${getRuntimeApiBase()}/api/auth/visit`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => {});
+    };
+
+    trackSignedInVisit();
+    window.addEventListener('fregoro:auth-updated', trackSignedInVisit);
+
     return () => {
       window.removeEventListener('fregoro:open-cart', onOpenCart);
       window.removeEventListener('fregoro:open-wishlist', onOpenWishlist);
       window.removeEventListener('fregoro:open-search', onOpenSearch);
+      window.removeEventListener('fregoro:auth-updated', trackSignedInVisit);
     };
   }, []);
 

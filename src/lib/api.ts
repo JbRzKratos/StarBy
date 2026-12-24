@@ -30,10 +30,21 @@ const R2_DIRECT_PREFIXES = [
   '/images/fregoro-',
 ];
 
+function isHostedFrontendOrigin(hostname: string): boolean {
+  const h = hostname.toLowerCase();
+  return (
+    h === 'fregorostudios.com' ||
+    h.endsWith('.fregorostudios.com') ||
+    h.endsWith('.fregorostudios.pages.dev') ||
+    h === 'fregorostudios.pages.dev'
+  );
+}
+
 /**
- * Returns the runtime API origin: uses PUBLIC_API_URL when configured,
- * keeps localhost:4000 during local development, and falls back to same-origin
- * on deployed static origins so Pages Functions can answer /api/* without hitting localhost.
+ * Returns the runtime API origin: uses same-origin on deployed Cloudflare Pages
+ * storefronts so `/api/*` routes through Cloudflare's edge proxy (preventing
+ * cross-origin / ISP blocks on `*.up.railway.app`), keeps `localhost:4000`
+ * during local development, and uses `PUBLIC_API_URL` elsewhere.
  */
 export function getRuntimeApiBase(): string {
   const configured = readBuildPublicApiUrl();
@@ -41,6 +52,7 @@ export function getRuntimeApiBase(): string {
     const h = window.location.hostname;
     const isLocalPage = h === 'localhost' || h === '127.0.0.1';
     if (!isLocalPage) {
+      if (isHostedFrontendOrigin(h)) return '';
       if (configured && !isLocalhostUrl(configured)) return configured;
       return '';
     }
@@ -194,17 +206,36 @@ export interface AuthUser {
 async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const sessionId = getCartSessionId();
   const token = getAuthToken();
-  const res = await fetch(`${getRuntimeApiBase()}${path}`, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      'x-cart-session': sessionId,
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(init.headers || {}),
-    },
-  });
+  const headers: HeadersInit = {
+    'Content-Type': 'application/json',
+    'x-cart-session': sessionId,
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(init.headers || {}),
+  };
 
-  const data = await res.json();
+  const base = getRuntimeApiBase();
+  let res: Response;
+  try {
+    res = await fetch(`${base}${path}`, { ...init, headers });
+  } catch (err) {
+    if (base && typeof window !== 'undefined') {
+      try {
+        res = await fetch(path, { ...init, headers });
+      } catch {
+        throw new Error(
+          'Unable to reach the Fregoro server right now. Please check your internet connection and try again.',
+        );
+      }
+    } else {
+      throw new Error(
+        err instanceof Error && !/failed to fetch/i.test(err.message)
+          ? err.message
+          : 'Unable to reach the Fregoro server right now. Please check your internet connection and try again.',
+      );
+    }
+  }
+
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(data?.error || data?.message || `Request failed (${res.status})`);
   }
@@ -391,7 +422,7 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  deleteAddress: (id: number) =>
+  deleteAddress: (id: number | string) =>
     apiFetch<{ ok: boolean }>(`/api/account/addresses/${id}`, { method: 'DELETE' }),
 
   getSavedDesigns: () => apiFetch<{ ok: boolean; designs: any[] }>('/api/account/designs'),

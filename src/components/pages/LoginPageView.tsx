@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import Image from 'next/image';
 import { isSuperAdminEmail } from '@/lib/auth-constants';
+import { GoogleAuthButton } from '@/components/auth/google-auth-button';
 
 // Friendly Supabase Auth Error Mapper
 function getFriendlyError(msg: string): string {
@@ -56,6 +57,7 @@ function LoginContent() {
   const rawRedirectTo = searchParams.get('redirectTo');
   const isVerifiedParam = searchParams.get('verified') === 'true';
   const emailParam = searchParams.get('email') || '';
+  const oauthErrorParam = searchParams.get('error') || '';
 
   // Form State
   const [email, setEmail] = useState(emailParam);
@@ -64,7 +66,7 @@ function LoginContent() {
   const [rememberMe, setRememberMe] = useState(true);
   const [emailError, setEmailError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
-  const [authError, setAuthError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(oauthErrorParam || null);
   const [loading, setLoading] = useState(false);
   const [showcaseIndex, setShowcaseIndex] = useState(0);
 
@@ -229,6 +231,17 @@ function LoginContent() {
                 <span className="text-[11px] leading-snug">{authError}</span>
               </div>
             )}
+
+            {/* Google OAuth Sign In */}
+            <div className="mb-5">
+              <GoogleAuthButton redirectTo={rawRedirectTo || undefined} />
+              <div className="relative flex items-center justify-center my-4">
+                <div className="w-full border-t border-white/10" />
+                <span className="px-3 bg-[#121215] text-[10px] font-mono uppercase tracking-widest text-[#94A3B8] shrink-0">
+                  or with email
+                </span>
+              </div>
+            </div>
 
             {/* The Form */}
             <form onSubmit={handleLogin} className="flex flex-col gap-4" noValidate>

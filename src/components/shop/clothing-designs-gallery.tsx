@@ -19,6 +19,7 @@ import Link from 'next/link';
 import { PlainApparelCard } from './plain-apparel-card';
 import { plainApparelProducts } from '@/data/plain-apparel-products';
 import { getRuntimeApiBase } from '@/lib/api';
+import { useCatalogScrollRestore } from '@/lib/shop/use-scroll-restore';
 
 import type { Product } from '@/data/products';
 
@@ -30,6 +31,7 @@ interface ClothingDesignsGalleryProps {
   initialDesigns?: CatalogDesignEntry[];
   initialTotal?: number;
   initialTotalPages?: number;
+  isActiveVariant?: boolean;
 }
 
 export function ClothingDesignsGallery({
@@ -39,6 +41,7 @@ export function ClothingDesignsGallery({
   initialDesigns,
   initialTotal,
   initialTotalPages,
+  isActiveVariant = true,
 }: ClothingDesignsGalleryProps) {
   const [designs, setDesigns] = useState<ClothingDesignEntry[]>(
     (initialDesigns as ClothingDesignEntry[] | undefined) || []
@@ -48,8 +51,12 @@ export function ClothingDesignsGallery({
   const [totalPages, setTotalPages] = useState(initialTotalPages ?? 1);
   const [totalCount, setTotalCount] = useState(initialTotal ?? 0);
   const [isLoading, setIsLoading] = useState(!initialDesigns || initialDesigns.length === 0);
+  const [restoreReady, setRestoreReady] = useState(true);
   const [selectedDesign, setSelectedDesign] = useState<ClothingDesignEntry | null>(null);
   const [openingDesignId, setOpeningDesignId] = useState<string | null>(null);
+  const suppressNextAutoFetchRef = React.useRef(false);
+  const isRestoringGalleryRef = React.useRef(false);
+  const lastRestoredQueryRef = React.useRef<string | null>(null);
 
   // Warm the modal chunk during idle time so the first tap on a phone does not
   // have to wait for a JavaScript download. It is a small chunk and is shared
@@ -188,8 +195,104 @@ export function ClothingDesignsGallery({
     };
   }, []);
 
+  const restoreGalleryUpToPage = useCallback(
+    async (targetPage: number, targetTheme: string) => {
+      if (targetTheme === 'plain') {
+        setIsLoading(false);
+        setRestoreReady(true);
+        return;
+      }
+
+      const safePage = Math.max(1, targetPage);
+      const restoreLimit = Math.min(240, safePage * 24);
+      const garmentFilter = category === 'hoodies' ? 'hoodie' : '';
+      const qParam =
+        searchQuery ||
+        (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('q') || '' : '');
+
+      isRestoringGalleryRef.current = true;
+      lastRestoredQueryRef.current = qParam;
+
+      const applyStaticPages = async () => {
+        try {
+          const { getStaticCatalogPage } = await import('@/lib/clothing-designs/catalog-page');
+          const collected: ClothingDesignEntry[] = [];
+          let lastTotal = 0;
+          let lastTotalPages = 1;
+          for (let p = 1; p <= safePage; p += 1) {
+            const staticData = getStaticCatalogPage({
+              page: p,
+              limit: 24,
+              garment: garmentFilter || null,
+              q: qParam || null,
+              theme: targetTheme && targetTheme !== 'all' ? targetTheme : null,
+            });
+            collected.push(...(staticData.designs as unknown as ClothingDesignEntry[]));
+            lastTotal = staticData.total;
+            lastTotalPages = staticData.totalPages;
+            if (p >= staticData.totalPages) break;
+          }
+          setDesigns(collected);
+          setTotalCount(lastTotal);
+          setTotalPages(lastTotalPages);
+          setPage(Math.min(safePage, lastTotalPages));
+        } catch {
+          // Ignore fallback error
+        }
+      };
+
+      setIsLoading(true);
+      try {
+        const params = new URLSearchParams({
+          page: '1',
+          limit: String(restoreLimit),
+        });
+        if (garmentFilter) params.set('garment', garmentFilter);
+        if (qParam) params.set('q', qParam);
+        if (targetTheme && targetTheme !== 'all') params.set('theme', targetTheme);
+
+        const res = await fetch(`${getRuntimeApiBase()}/api/clothing-designs?${params.toString()}`, {
+          cache: 'no-store',
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success && Array.isArray(data.designs)) {
+            const total = Number(data.total ?? data.designs.length);
+            const realTotalPages = Math.max(1, Math.ceil(total / 24));
+            setDesigns(data.designs);
+            setTotalCount(total);
+            setTotalPages(realTotalPages);
+            setPage(Math.min(safePage, realTotalPages));
+            return;
+          }
+        }
+        await applyStaticPages();
+      } catch {
+        await applyStaticPages();
+      } finally {
+        isRestoringGalleryRef.current = false;
+        setIsLoading(false);
+        setRestoreReady(true);
+      }
+    },
+    [category, searchQuery],
+  );
+
   // Initial and category/search change load
   useEffect(() => {
+    if (isRestoringGalleryRef.current) {
+      return;
+    }
+    if (suppressNextAutoFetchRef.current) {
+      suppressNextAutoFetchRef.current = false;
+      skipInitialFetchRef.current = false;
+      return;
+    }
+    if (lastRestoredQueryRef.current !== null && searchQuery === lastRestoredQueryRef.current) {
+      lastRestoredQueryRef.current = null;
+      return;
+    }
+    lastRestoredQueryRef.current = null;
     // The first page is already rendered on the server for the default view.
     if (skipInitialFetchRef.current) {
       skipInitialFetchRef.current = false;
@@ -197,6 +300,29 @@ export function ClothingDesignsGallery({
     }
     fetchDesigns(1, true);
   }, [fetchDesigns]);
+
+  useCatalogScrollRestore({
+    enabled: isActiveVariant,
+    ready: restoreReady && !isLoading && (activeTheme === 'plain' || designs.length > 0),
+    stateKey: `${activeTheme}:${page}:${designs.length}:${searchQuery}`,
+    getState: () => ({
+      search: typeof window !== 'undefined' ? window.location.search : '',
+      activeTheme,
+      page,
+    }),
+    onRestoreState: (snap) => {
+      const targetTheme = snap.activeTheme || 'all';
+      const targetPage = snap.page || 1;
+      if (targetTheme !== 'all' || targetPage > 1) {
+        suppressNextAutoFetchRef.current = true;
+        setRestoreReady(false);
+        if (targetTheme !== activeTheme) {
+          setActiveTheme(targetTheme);
+        }
+        void restoreGalleryUpToPage(targetPage, targetTheme);
+      }
+    },
+  });
 
   const handleSelectTheme = (themeId: string) => {
     if (themeId === activeTheme) return;

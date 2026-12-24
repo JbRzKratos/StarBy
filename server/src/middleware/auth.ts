@@ -78,6 +78,52 @@ export function verifySignedAuthToken(token: string): SignedTokenPayload | null 
   }
 }
 
+export interface OAuthStatePayload {
+  redirectTo: string;
+  callbackOrigin: string;
+  nonce: string;
+  exp: number;
+}
+
+export function signOAuthState(payload: Omit<OAuthStatePayload, 'exp' | 'nonce'>): string {
+  const body: OAuthStatePayload = {
+    ...payload,
+    nonce: crypto.randomUUID().slice(0, 12),
+    exp: Date.now() + 10 * 60 * 1000,
+  };
+  const encoded = Buffer.from(JSON.stringify(body), 'utf8').toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', getTokenSecret())
+    .update(`oauth:${encoded}`)
+    .digest('base64url');
+  return `${encoded}.${sig}`;
+}
+
+export function verifyOAuthState(state: string): OAuthStatePayload | null {
+  if (!state) return null;
+  const dotIdx = state.indexOf('.');
+  if (dotIdx <= 0) return null;
+  const encoded = state.slice(0, dotIdx);
+  const sig = state.slice(dotIdx + 1);
+  if (!encoded || !sig) return null;
+
+  const expectedSig = crypto
+    .createHmac('sha256', getTokenSecret())
+    .update(`oauth:${encoded}`)
+    .digest('base64url');
+  const a = Buffer.from(sig, 'utf8');
+  const b = Buffer.from(expectedSig, 'utf8');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+
+  try {
+    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as OAuthStatePayload;
+    if (typeof parsed.exp !== 'number' || parsed.exp < Date.now()) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 export interface AuthActor {
   id: number;
   supabaseId?: string | null;
