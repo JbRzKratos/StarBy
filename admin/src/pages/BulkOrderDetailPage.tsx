@@ -110,9 +110,16 @@ export function BulkOrderDetailPage() {
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div>
-            <h1 className="text-xl font-bold text-white font-display">{reqData.requestNumber}</h1>
+            <h1 className="text-xl font-bold text-white font-display">
+              {reqData.requestNumber}
+              {reqData.isUrgent && (
+                <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-mono uppercase bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                  Urgent
+                </span>
+              )}
+            </h1>
             <p className="text-xs font-mono text-[#8C8C96]">
-              {reqData.contactName} · {reqData.companyName || reqData.orderType} · {reqData.email}
+              {reqData.contactName} · {reqData.companyName || reqData.orderType} · {reqData.email} · {reqData.phone}
             </p>
           </div>
         </div>
@@ -125,21 +132,111 @@ export function BulkOrderDetailPage() {
         <div className="lg:col-span-2 space-y-6">
           {/* Apparel Items */}
           <div className="bg-[#1A1A1E] border border-white/10 rounded-xl p-5 space-y-3">
-            <h2 className="text-sm font-mono font-bold uppercase text-white">Apparel Breakdown</h2>
+            <h2 className="text-sm font-mono font-bold uppercase text-white">
+              Apparel Breakdown ({reqData.totalQuantity || 0} total pcs)
+            </h2>
             {Array.isArray(reqData.items) && reqData.items.length > 0 ? (
-              reqData.items.map((it: any, idx: number) => (
-                <div key={idx} className="p-3 rounded-lg bg-black/25 border border-white/10 text-xs font-mono space-y-1">
-                  <p className="text-white font-bold">{it.apparelType || 'Apparel Item'}</p>
-                  <p className="text-[#8C8C96]">
-                    Qty: {it.totalQuantity || it.quantity || 0} · Method: {it.printingMethod || 'DTF'} · Fabric:{' '}
-                    {it.fabric || 'Standard'}
-                  </p>
-                </div>
-              ))
+              reqData.items.map((it: any, idx: number) => {
+                const matrix = Array.isArray(it.sizeColorMatrix) ? it.sizeColorMatrix : Array.isArray(it.colorRows) ? it.colorRows : [];
+                return (
+                  <div key={idx} className="p-3 rounded-lg bg-black/25 border border-white/10 text-xs font-mono space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-white font-bold">{it.apparelType || 'Apparel Item'}</p>
+                      <span className="text-[#3B5EFF] font-semibold">
+                        {it.totalQuantity || it.quantity || 0} pcs
+                      </span>
+                    </div>
+                    <p className="text-[#8C8C96]">
+                      Method: {it.printingMethod || 'DTF'} · Fabric: {it.fabric || 'Standard'}
+                      {it.gsm ? ` (${it.gsm})` : ''}
+                    </p>
+                    {Array.isArray(it.printingPlacements) && it.printingPlacements.length > 0 && (
+                      <p className="text-[#8C8C96]">
+                        Placements: {it.printingPlacements.join(', ')}
+                      </p>
+                    )}
+                    {matrix.length > 0 && (
+                      <div className="space-y-1 pt-1 border-t border-white/5">
+                        {matrix.map((row: any, rIdx: number) => {
+                          const sizesEntries = Object.entries(row?.sizes || {}).filter(([, q]) => Number(q) > 0);
+                          if (sizesEntries.length === 0) return null;
+                          return (
+                            <div key={rIdx} className="text-[11px] text-slate-300 flex flex-wrap gap-2">
+                              <span className="font-semibold text-white">{row.colorName || row.color || 'Color'}:</span>
+                              {sizesEntries.map(([sz, qty]) => (
+                                <span key={sz} className="px-1.5 py-0.5 rounded bg-white/5 border border-white/10">
+                                  {sz}: {String(qty)}
+                                </span>
+                              ))}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                    {it.designNotes && <p className="text-slate-300">Notes: {it.designNotes}</p>}
+                  </div>
+                );
+              })
             ) : (
               <p className="text-xs font-mono text-[#8C8C96]">No itemized specs attached.</p>
             )}
           </div>
+
+          {/* Uploaded Artworks & Specs */}
+          {(Array.isArray(reqData.artworks) && reqData.artworks.length > 0) || reqData.customerNotes || reqData.shippingAddress ? (
+            <div className="bg-[#1A1A1E] border border-white/10 rounded-xl p-5 space-y-4 text-xs font-mono">
+              <h2 className="text-sm font-bold uppercase text-white">Requirements & Artworks</h2>
+              {reqData.customerNotes && (
+                <div className="p-3 rounded-lg bg-black/25 border border-white/10">
+                  <p className="text-[#8C8C96] uppercase text-[10px] mb-1">Customer Notes</p>
+                  <p className="text-slate-200 whitespace-pre-wrap">{reqData.customerNotes}</p>
+                </div>
+              )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[#8C8C96]">
+                <div>Delivery Target: <span className="text-white">{reqData.requiredDeliveryDate ? new Date(reqData.requiredDeliveryDate).toLocaleDateString('en-IN') : 'Flexible'}</span></div>
+                <div>Packaging: <span className="text-white">{reqData.packagingPreference || 'Standard'}</span></div>
+                <div>Custom Labels: <span className="text-white">{reqData.customLabelOption || 'None'}</span></div>
+                <div>Contact via: <span className="text-white uppercase">{reqData.contactPreference || 'whatsapp'}</span></div>
+              </div>
+              {reqData.shippingAddress && (
+                <div className="p-3 rounded-lg bg-black/25 border border-white/10 text-slate-300">
+                  <p className="text-[#8C8C96] uppercase text-[10px] mb-1">Delivery Address</p>
+                  <p>
+                    {[
+                      reqData.shippingAddress.street,
+                      reqData.shippingAddress.city,
+                      reqData.shippingAddress.state,
+                      reqData.shippingAddress.zip,
+                    ]
+                      .filter(Boolean)
+                      .join(', ')}
+                  </p>
+                </div>
+              )}
+              {Array.isArray(reqData.artworks) && reqData.artworks.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-[#8C8C96] uppercase text-[10px]">Uploaded Artworks ({reqData.artworks.length})</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {reqData.artworks.map((art: any) => (
+                      <a
+                        key={art.id}
+                        href={art.fileUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="p-2.5 rounded-lg bg-black/25 border border-white/10 hover:border-[#3B5EFF] transition-colors flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-white font-semibold truncate">{art.fileName}</p>
+                          <p className="text-[10px] text-[#8C8C96] uppercase">{art.placement} {art.printSize ? `· ${art.printSize}` : ''}</p>
+                        </div>
+                        <span className="text-[#3B5EFF] shrink-0">Open ↗</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : null}
 
           {/* Quote Builder */}
           <form onSubmit={handleCreateQuote} className="bg-[#1A1A1E] border border-white/10 rounded-xl p-5 space-y-4">

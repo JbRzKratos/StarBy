@@ -3,6 +3,11 @@ import { getR2StorageUsage, isR2Configured } from './r2';
 import type { AuthActor } from '../middleware/auth';
 import { formatPaymentProvider } from './business-details';
 import { ensurePgAuthSchema } from './auth-store';
+import {
+  findPgBulkOrderByIdentifier,
+  listPgBulkOrdersForAdmin,
+  updatePgBulkOrderStatusOrNotes,
+} from './bulk-orders-store';
 
 export interface AdminApiResult {
   status: number;
@@ -820,33 +825,28 @@ export async function handlePostgresAdminApi(params: {
   }
 
   if (path === 'admin/bulk-orders' && method === 'GET') {
-    const orders = await sql`SELECT * FROM public."BulkOrderRequest" ORDER BY "createdAt" DESC`;
+    const orders = (await listPgBulkOrdersForAdmin()) || [];
     return { status: 200, body: { orders } };
   }
 
   const bulkMatch = path.match(/^admin\/bulk-orders\/([^/]+)$/);
   if (bulkMatch && method === 'GET') {
     const id = decodeURIComponent(bulkMatch[1]);
-    const rows = await sql`SELECT * FROM public."BulkOrderRequest" WHERE id = ${id} LIMIT 1`;
-    if (!rows[0]) return { status: 404, body: { error: 'Bulk order not found' } };
-    const [items, quotes, messages] = await Promise.all([
-      sql`SELECT * FROM public."BulkOrderItem" WHERE "bulkOrderRequestId" = ${id}`,
-      sql`SELECT * FROM public."BulkOrderQuote" WHERE "bulkOrderRequestId" = ${id} ORDER BY "createdAt" DESC`,
-      sql`SELECT * FROM public."BulkOrderMessage" WHERE "bulkOrderRequestId" = ${id} ORDER BY "createdAt" ASC`,
-    ]);
-    return { status: 200, body: { request: { ...rows[0], items, quotes, messages } } };
+    const request = await findPgBulkOrderByIdentifier(id);
+    if (!request) return { status: 404, body: { error: 'Bulk order not found' } };
+    return { status: 200, body: { request } };
   }
 
   if (bulkMatch && method === 'PATCH') {
     const id = decodeURIComponent(bulkMatch[1]);
     const b = await readJson();
-    await sql`
-      UPDATE public."BulkOrderRequest"
-      SET status = COALESCE(${b?.status !== undefined ? String(b.status) : null}, status),
-          "adminNotes" = COALESCE(${b?.adminNotes !== undefined ? String(b.adminNotes) : null}, "adminNotes"),
-          "updatedAt" = NOW()
-      WHERE id = ${id}
-    `;
+    const updated = await updatePgBulkOrderStatusOrNotes(
+      id,
+      b?.status !== undefined ? String(b.status) : undefined,
+      b?.adminNotes !== undefined ? String(b.adminNotes) : undefined,
+      actor?.fullName || actor?.email || 'Admin',
+    );
+    if (!updated) return { status: 404, body: { error: 'Bulk order not found' } };
     return { status: 200, body: { ok: true } };
   }
 

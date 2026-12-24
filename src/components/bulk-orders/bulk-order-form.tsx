@@ -601,7 +601,7 @@ export function BulkOrderForm({ initialOrderType }: BulkOrderFormProps) {
             </a>
 
             <Link
-              href={`/bulk-orders/request/${submittedRequest.requestNumber}`}
+              href={`/bulk-orders/request?id=${encodeURIComponent(submittedRequest.requestNumber)}`}
               className="flex-1 py-3.5 px-6 rounded-xl bg-[#3B5EFF] hover:bg-[#2b4be6] text-white font-mono text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2"
             >
               <Eye className="w-4 h-4" />

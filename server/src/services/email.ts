@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { db, getPostgresSql } from '../db';
 import {
@@ -135,6 +136,7 @@ export async function sendTransactionalEmail({
   text,
   replyTo,
   requestId,
+  pgRequestId,
   submissionId,
   orderId,
   payload,
@@ -146,6 +148,7 @@ export async function sendTransactionalEmail({
   text?: string;
   replyTo?: string;
   requestId?: number;
+  pgRequestId?: string;
   submissionId?: number;
   orderId?: number;
   payload?: Record<string, unknown>;
@@ -154,6 +157,7 @@ export async function sendTransactionalEmail({
   const fromAddress = getSenderEmail();
 
   let eventId: number | null = null;
+  let pgEventId: string | null = null;
   try {
     const [inserted] = await db
       .insert(emailEvents)
@@ -173,6 +177,32 @@ export async function sendTransactionalEmail({
     console.warn('[EmailService] Failed inserting pending email_event:', err);
   }
 
+  const sql = getPostgresSql();
+  if (sql && pgRequestId) {
+    try {
+      const id = `ee_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+      await sql`
+        INSERT INTO public."EmailEvent" (id, "requestId", type, recipient, subject, status, payload, "createdAt", "updatedAt")
+        VALUES (${id}, ${pgRequestId}, ${type}, ${recipient}, ${cleanSubject}, 'pending', ${payload ? sql`${JSON.stringify(payload)}::jsonb` : null}, NOW(), NOW())
+      `;
+      pgEventId = id;
+    } catch (err) {
+      console.warn('[EmailService] Failed inserting Postgres EmailEvent:', err);
+    }
+  }
+
+  const syncPgEvent = async (status: string, providerMessageId: string | null, errText: string | null) => {
+    if (!sql || !pgEventId) return;
+    await sql`
+      UPDATE public."EmailEvent"
+      SET status = ${status},
+          "providerMessageId" = ${providerMessageId},
+          error = ${errText},
+          "updatedAt" = NOW()
+      WHERE id = ${pgEventId}
+    `.catch(() => {});
+  };
+
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey || !apiKey.startsWith('re_')) {
     const errorMsg = 'RESEND_API_KEY missing or invalid; recorded in email_events only.';
@@ -183,6 +213,7 @@ export async function sendTransactionalEmail({
         .where(eq(emailEvents.id, eventId))
         .catch(() => {});
     }
+    await syncPgEvent('failed', null, errorMsg);
     return { success: false, error: errorMsg };
   }
 
@@ -213,6 +244,7 @@ export async function sendTransactionalEmail({
           .where(eq(emailEvents.id, eventId))
           .catch(() => {});
       }
+      await syncPgEvent('failed', null, errMsg);
       return { success: false, error: errMsg };
     }
 
@@ -228,6 +260,7 @@ export async function sendTransactionalEmail({
         .where(eq(emailEvents.id, eventId))
         .catch(() => {});
     }
+    await syncPgEvent('sent', data.id || null, null);
     return { success: true, providerMessageId: data.id };
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Network error sending email';
@@ -238,6 +271,7 @@ export async function sendTransactionalEmail({
         .where(eq(emailEvents.id, eventId))
         .catch(() => {});
     }
+    await syncPgEvent('failed', null, msg);
     return { success: false, error: msg };
   }
 }
@@ -312,7 +346,8 @@ export async function sendContactEmails(data: {
 }
 
 export async function sendBulkOrderEmails(data: {
-  id: number;
+  id: number | string;
+  pgRequestId?: string;
   requestCode: string;
   contactName: string;
   contactEmail: string;
@@ -325,7 +360,8 @@ export async function sendBulkOrderEmails(data: {
 }) {
   const adminRecipient = getAdminContactEmail();
   const viewUrl = `${getEmailBaseUrl()}/bulk-orders/request?id=${encodeURIComponent(data.requestCode)}`;
-  const adminUrl = `${getEmailBaseUrl()}/admin/bulk-orders/${data.id}`;
+  const adminUrl = `${getEmailBaseUrl()}/admin/bulk-orders/${encodeURIComponent(data.pgRequestId || data.requestCode || String(data.id))}`;
+  const numericReqId = typeof data.id === 'number' && Number.isFinite(data.id) ? data.id : undefined;
 
   const adminHtml = renderEmailShell({
     title: 'New Bulk Order Request',
@@ -347,7 +383,8 @@ export async function sendBulkOrderEmails(data: {
     subject: `Bulk Order ${data.requestCode} — ${data.contactName} (${data.totalQuantity || 0} pcs)`,
     html: adminHtml,
     replyTo: data.contactEmail,
-    requestId: data.id,
+    requestId: numericReqId,
+    pgRequestId: data.pgRequestId,
   });
 
   const customerHtml = renderEmailShell({
@@ -369,20 +406,62 @@ export async function sendBulkOrderEmails(data: {
     subject: `Bulk Order Request Received — Fregoro Studios #${data.requestCode}`,
     html: customerHtml,
     replyTo: adminRecipient,
-    requestId: data.id,
+    requestId: numericReqId,
+    pgRequestId: data.pgRequestId,
   });
 
-  await db
-    .update(bulkOrderRequests)
-    .set({
-      adminEmailSent: adminRes.success,
-      customerEmailSent: customerRes.success,
-      updatedAt: new Date(),
-    })
-    .where(eq(bulkOrderRequests.id, data.id))
-    .catch(() => {});
+  if (numericReqId) {
+    await db
+      .update(bulkOrderRequests)
+      .set({
+        adminEmailSent: adminRes.success,
+        customerEmailSent: customerRes.success,
+        updatedAt: new Date(),
+      })
+      .where(eq(bulkOrderRequests.id, numericReqId))
+      .catch(() => {});
+  }
 
   return { adminSent: adminRes.success, customerSent: customerRes.success, error: adminRes.error || customerRes.error };
+}
+
+export async function sendBulkQuoteReadyEmail(data: {
+  pgRequestId?: string;
+  requestCode: string;
+  contactName: string;
+  contactEmail: string;
+  version: number;
+  total: number;
+  notes?: string;
+}) {
+  const adminRecipient = getAdminContactEmail();
+  const viewUrl = `${getEmailBaseUrl()}/bulk-orders/request?id=${encodeURIComponent(data.requestCode)}`;
+  const html = renderEmailShell({
+    title: `Official Quote Ready (v${data.version})`,
+    subtitle: `Bulk Order ${data.requestCode}`,
+    badgeText: `₹${Number(data.total || 0).toLocaleString('en-IN')}`,
+    contentHtml: `
+      <p style="margin:0 0 12px 0;">Hello <strong>${escapeEmailHtml(data.contactName)}</strong>,</p>
+      <p style="margin:0 0 14px 0;color:#C7C7CC;">Your official custom bulk quotation <strong>v${data.version}</strong> for request <strong>${escapeEmailHtml(data.requestCode)}</strong> is ready for review.</p>
+      <div style="padding:16px;background:#171924;border:1px solid rgba(59,94,255,0.35);border-radius:10px;margin-bottom:18px;">
+        <div style="font-size:12px;color:#9EA4B8;text-transform:uppercase;letter-spacing:0.12em;">Quoted Total</div>
+        <div style="font-size:26px;font-weight:800;color:#F5F1EA;margin-top:4px;">₹${Number(data.total || 0).toLocaleString('en-IN')}</div>
+        ${data.notes ? `<p style="margin:10px 0 0 0;font-size:13px;color:#C7C7CC;">${escapeEmailHtml(data.notes)}</p>` : ''}
+      </div>
+      <div style="text-align:center;">
+        <a href="${escapeEmailHtml(viewUrl)}" style="display:inline-block;background:#3B5EFF;color:#fff;font-weight:700;padding:12px 24px;border-radius:8px;text-decoration:none;">Review &amp; Accept Quote →</a>
+      </div>
+    `,
+  });
+
+  return sendTransactionalEmail({
+    type: 'bulk_quote',
+    recipient: data.contactEmail,
+    subject: `Quote v${data.version} Ready — Fregoro Studios #${data.requestCode} (₹${Number(data.total || 0).toLocaleString('en-IN')})`,
+    html,
+    replyTo: adminRecipient,
+    pgRequestId: data.pgRequestId,
+  });
 }
 
 export async function sendWelcomeMemberEmail(toEmail: string, fullName?: string) {

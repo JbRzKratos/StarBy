@@ -43,6 +43,7 @@ export function CustomerRequestView({ requestId }: CustomerRequestViewProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const paidParam = searchParams.get('paid');
+  const cfOrderIdParam = searchParams.get('cf_order_id');
 
   const [data, setData] = useState<BulkOrderDetailData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -105,15 +106,43 @@ export function CustomerRequestView({ requestId }: CustomerRequestViewProps) {
     }
   }, [requestId, fetchRequest]);
 
-  // If redirecting back with ?paid=true
+  // If returning from Cashfree or redirecting back with ?paid=true
   useEffect(() => {
+    if (cfOrderIdParam && requestId) {
+      let cancelled = false;
+      (async () => {
+        try {
+          const res = await fetch(
+            `${getRuntimeApiBase()}/api/bulk-orders/${encodeURIComponent(requestId)}/verify-payment`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ cfOrderId: cfOrderIdParam }),
+            },
+          );
+          const json = await res.json();
+          if (!cancelled && res.ok && json.paid) {
+            setActionAlert({
+              type: 'success',
+              text: 'Payment received successfully! Your order has been moved to Paid & Confirmed.',
+            });
+            await fetchRequest();
+          }
+        } catch {
+          // ignore
+        }
+      })();
+      return () => {
+        cancelled = true;
+      };
+    }
     if (paidParam === 'true') {
       setActionAlert({
         type: 'success',
         text: 'Payment received successfully! Your order has been moved to production queue.',
       });
     }
-  }, [paidParam]);
+  }, [paidParam, cfOrderIdParam, requestId, fetchRequest]);
 
   // Handle Accept Quote
   const handleAcceptQuote = async () => {
@@ -175,7 +204,24 @@ export function CustomerRequestView({ requestId }: CustomerRequestViewProps) {
         throw new Error(result.message || 'Failed to initialize payment');
       }
 
-      if (result.paymentUrl) {
+      if (result.paymentGateway === 'cashfree' && result.paymentSessionId) {
+        const checkoutUrl =
+          result.cashfreeEnvironment === 'production'
+            ? 'https://api.cashfree.com/pg/view/sessions/checkout'
+            : 'https://sandbox.cashfree.com/pg/view/sessions/checkout';
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = checkoutUrl;
+        form.target = '_self';
+        form.style.display = 'none';
+        const sessionInput = document.createElement('input');
+        sessionInput.type = 'hidden';
+        sessionInput.name = 'payment_session_id';
+        sessionInput.value = result.paymentSessionId;
+        form.appendChild(sessionInput);
+        document.body.appendChild(form);
+        form.submit();
+      } else if (result.paymentUrl) {
         window.location.href = result.paymentUrl;
       } else if (result.razorpayOrderId && result.razorpayKeyId) {
         const { openRazorpayCheckout } = await import('@/lib/razorpay-client');

@@ -178,7 +178,7 @@ export function BulkOrdersPage() {
                         </span>
                       </td>
                       <td className="px-4 py-4 text-white">
-                        {r.latestQuoteTotal !== null
+                        {r.latestQuoteTotal != null && r.latestQuoteVersion != null
                           ? `${formatINR(r.latestQuoteTotal)} (v${r.latestQuoteVersion})`
                           : '—'}
                       </td>

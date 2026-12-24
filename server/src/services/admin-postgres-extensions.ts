@@ -17,7 +17,18 @@ import {
   getLiveProducts,
   invalidateCatalogCache,
 } from './catalog';
-import { sendTransactionalEmail, getAdminContactEmail, escapeEmailHtml, getEmailBaseUrl } from './email';
+import {
+  sendTransactionalEmail,
+  sendBulkQuoteReadyEmail,
+  getAdminContactEmail,
+  escapeEmailHtml,
+  getEmailBaseUrl,
+} from './email';
+import {
+  addPgBulkMessage,
+  createPgBulkQuote,
+  findPgBulkOrderByIdentifier,
+} from './bulk-orders-store';
 
 function shiftSizePricesMap(
   oldSizePrices: unknown,
@@ -757,42 +768,22 @@ export async function adminPostgresExtensionsMiddleware(c: Context, next: Next) 
     const id = decodeURIComponent(bulkQuoteMatch[1]);
     const b = (await c.req.json().catch(() => ({}))) as Record<string, any>;
 
-    const reqRows = await sql`SELECT * FROM public."BulkOrderRequest" WHERE id = ${id} LIMIT 1`;
-    if (!reqRows[0]) return c.json({ error: 'Bulk order request not found' }, 404);
+    const result = await createPgBulkQuote(id, staff.fullName || staff.email, b);
+    if (!result) return c.json({ error: 'Bulk order request not found' }, 404);
 
-    const existingQuotes = await sql`
-      SELECT version FROM public."BulkOrderQuote" WHERE "requestId" = ${id} ORDER BY version DESC LIMIT 1
-    `;
-    const version = Number(existingQuotes[0]?.version || 0) + 1;
+    if (result.request.email) {
+      await sendBulkQuoteReadyEmail({
+        pgRequestId: result.request.id,
+        requestCode: result.request.requestNumber,
+        contactName: result.request.contactName || 'Customer',
+        contactEmail: result.request.email,
+        version: Number(result.quote.version || 1),
+        total: Number(result.quote.total || 0),
+        notes: result.quote.notes ? String(result.quote.notes) : undefined,
+      }).catch((err) => console.warn('[BulkQuote] Email notify error:', err));
+    }
 
-    const garmentPrice = Math.round(Number(b.garmentPrice || 0));
-    const printingPrice = Math.round(Number(b.printingPrice || 0));
-    const setupFee = Math.round(Number(b.setupFee || 0));
-    const packagingFee = Math.round(Number(b.packagingFee || 0));
-    const shippingFee = Math.round(Number(b.shippingFee || 0));
-    const urgencyFee = Math.round(Number(b.urgencyFee || 0));
-    const otherFees = Math.round(Number(b.otherFees || 0));
-    const discount = Math.round(Number(b.discount || 0));
-    const tax = Math.round(Number(b.tax || 0));
-    const subtotal = garmentPrice + printingPrice + setupFee + packagingFee + shippingFee + urgencyFee + otherFees;
-    const total = Math.max(0, subtotal - discount + tax);
-
-    const quoteId = `bq_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
-    const [quote] = await sql`
-      INSERT INTO public."BulkOrderQuote" (
-        id, "requestId", version, status, "garmentPrice", "printingPrice",
-        "setupFee", "packagingFee", "shippingFee", "urgencyFee", "otherFees",
-        subtotal, discount, tax, total, notes, "createdAt", "updatedAt"
-      ) VALUES (
-        ${quoteId}, ${id}, ${version}, 'sent', ${garmentPrice}, ${printingPrice},
-        ${setupFee}, ${packagingFee}, ${shippingFee}, ${urgencyFee}, ${otherFees},
-        ${subtotal}, ${discount}, ${tax}, ${total}, ${String(b.notes || '')}, NOW(), NOW()
-      )
-      RETURNING *
-    `;
-
-    await sql`UPDATE public."BulkOrderRequest" SET status = 'quote_sent', "updatedAt" = NOW() WHERE id = ${id}`;
-    return c.json({ ok: true, quote }, 201);
+    return c.json({ ok: true, quote: result.quote }, 201);
   }
 
   const bulkMsgMatch = subPath.match(/^bulk-orders\/([^/]+)\/messages$/);
@@ -803,12 +794,13 @@ export async function adminPostgresExtensionsMiddleware(c: Context, next: Next) 
     const b = (await c.req.json().catch(() => ({}))) as { message?: string };
     if (!b.message?.trim()) return c.json({ error: 'Message is required' }, 400);
 
-    const msgId = `bm_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
-    const [created] = await sql`
-      INSERT INTO public."BulkOrderMessage" (id, "requestId", sender, "senderName", message, "createdAt")
-      VALUES (${msgId}, ${id}, 'admin', ${staff.fullName || staff.email}, ${b.message.trim()}, NOW())
-      RETURNING *
-    `;
+    const created = await addPgBulkMessage(
+      id,
+      'admin',
+      staff.fullName || staff.email,
+      b.message.trim(),
+    );
+    if (!created) return c.json({ error: 'Bulk order request not found' }, 404);
     return c.json({ ok: true, message: created }, 201);
   }
 
@@ -817,9 +809,8 @@ export async function adminPostgresExtensionsMiddleware(c: Context, next: Next) 
     const staff = await actor();
     if (!staff?.isStaff) return c.json({ error: 'Unauthorized' }, 401);
     const id = decodeURIComponent(bulkRetryMatch[1]);
-    const rows = await sql`SELECT * FROM public."BulkOrderRequest" WHERE id = ${id} LIMIT 1`;
-    if (!rows[0]) return c.json({ error: 'Bulk order request not found' }, 404);
-    const req = rows[0];
+    const req = await findPgBulkOrderByIdentifier(id);
+    if (!req) return c.json({ error: 'Bulk order request not found' }, 404);
     const reqCode = String(req.requestNumber || req.id);
     const res = await sendTransactionalEmail({
       type: 'bulk_customer',
@@ -827,6 +818,7 @@ export async function adminPostgresExtensionsMiddleware(c: Context, next: Next) 
       subject: `Bulk Order Update — Fregoro Studios #${reqCode}`,
       html: `<p>Hello ${escapeEmailHtml(String(req.contactName || 'Customer'))},</p><p>Your bulk order request <strong>#${escapeEmailHtml(reqCode)}</strong> is under active review. View status: <a href="${escapeEmailHtml(getEmailBaseUrl())}/bulk-orders/request?id=${encodeURIComponent(reqCode)}">Open Request</a></p>`,
       replyTo: getAdminContactEmail(),
+      pgRequestId: req.id,
     });
     return c.json({ ok: res.success, error: res.error });
   }

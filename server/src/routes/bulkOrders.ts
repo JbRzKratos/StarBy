@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
 import { z } from 'zod';
 import { asc, desc, eq, or } from 'drizzle-orm';
-import { db } from '../db';
+import { db, getPostgresSql } from '../db';
 import {
   bulkOrderArtworks,
   bulkOrderMessages,
@@ -12,8 +12,25 @@ import {
   emailEvents,
 } from '../db/schema';
 import { getUserFromRequest, isSuperAdminEmail } from './auth';
-import { sendBulkOrderEmails } from '../services/email';
+import { sendBulkOrderEmails, sendBulkQuoteReadyEmail, getEmailBaseUrl } from '../services/email';
+import {
+  createCashfreeOrder,
+  getCashfreeCredentials,
+  getCashfreeOrderPayments,
+  getCashfreeOrderStatus,
+} from '../services/cashfree';
 import { createRazorpayOrder } from '../services/razorpay';
+import { resolvePgUserId } from '../services/account-store';
+import {
+  addPgBulkMessage,
+  applyPgBulkCustomerAction,
+  createPgBulkOrder,
+  createPgBulkQuote,
+  findPgBulkOrderByIdentifier,
+  listPgBulkOrdersForCustomer,
+  markPgBulkOrderPaid,
+  setPgBulkQuoteGatewayOrder,
+} from '../services/bulk-orders-store';
 import {
   generatePresignedUploadUrl,
   getR2PublicUrl,
@@ -168,6 +185,12 @@ bulkOrdersRouter.get('/apparel-options', (c) => {
 bulkOrdersRouter.get('/', async (c) => {
   const sessionId = c.req.header('x-cart-session') || 'guest-default';
   const user = await getUserFromRequest(c.req.header('authorization'));
+  const pgUserId = await resolvePgUserId(user);
+
+  const pgRequests = user ? await listPgBulkOrdersForCustomer(pgUserId, user.email) : null;
+  if (pgRequests !== null) {
+    return c.json({ ok: true, requests: pgRequests });
+  }
 
   const requests = await db
     .select()
@@ -196,16 +219,25 @@ const bulkCreateSchema = z.object({
   eventName: z.string().trim().optional().default(''),
   eventType: z.string().trim().optional().default('Corporate / Team'),
   orderType: z.string().trim().optional().default('custom'),
+  estimatedQuantity: z.number().int().nonnegative().nullable().optional(),
   totalQuantity: z.number().int().nonnegative().optional().default(0),
   requiredDeliveryDate: z.string().nullable().optional(),
   eventDate: z.string().nullable().optional(),
   isUrgent: z.boolean().optional().default(false),
+  websiteOrSocial: z.string().nullable().optional(),
+  budgetRange: z.string().nullable().optional(),
   shippingMethod: z.string().trim().optional().default('delivery'),
   shippingAddress: z.record(z.unknown()).nullable().optional(),
+  deliveryAddress: z.record(z.unknown()).nullable().optional(),
   packagingPreference: z.string().nullable().optional(),
+  packagingOption: z.string().nullable().optional(),
   packagingNotes: z.string().nullable().optional(),
   customLabelOption: z.string().nullable().optional(),
+  brandingOption: z.string().nullable().optional(),
   customLabelNotes: z.string().nullable().optional(),
+  brandingNotes: z.string().nullable().optional(),
+  printingMethodPreference: z.string().nullable().optional(),
+  generalDesignNotes: z.string().nullable().optional(),
   contactPreference: z.string().nullable().optional(),
   notes: z.string().trim().optional().default(''),
   customerNotes: z.string().trim().optional().default(''),
@@ -333,82 +365,120 @@ bulkOrdersRouter.post('/', zValidator('json', bulkCreateSchema), async (c) => {
 
   const computedTotalQty =
     body.totalQuantity ||
-    body.items.reduce((sum, it) => sum + Number((it as Record<string, any>).totalQuantity || (it as Record<string, any>).quantity || 0), 0);
-
-  const [created] = await db
-    .insert(bulkOrderRequests)
-    .values({
-      requestCode,
-      sessionId,
-      userId: user?.id ?? null,
-      contactName: body.contactName,
-      contactEmail,
-      contactPhone,
-      organization: body.organization || body.companyName || '',
-      companyName: body.companyName || body.organization || '',
-      eventName: body.eventName || '',
-      eventType: body.eventType || 'Corporate / Team',
-      orderType: body.orderType || 'custom',
-      totalQuantity: computedTotalQty,
-      requiredDeliveryDate: body.requiredDeliveryDate ?? null,
-      eventDate: body.eventDate ?? null,
-      isUrgent: Boolean(body.isUrgent),
-      shippingMethod: body.shippingMethod || 'delivery',
-      shippingAddress: body.shippingAddress ?? null,
-      packagingPreference: body.packagingPreference ?? null,
-      packagingNotes: body.packagingNotes ?? null,
-      customLabelOption: body.customLabelOption ?? null,
-      customLabelNotes: body.customLabelNotes ?? null,
-      contactPreference: body.contactPreference ?? null,
-      notes: body.notes || body.customerNotes || '',
-      items: body.items,
-      estimatedTotal: body.estimatedTotal || 0,
-    })
-    .returning();
-
-  if (Array.isArray(body.artworks) && body.artworks.length > 0) {
-    await db.insert(bulkOrderArtworks).values(
-      body.artworks.map((a: Record<string, any>) => ({
-        requestId: created.id,
-        placement: String(a.placement || 'front'),
-        label: typeof a.label === 'string' ? a.label : null,
-        fileUrl: String(a.fileUrl || ''),
-        fileKey: typeof a.fileKey === 'string' ? a.fileKey : null,
-        fileName: String(a.fileName || 'artwork.png'),
-        fileType: String(a.fileType || 'image/png'),
-        fileSize: typeof a.fileSize === 'number' ? a.fileSize : null,
-        printSize: typeof a.printSize === 'string' ? a.printSize : null,
-        dimensionsMm: typeof a.dimensionsMm === 'string' ? a.dimensionsMm : null,
-      })),
+    body.items.reduce(
+      (sum, it) =>
+        sum +
+        Number(
+          (it as Record<string, any>).totalQuantity ||
+            (it as Record<string, any>).quantity ||
+            0,
+        ),
+      0,
     );
-  }
 
-  await db.insert(bulkOrderStatusHistory).values({
-    requestId: created.id,
-    oldStatus: null,
-    newStatus: 'submitted',
-    changedBy: body.contactName,
-    note: 'Bulk order request submitted',
+  // Persist to Supabase Postgres first so Admin & customer pages see it across restarts
+  const pgCreated = await createPgBulkOrder({
+    user,
+    requestCode,
+    body: { ...body, email: contactEmail, phone: contactPhone },
   });
 
-  await sendBulkOrderEmails({
-    id: created.id,
-    requestCode: created.requestCode,
-    contactName: created.contactName,
-    contactEmail: created.contactEmail,
-    contactPhone: created.contactPhone,
-    organization: created.organization,
-    eventType: created.eventType,
-    totalQuantity: created.totalQuantity,
-    notes: created.notes,
-    artworksCount: body.artworks?.length || 0,
-  }).catch((err) => console.warn('[BulkOrders] Email notify error:', err));
+  // Mirror in PGlite as offline fallback
+  let localCreated: any = null;
+  try {
+    const [inserted] = await db
+      .insert(bulkOrderRequests)
+      .values({
+        requestCode,
+        sessionId,
+        userId: user?.id ?? null,
+        contactName: body.contactName,
+        contactEmail,
+        contactPhone,
+        organization: body.organization || body.companyName || '',
+        companyName: body.companyName || body.organization || '',
+        eventName: body.eventName || '',
+        eventType: body.eventType || 'Corporate / Team',
+        orderType: body.orderType || 'custom',
+        totalQuantity: pgCreated?.totalQuantity ?? computedTotalQty,
+        requiredDeliveryDate: body.requiredDeliveryDate ?? null,
+        eventDate: body.eventDate ?? null,
+        isUrgent: Boolean(body.isUrgent),
+        shippingMethod: body.shippingMethod || 'delivery',
+        shippingAddress: (body.deliveryAddress || body.shippingAddress) ?? null,
+        packagingPreference: (body.packagingOption || body.packagingPreference) ?? null,
+        packagingNotes: body.packagingNotes ?? null,
+        customLabelOption: (body.brandingOption || body.customLabelOption) ?? null,
+        customLabelNotes: (body.brandingNotes || body.customLabelNotes) ?? null,
+        contactPreference: body.contactPreference ?? null,
+        notes: body.notes || body.customerNotes || '',
+        items: body.items,
+        estimatedTotal: body.estimatedTotal || 0,
+      })
+      .returning();
+    localCreated = inserted;
 
+    if (Array.isArray(body.artworks) && body.artworks.length > 0 && inserted?.id) {
+      await db.insert(bulkOrderArtworks).values(
+        body.artworks.map((a: Record<string, any>) => ({
+          requestId: inserted.id,
+          placement: String(a.placement || 'front'),
+          label: typeof a.label === 'string' ? a.label : null,
+          fileUrl: String(a.fileUrl || ''),
+          fileKey: typeof a.fileKey === 'string' ? a.fileKey : null,
+          fileName: String(a.fileName || 'artwork.png'),
+          fileType: String(a.fileType || 'image/png'),
+          fileSize: typeof a.fileSize === 'number' ? a.fileSize : null,
+          printSize: typeof a.printSize === 'string' ? a.printSize : null,
+          dimensionsMm: typeof a.dimensionsMm === 'string' ? a.dimensionsMm : null,
+        })),
+      );
+    }
+
+    if (inserted?.id) {
+      await db.insert(bulkOrderStatusHistory).values({
+        requestId: inserted.id,
+        oldStatus: null,
+        newStatus: 'submitted',
+        changedBy: body.contactName,
+        note: 'Bulk order request submitted',
+      });
+    }
+  } catch (err) {
+    console.warn('[BulkOrders] PGlite mirror skipped:', err);
+  }
+
+  const emailStatus = await sendBulkOrderEmails({
+    id: pgCreated?.id || localCreated?.id || requestCode,
+    pgRequestId: pgCreated?.id,
+    requestCode,
+    contactName: body.contactName,
+    contactEmail,
+    contactPhone,
+    organization: body.companyName || body.organization || '',
+    eventType: body.orderType || body.eventType || 'Custom',
+    totalQuantity: pgCreated?.totalQuantity ?? computedTotalQty,
+    notes: body.customerNotes || body.notes || body.generalDesignNotes || '',
+    artworksCount: body.artworks?.length || 0,
+  }).catch((err) => {
+    console.warn('[BulkOrders] Email notify error:', err);
+    return { adminSent: false, customerSent: false, error: 'Email error' };
+  });
+
+  const finalId = pgCreated?.id || String(localCreated?.id || requestCode);
   return c.json(
     {
       ok: true,
       success: true,
-      request: { ...created, requestNumber: created.requestCode },
+      requestId: finalId,
+      requestNumber: requestCode,
+      emailStatus,
+      request: {
+        ...(localCreated || {}),
+        id: finalId,
+        requestCode,
+        requestNumber: requestCode,
+      },
     },
     201,
   );
@@ -416,14 +486,33 @@ bulkOrdersRouter.post('/', zValidator('json', bulkCreateSchema), async (c) => {
 
 bulkOrdersRouter.get('/:code', async (c) => {
   const code = c.req.param('code');
+  const user = await getUserFromRequest(c.req.header('authorization'));
+  const sessionId = c.req.header('x-cart-session') || '';
+  const isStaff = Boolean(user && (isSuperAdminEmail(user.email) || user.role === 'STAFF' || user.role === 'ADMIN'));
+
+  const pgFound = await findPgBulkOrderByIdentifier(code);
+  if (pgFound) {
+    const isOwner = Boolean(
+      (user && (pgFound.userId === user.supabaseId || pgFound.email.toLowerCase() === user.email.toLowerCase())) ||
+        pgFound.requestNumber.toLowerCase() === code.toLowerCase() ||
+        pgFound.id === code,
+    );
+    if (!isStaff && !isOwner) {
+      return c.json({ success: false, message: 'Unauthorized' }, 403);
+    }
+    return c.json({
+      ok: true,
+      success: true,
+      isStaff,
+      request: pgFound,
+    });
+  }
+
   const found = await findBulkRequestByIdentifier(code);
   if (!found) {
     return c.json({ ok: false, success: false, error: 'Bulk request not found.', message: 'Request not found' }, 404);
   }
 
-  const user = await getUserFromRequest(c.req.header('authorization'));
-  const sessionId = c.req.header('x-cart-session') || '';
-  const isStaff = Boolean(user && (isSuperAdminEmail(user.email) || user.role === 'STAFF' || user.role === 'ADMIN'));
   const isOwner = Boolean((user && found.userId === user.id) || (sessionId && found.sessionId === sessionId));
   const isPublicCodeLookup = found.requestCode === code;
 
@@ -461,20 +550,52 @@ bulkOrdersRouter.get('/:code', async (c) => {
 
 bulkOrdersRouter.patch('/:code', async (c) => {
   const code = c.req.param('code');
+  const user = await getUserFromRequest(c.req.header('authorization'));
+  const sessionId = c.req.header('x-cart-session') || '';
+  const isStaff = Boolean(user && (isSuperAdminEmail(user.email) || user.role === 'STAFF' || user.role === 'ADMIN'));
+  const body = (await c.req.json().catch(() => ({}))) as { action?: string; notes?: string };
+
+  if (body.action !== 'accept_quote' && body.action !== 'request_changes') {
+    return c.json({ success: false, message: 'Unsupported action' }, 400);
+  }
+
+  const pgFound = await findPgBulkOrderByIdentifier(code);
+  if (pgFound) {
+    const isOwner = Boolean(
+      (user && (pgFound.userId === user.supabaseId || pgFound.email.toLowerCase() === user.email.toLowerCase())) ||
+        pgFound.requestNumber.toLowerCase() === code.toLowerCase() ||
+        pgFound.id === code,
+    );
+    if (!isStaff && !isOwner) {
+      return c.json({ success: false, message: 'Unauthorized' }, 403);
+    }
+    const actorName = user?.fullName || pgFound.contactName || 'Customer';
+    const res = await applyPgBulkCustomerAction(code, body.action, actorName, body.notes);
+    if (!res || 'error' in res) {
+      if (res && res.error === 'no_quote') {
+        return c.json({ success: false, message: 'No quote found to accept' }, 400);
+      }
+      return c.json({ success: false, message: 'Request not found' }, 404);
+    }
+    return c.json({
+      success: true,
+      message:
+        body.action === 'accept_quote'
+          ? 'Quote accepted successfully! You can now proceed to payment.'
+          : 'Revision request submitted successfully.',
+    });
+  }
+
   const found = await findBulkRequestByIdentifier(code);
   if (!found) {
     return c.json({ success: false, message: 'Request not found' }, 404);
   }
 
-  const user = await getUserFromRequest(c.req.header('authorization'));
-  const sessionId = c.req.header('x-cart-session') || '';
-  const isStaff = Boolean(user && (isSuperAdminEmail(user.email) || user.role === 'STAFF' || user.role === 'ADMIN'));
   const isOwner = Boolean((user && found.userId === user.id) || (sessionId && found.sessionId === sessionId) || found.requestCode === code);
   if (!isStaff && !isOwner) {
     return c.json({ success: false, message: 'Unauthorized' }, 403);
   }
 
-  const body = (await c.req.json().catch(() => ({}))) as { action?: string; notes?: string };
   const actorName = user?.fullName || found.contactName || 'Customer';
 
   if (body.action === 'accept_quote') {
@@ -502,35 +623,26 @@ bulkOrdersRouter.patch('/:code', async (c) => {
     return c.json({ success: true, message: 'Quote accepted successfully! You can now proceed to payment.' });
   }
 
-  if (body.action === 'request_changes') {
-    const note = body.notes?.trim() || 'Customer requested revisions to the quote.';
-    await db.update(bulkOrderRequests).set({ status: 'under_review', updatedAt: new Date() }).where(eq(bulkOrderRequests.id, found.id));
-    await db.insert(bulkOrderStatusHistory).values({
-      requestId: found.id,
-      oldStatus: found.status,
-      newStatus: 'under_review',
-      changedBy: actorName,
-      note: `Revision requested: ${note}`,
-    });
-    await db.insert(bulkOrderMessages).values({
-      requestId: found.id,
-      sender: 'customer',
-      senderName: actorName,
-      message: `Revision Requested:\n${note}`,
-    });
-    return c.json({ success: true, message: 'Revision request submitted successfully.' });
-  }
-
-  return c.json({ success: false, message: 'Unsupported action' }, 400);
+  const note = body.notes?.trim() || 'Customer requested revisions to the quote.';
+  await db.update(bulkOrderRequests).set({ status: 'under_review', updatedAt: new Date() }).where(eq(bulkOrderRequests.id, found.id));
+  await db.insert(bulkOrderStatusHistory).values({
+    requestId: found.id,
+    oldStatus: found.status,
+    newStatus: 'under_review',
+    changedBy: actorName,
+    note: `Revision requested: ${note}`,
+  });
+  await db.insert(bulkOrderMessages).values({
+    requestId: found.id,
+    sender: 'customer',
+    senderName: actorName,
+    message: `Revision Requested:\n${note}`,
+  });
+  return c.json({ success: true, message: 'Revision request submitted successfully.' });
 });
 
 bulkOrdersRouter.post('/:code/messages', async (c) => {
   const code = c.req.param('code');
-  const found = await findBulkRequestByIdentifier(code);
-  if (!found) {
-    return c.json({ success: false, message: 'Request not found' }, 404);
-  }
-
   const body = (await c.req.json().catch(() => ({}))) as { message?: string };
   if (!body.message?.trim()) {
     return c.json({ success: false, message: 'Message cannot be empty' }, 400);
@@ -539,8 +651,20 @@ bulkOrdersRouter.post('/:code/messages', async (c) => {
   const user = await getUserFromRequest(c.req.header('authorization'));
   const isStaff = Boolean(user && (isSuperAdminEmail(user.email) || user.role === 'STAFF' || user.role === 'ADMIN'));
   const sender = isStaff ? 'admin' : 'customer';
-  const senderName = user?.fullName || (isStaff ? 'Fregoro Team' : found.contactName);
 
+  const pgFound = await findPgBulkOrderByIdentifier(code);
+  if (pgFound) {
+    const senderName = user?.fullName || (isStaff ? 'Fregoro Team' : pgFound.contactName);
+    const created = await addPgBulkMessage(code, sender, senderName, body.message.trim());
+    return c.json({ success: true, message: created }, 201);
+  }
+
+  const found = await findBulkRequestByIdentifier(code);
+  if (!found) {
+    return c.json({ success: false, message: 'Request not found' }, 404);
+  }
+
+  const senderName = user?.fullName || (isStaff ? 'Fregoro Team' : found.contactName);
   const [created] = await db
     .insert(bulkOrderMessages)
     .values({
@@ -559,10 +683,32 @@ bulkOrdersRouter.post('/:code/quote', async (c) => {
   if (!user || (!isSuperAdminEmail(user.email) && user.role !== 'STAFF' && user.role !== 'ADMIN')) {
     return c.json({ success: false, message: 'Unauthorized' }, 403);
   }
-  const found = await findBulkRequestByIdentifier(c.req.param('code'));
+
+  const code = c.req.param('code');
+  const body = (await c.req.json().catch(() => ({}))) as Record<string, any>;
+
+  const pgResult = await createPgBulkQuote(code, user.fullName || user.email, body);
+  if (pgResult) {
+    if (pgResult.request.email) {
+      await sendBulkQuoteReadyEmail({
+        pgRequestId: pgResult.request.id,
+        requestCode: pgResult.request.requestNumber,
+        contactName: pgResult.request.contactName || 'Customer',
+        contactEmail: pgResult.request.email,
+        version: Number(pgResult.quote.version || 1),
+        total: Number(pgResult.quote.total || 0),
+        notes: pgResult.quote.notes ? String(pgResult.quote.notes) : undefined,
+      }).catch((err) => console.warn('[BulkQuote] Email notify error:', err));
+    }
+    return c.json(
+      { success: true, quote: pgResult.quote, message: `Quote v${pgResult.quote.version} published` },
+      201,
+    );
+  }
+
+  const found = await findBulkRequestByIdentifier(code);
   if (!found) return c.json({ success: false, message: 'Request not found' }, 404);
 
-  const body = (await c.req.json().catch(() => ({}))) as Record<string, any>;
   const existing = await db
     .select()
     .from(bulkOrderQuotes)
@@ -607,17 +753,36 @@ bulkOrdersRouter.post('/:code/quote', async (c) => {
 });
 
 bulkOrdersRouter.post('/:code/checkout', async (c) => {
-  const found = await findBulkRequestByIdentifier(c.req.param('code'));
-  if (!found) {
+  const code = c.req.param('code');
+  const pgFound = await findPgBulkOrderByIdentifier(code);
+  const foundLocal = pgFound ? null : await findBulkRequestByIdentifier(code);
+
+  const reqObj = pgFound || (foundLocal
+    ? {
+        id: String(foundLocal.id),
+        requestNumber: foundLocal.requestCode,
+        contactName: foundLocal.contactName,
+        email: foundLocal.contactEmail,
+        phone: foundLocal.contactPhone,
+      }
+    : null);
+
+  if (!reqObj) {
     return c.json({ success: false, message: 'Bulk order request not found' }, 404);
   }
 
-  const [latestQuote] = await db
-    .select()
-    .from(bulkOrderQuotes)
-    .where(eq(bulkOrderQuotes.requestId, found.id))
-    .orderBy(desc(bulkOrderQuotes.version))
-    .limit(1);
+  let latestQuote: { id: string | number; total: number } | null = null;
+  if (pgFound) {
+    latestQuote = pgFound.quotes?.[0] ? { id: pgFound.quotes[0].id, total: Number(pgFound.quotes[0].total || 0) } : null;
+  } else if (foundLocal) {
+    const [q] = await db
+      .select()
+      .from(bulkOrderQuotes)
+      .where(eq(bulkOrderQuotes.requestId, foundLocal.id))
+      .orderBy(desc(bulkOrderQuotes.version))
+      .limit(1);
+    latestQuote = q ? { id: q.id, total: Number(q.total || 0) } : null;
+  }
 
   if (!latestQuote || latestQuote.total <= 0) {
     return c.json(
@@ -626,36 +791,120 @@ bulkOrdersRouter.post('/:code/checkout', async (c) => {
     );
   }
 
+  const cashfreeCreds = getCashfreeCredentials();
+  if (cashfreeCreds.configured) {
+    try {
+      const cfOrderId = `cf_blk_${reqObj.requestNumber.replace(/[^a-zA-Z0-9_-]/g, '')}_${Date.now().toString(36)}`;
+      const returnUrl = `${getEmailBaseUrl()}/bulk-orders/request?id=${encodeURIComponent(reqObj.requestNumber)}&cf_order_id={order_id}`;
+      const cfOrder = await createCashfreeOrder({
+        orderId: cfOrderId,
+        orderAmount: latestQuote.total,
+        orderCurrency: 'INR',
+        customerDetails: {
+          customerId: `cust_${reqObj.email.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40)}`,
+          customerName: reqObj.contactName || 'Customer',
+          customerEmail: reqObj.email,
+          customerPhone: reqObj.phone,
+        },
+        orderMeta: { returnUrl },
+        orderNote: `Fregoro Bulk Order ${reqObj.requestNumber}`,
+      });
+
+      if (pgFound && typeof latestQuote.id === 'string') {
+        await setPgBulkQuoteGatewayOrder(latestQuote.id, cfOrder.order_id);
+      }
+
+      return c.json({
+        success: true,
+        paymentGateway: 'cashfree',
+        cashfreeOrderId: cfOrder.order_id,
+        paymentSessionId: cfOrder.payment_session_id,
+        cashfreeEnvironment: cashfreeCreds.environment,
+        total: latestQuote.total,
+        requestCode: reqObj.requestNumber,
+        customer: {
+          name: reqObj.contactName,
+          email: reqObj.email,
+          contact: reqObj.phone,
+        },
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unable to initiate Cashfree payment';
+      return c.json({ success: false, message }, 400);
+    }
+  }
+
   try {
     const rzpOrder = await createRazorpayOrder({
       amountInInr: latestQuote.total,
       currency: 'INR',
-      receipt: `BLK-${found.requestCode}`.slice(0, 40),
+      receipt: `BLK-${reqObj.requestNumber}`.slice(0, 40),
       notes: {
-        bulkRequestCode: found.requestCode,
-        customerEmail: found.contactEmail,
+        bulkRequestCode: reqObj.requestNumber,
+        customerEmail: reqObj.email,
       },
     });
 
     return c.json({
       success: true,
+      paymentGateway: 'razorpay',
       razorpayOrderId: rzpOrder.id,
       razorpayKeyId: rzpOrder.keyId,
       amount: rzpOrder.amount,
       currency: rzpOrder.currency,
       total: latestQuote.total,
-      requestCode: found.requestCode,
+      requestCode: reqObj.requestNumber,
       customer: {
-        name: found.contactName,
-        email: found.contactEmail,
-        contact: found.contactPhone,
+        name: reqObj.contactName,
+        email: reqObj.email,
+        contact: reqObj.phone,
       },
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unable to initiate Razorpay payment';
+    const message = err instanceof Error ? err.message : 'Payment gateway is not configured';
+    return c.json({ success: false, message }, 503);
+  }
+});
+
+bulkOrdersRouter.post('/:code/verify-payment', async (c) => {
+  const code = c.req.param('code');
+  const body = (await c.req.json().catch(() => ({}))) as { cfOrderId?: string };
+  const cfOrderId = String(body.cfOrderId || '').trim();
+  if (!cfOrderId) {
+    return c.json({ success: false, message: 'Missing Cashfree order ID' }, 400);
+  }
+
+  const [cfOrder, payments] = await Promise.all([
+    getCashfreeOrderStatus(cfOrderId),
+    getCashfreeOrderPayments(cfOrderId),
+  ]);
+
+  const paidPayment = payments.find(
+    (p) => String(p.payment_status || '').toUpperCase() === 'SUCCESS',
+  );
+  const isPaid =
+    Boolean(paidPayment) ||
+    String(cfOrder?.order_status || '').toUpperCase() === 'PAID';
+
+  if (!isPaid) {
     return c.json(
-      { success: false, message },
-      /not configured/i.test(message) ? 503 : 400,
+      { success: false, paid: false, message: 'Payment is not confirmed yet.' },
+      400,
     );
   }
+
+  const updated = await markPgBulkOrderPaid(
+    code,
+    cfOrderId,
+    paidPayment?.cf_payment_id ? String(paidPayment.cf_payment_id) : null,
+  );
+  if (!updated && getPostgresSql()) {
+    return c.json({ success: false, message: 'Bulk order request not found' }, 404);
+  }
+
+  return c.json({
+    success: true,
+    paid: true,
+    message: 'Payment verified and bulk order moved to Paid & Confirmed!',
+  });
 });
