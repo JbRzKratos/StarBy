@@ -50,6 +50,9 @@ export interface CartCustomization {
   posterSlug?: string | null;
   posterName?: string | null;
   splitTypeId?: string | null;
+  overallSizeIn?: string | null;
+  overallSizeCm?: string | null;
+  panelSizeDetail?: string | null;
   finish?: string;
   layoutStyle?: string;
   orientation?: string;

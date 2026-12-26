@@ -198,7 +198,7 @@ export function SplitPosterVisualizerMobile() {
         )}
 
         {state.layoutStyle === 'grid' && (
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-[11px] text-ash uppercase">Grid:</span>
             <div className="flex border border-smoke rounded-md overflow-hidden">
               {GRID_OPTIONS.map((opt) => {
@@ -217,6 +217,26 @@ export function SplitPosterVisualizerMobile() {
                   </button>
                 );
               })}
+            </div>
+            <div className="flex border border-smoke rounded-md overflow-hidden">
+              <button
+                type="button"
+                onClick={() => state.setOrientation('vertical')}
+                className={`px-2.5 py-1.5 font-mono text-[10px] uppercase border-r border-smoke ${
+                  state.orientation === 'vertical' ? 'bg-cobalt text-bone font-bold' : 'bg-graphite text-ash'
+                }`}
+              >
+                Portrait
+              </button>
+              <button
+                type="button"
+                onClick={() => state.setOrientation('horizontal')}
+                className={`px-2.5 py-1.5 font-mono text-[10px] uppercase ${
+                  state.orientation === 'horizontal' ? 'bg-cobalt text-bone font-bold' : 'bg-graphite text-ash'
+                }`}
+              >
+                Landscape
+              </button>
             </div>
           </div>
         )}
@@ -282,6 +302,23 @@ export function SplitPosterVisualizerMobile() {
           Tap panels to preview wall gap spacing
         </div>
       </div>
+
+      {/* Exact Physical Size & Wall Coverage */}
+      {state.activeSplitTypeOption && (
+        <div className="border border-smoke/50 bg-[#121215] rounded-xl p-3.5 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[10px] uppercase tracking-widest text-cobalt font-bold">
+              Overall Wall Size
+            </span>
+            <span className="font-mono text-xs font-bold text-bone">
+              {state.activeSplitTypeOption.overallSizeIn} ({state.activeSplitTypeOption.overallSizeCm})
+            </span>
+          </div>
+          <p className="font-mono text-[11px] text-pearl">
+            {state.activeSplitTypeOption.panelSizeDetail}
+          </p>
+        </div>
+      )}
 
       {/* Action Buttons */}
       <div className="flex flex-col gap-3">

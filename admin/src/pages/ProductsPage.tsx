@@ -24,7 +24,7 @@ export const CUSTOMER_SELLING_CATEGORIES = [
   { id: 'hoodies', name: 'Hoodies & Fleece', icon: '🧥', categorySlugs: ['hoodies'], status: 'active' as const, badge: 'Selling Live', suggestedPrices: [1499, 1799, 1999, 2299, 2499] },
   { id: 'magazine', name: 'Photo Magazine', icon: '📖', categorySlugs: ['magazine'], status: 'active' as const, badge: 'Selling Live', suggestedPrices: [1299, 1499, 1799, 1999] },
   { id: 'posters', name: 'Framed Art Posters', icon: '🖼️', categorySlugs: ['posters'], status: 'active' as const, badge: 'Selling Live', suggestedPrices: [20, 30, 40, 80, 129] },
-  { id: 'split-posters', name: 'Split Posters', icon: '🧩', categorySlugs: ['split-posters'], status: 'active' as const, badge: 'Selling Live', suggestedPrices: [137, 179, 214, 249, 284, 389] },
+  { id: 'split-posters', name: 'Split Posters', icon: '🧩', categorySlugs: ['split-posters'], status: 'active' as const, badge: 'Selling Live', suggestedPrices: [110, 150, 190, 230, 250, 350, 400] },
   { id: 'wall-studio', name: 'Wall Studio Compositions', icon: '🏛️', categorySlugs: ['wall-studio'], status: 'active' as const, badge: 'Selling Live', suggestedPrices: [1499, 1999, 2499, 2999, 3999] },
   { id: 'mugs-cups', name: 'Cups & Mugs', icon: '☕', categorySlugs: ['mugs-cups'], status: 'coming-soon' as const, badge: 'Coming Soon', suggestedPrices: [349, 399, 449, 499, 599] },
   { id: 'skins', name: 'Device Skins', icon: '📱', categorySlugs: ['skins'], status: 'coming-soon' as const, badge: 'Coming Soon', suggestedPrices: [399, 499, 599, 699] },

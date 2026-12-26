@@ -209,27 +209,52 @@ export function SplitPosterVisualizerDesktop() {
         )}
 
         {state.layoutStyle === 'grid' && (
-          <div className="flex items-center gap-3 shrink-0">
-            <span className="font-mono text-caption text-ash uppercase tracking-wider">Grid:</span>
-            <div className="flex border border-smoke rounded-md overflow-hidden">
-              {GRID_OPTIONS.map((opt) => {
-                const isActive =
-                  state.gridConfig.cols === opt.cols && state.gridConfig.rows === opt.rows;
-                return (
-                  <button
-                    key={opt.label}
-                    type="button"
-                    onClick={() => state.setGridConfig({ cols: opt.cols, rows: opt.rows })}
-                    className={`px-3 py-1.5 font-mono text-caption uppercase tracking-wider transition-colors border-l first:border-l-0 border-smoke ${
-                      isActive ? 'bg-cobalt text-bone font-bold' : 'bg-graphite text-ash hover:text-pearl'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
+          <>
+            <div className="flex items-center gap-3 shrink-0">
+              <span className="font-mono text-caption text-ash uppercase tracking-wider">Grid:</span>
+              <div className="flex border border-smoke rounded-md overflow-hidden">
+                {GRID_OPTIONS.map((opt) => {
+                  const isActive =
+                    state.gridConfig.cols === opt.cols && state.gridConfig.rows === opt.rows;
+                  return (
+                    <button
+                      key={opt.label}
+                      type="button"
+                      onClick={() => state.setGridConfig({ cols: opt.cols, rows: opt.rows })}
+                      className={`px-3 py-1.5 font-mono text-caption uppercase tracking-wider transition-colors border-l first:border-l-0 border-smoke ${
+                        isActive ? 'bg-cobalt text-bone font-bold' : 'bg-graphite text-ash hover:text-pearl'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <span className="font-mono text-caption text-ash uppercase tracking-wider">Tile:</span>
+              <div className="flex border border-smoke rounded-md overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => state.setOrientation('vertical')}
+                  className={`px-3 py-1.5 font-mono text-caption uppercase tracking-wider transition-colors border-r border-smoke ${
+                    state.orientation === 'vertical' ? 'bg-cobalt text-bone font-bold' : 'bg-graphite text-ash hover:text-pearl'
+                  }`}
+                >
+                  Portrait
+                </button>
+                <button
+                  type="button"
+                  onClick={() => state.setOrientation('horizontal')}
+                  className={`px-3 py-1.5 font-mono text-caption uppercase tracking-wider transition-colors ${
+                    state.orientation === 'horizontal' ? 'bg-cobalt text-bone font-bold' : 'bg-graphite text-ash hover:text-pearl'
+                  }`}
+                >
+                  Landscape
+                </button>
+              </div>
+            </div>
+          </>
         )}
 
         {/* Finish Selector (Matte vs Gloss Only) */}
@@ -295,6 +320,40 @@ export function SplitPosterVisualizerDesktop() {
           Hover over panels to preview wall gap spacing
         </div>
       </div>
+
+      {/* Exact Physical Size & Wall Coverage Breakdown */}
+      {state.activeSplitTypeOption && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 border border-smoke/50 bg-[#121215] rounded-xl px-6 py-4">
+          <div>
+            <span className="font-mono text-[10px] uppercase tracking-widest text-cobalt font-bold block">
+              Overall Wall Size
+            </span>
+            <p className="font-mono text-sm font-bold text-bone mt-1">
+              {state.activeSplitTypeOption.overallSizeIn}{' '}
+              <span className="text-xs font-normal text-ash">
+                ({state.activeSplitTypeOption.overallSizeCm})
+              </span>
+            </p>
+          </div>
+          <div>
+            <span className="font-mono text-[10px] uppercase tracking-widest text-cobalt font-bold block">
+              Individual Panels
+            </span>
+            <p className="font-mono text-xs text-pearl mt-1">
+              {state.activeSplitTypeOption.panelSizeDetail}
+            </p>
+          </div>
+          <div>
+            <span className="font-mono text-[10px] uppercase tracking-widest text-cobalt font-bold block">
+              Print Spec &amp; Ratio
+            </span>
+            <p className="font-mono text-xs text-pearl mt-1">
+              {state.activeSplitTypeOption.aspectRatioLabel} Aspect · 300 GSM{' '}
+              {state.finish === 'gloss' ? 'Gloss (+₹20)' : 'Smooth Matte'}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Action Bar: Upload | AR View in Room | Add to Cart */}
       <div className="flex flex-col lg:flex-row gap-4">

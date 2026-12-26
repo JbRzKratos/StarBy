@@ -40825,14 +40825,14 @@
     "tagline": "Architectural mosaic grid split art (2×2, 3×2, 3×3).",
     "description": "Evenly spaced gallery tile composition dividing complex high-density artworks across geometric panels.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_prod_split_grid_matrix_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/grid-matrix-split-poster.webp"
         ],
@@ -40843,7 +40843,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/grid-matrix-split-poster.webp"
         ],
@@ -40854,7 +40854,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/grid-matrix-split-poster.webp"
         ],
@@ -40865,7 +40865,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/grid-matrix-split-poster.webp"
         ],
@@ -40876,7 +40876,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/grid-matrix-split-poster.webp"
         ],
@@ -40887,7 +40887,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/grid-matrix-split-poster.webp"
         ],
@@ -40914,14 +40914,14 @@
     "tagline": "Pure horizontal continuous panoramic split artwork.",
     "description": "Symmetrical split panels (3, 4, or 5 panels) engineered for wide cinematic automotive and landscape prints.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_prod_split_classic_triptych_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/classic-horizon-split-poster.webp"
         ],
@@ -40932,7 +40932,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/classic-horizon-split-poster.webp"
         ],
@@ -40943,7 +40943,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/classic-horizon-split-poster.webp"
         ],
@@ -40954,7 +40954,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/classic-horizon-split-poster.webp"
         ],
@@ -40965,7 +40965,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/classic-horizon-split-poster.webp"
         ],
@@ -40976,7 +40976,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/classic-horizon-split-poster.webp"
         ],
@@ -41003,14 +41003,14 @@
     "tagline": "Commanding 5-panel panoramic crest composition.",
     "description": "Engineered for 44:21 widescreen artworks. Stepped graduated heights ascending toward the center focal panel.",
     "categorySlug": "split-posters",
-    "basePrice": 249,
+    "basePrice": 400,
     "variants": [
       {
         "id": "var_prod_split_stepped_5_stepped-3_matte",
         "name": "3-Stepped · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 137,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/stepped-5-split-poster.webp"
         ],
@@ -41021,7 +41021,7 @@
         "name": "3-Stepped · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 157,
+        "price": 270,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/stepped-5-split-poster.webp"
         ],
@@ -41032,7 +41032,7 @@
         "name": "5-Stepped · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 400,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/stepped-5-split-poster.webp"
         ],
@@ -41043,7 +41043,7 @@
         "name": "5-Stepped · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 420,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/stepped-5-split-poster.webp"
         ],
@@ -41070,14 +41070,14 @@
     "tagline": "One image. Three panels. Continuous wall flow · Test ₹1 Edition",
     "description": "Test purchase product for deployed site testing. Dynamic 3-panel tiered triptych.",
     "categorySlug": "split-posters",
-    "basePrice": 137,
+    "basePrice": 250,
     "variants": [
       {
         "id": "var_prod_split_stepped_3_stepped-3_matte",
         "name": "3-Stepped · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 137,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/stepped-3-split-poster.webp"
         ],
@@ -41088,7 +41088,7 @@
         "name": "3-Stepped · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 157,
+        "price": 270,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/stepped-3-split-poster.webp"
         ],
@@ -41099,7 +41099,7 @@
         "name": "5-Stepped · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 400,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/stepped-3-split-poster.webp"
         ],
@@ -41110,7 +41110,7 @@
         "name": "5-Stepped · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 420,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/stepped-3-split-poster.webp"
         ],
@@ -41135,14 +41135,14 @@
     "tagline": "3-panel stepped crest panoramic art (38×22 in · 19:11)",
     "description": "Dynamic 3-panel tiered split artwork (Left 12×18 in, Center 12×22 in, Right 12×18 in) printed on 300 GSM archival stock.",
     "categorySlug": "split-posters",
-    "basePrice": 137,
+    "basePrice": 250,
     "variants": [
       {
         "id": "var_split_3_stepped_valentino_rossi_46_legend_never_fades_3_split__stepped-3_matte",
         "name": "3-Stepped · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 137,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-valentino-rossi-46-legend-never-fades-3-split-.webp"
         ],
@@ -41153,7 +41153,7 @@
         "name": "3-Stepped · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 157,
+        "price": 270,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-valentino-rossi-46-legend-never-fades-3-split-.webp"
         ],
@@ -41164,7 +41164,7 @@
         "name": "5-Stepped · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 400,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-valentino-rossi-46-legend-never-fades-3-split-.webp"
         ],
@@ -41175,7 +41175,7 @@
         "name": "5-Stepped · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 420,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-valentino-rossi-46-legend-never-fades-3-split-.webp"
         ],
@@ -41208,14 +41208,14 @@
     "tagline": "3-panel stepped crest panoramic art (38×22 in · 19:11)",
     "description": "Dynamic 3-panel tiered split artwork (Left 12×18 in, Center 12×22 in, Right 12×18 in) printed on 300 GSM archival stock.",
     "categorySlug": "split-posters",
-    "basePrice": 137,
+    "basePrice": 250,
     "variants": [
       {
         "id": "var_split_3_stepped_spider_man_vs_venom_symbiote_duality_setup_14b9a2_stepped-3_matte",
         "name": "3-Stepped · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 137,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-spider-man-vs-venom-symbiote-duality-setup-14b9a2.webp"
         ],
@@ -41226,7 +41226,7 @@
         "name": "3-Stepped · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 157,
+        "price": 270,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-spider-man-vs-venom-symbiote-duality-setup-14b9a2.webp"
         ],
@@ -41237,7 +41237,7 @@
         "name": "5-Stepped · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 400,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-spider-man-vs-venom-symbiote-duality-setup-14b9a2.webp"
         ],
@@ -41248,7 +41248,7 @@
         "name": "5-Stepped · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 420,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-spider-man-vs-venom-symbiote-duality-setup-14b9a2.webp"
         ],
@@ -41281,14 +41281,14 @@
     "tagline": "3-panel stepped crest panoramic art (38×22 in · 19:11)",
     "description": "Dynamic 3-panel tiered split artwork (Left 12×18 in, Center 12×22 in, Right 12×18 in) printed on 300 GSM archival stock.",
     "categorySlug": "split-posters",
-    "basePrice": 137,
+    "basePrice": 250,
     "variants": [
       {
         "id": "var_split_3_stepped_max_verstappen_33_oracle_red_bull_split_6ab69d_stepped-3_matte",
         "name": "3-Stepped · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 137,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-max-verstappen-33-oracle-red-bull-split-6ab69d.webp"
         ],
@@ -41299,7 +41299,7 @@
         "name": "3-Stepped · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 157,
+        "price": 270,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-max-verstappen-33-oracle-red-bull-split-6ab69d.webp"
         ],
@@ -41310,7 +41310,7 @@
         "name": "5-Stepped · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 400,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-max-verstappen-33-oracle-red-bull-split-6ab69d.webp"
         ],
@@ -41321,7 +41321,7 @@
         "name": "5-Stepped · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 420,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-max-verstappen-33-oracle-red-bull-split-6ab69d.webp"
         ],
@@ -41353,14 +41353,14 @@
     "tagline": "3-panel stepped crest panoramic art (38×22 in · 19:11)",
     "description": "Dynamic 3-panel tiered split artwork (Left 12×18 in, Center 12×22 in, Right 12×18 in) printed on 300 GSM archival stock.",
     "categorySlug": "split-posters",
-    "basePrice": 137,
+    "basePrice": 250,
     "variants": [
       {
         "id": "var_split_3_stepped_yamaha_yzf_r1_stepped_split_edition_ac21a6_stepped-3_matte",
         "name": "3-Stepped · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 137,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-yamaha-yzf-r1-stepped-split-edition-ac21a6.webp"
         ],
@@ -41371,7 +41371,7 @@
         "name": "3-Stepped · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 157,
+        "price": 270,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-yamaha-yzf-r1-stepped-split-edition-ac21a6.webp"
         ],
@@ -41382,7 +41382,7 @@
         "name": "5-Stepped · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 400,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-yamaha-yzf-r1-stepped-split-edition-ac21a6.webp"
         ],
@@ -41393,7 +41393,7 @@
         "name": "5-Stepped · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 420,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-yamaha-yzf-r1-stepped-split-edition-ac21a6.webp"
         ],
@@ -41425,14 +41425,14 @@
     "tagline": "3-panel stepped crest panoramic art (38×22 in · 19:11)",
     "description": "Dynamic 3-panel tiered split artwork (Left 12×18 in, Center 12×22 in, Right 12×18 in) printed on 300 GSM archival stock.",
     "categorySlug": "split-posters",
-    "basePrice": 137,
+    "basePrice": 250,
     "variants": [
       {
         "id": "var_split_3_stepped_brad_binder_33_red_bull_ktm_stepped_split_be093d_stepped-3_matte",
         "name": "3-Stepped · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 137,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-brad-binder-33-red-bull-ktm-stepped-split-be093d.webp"
         ],
@@ -41443,7 +41443,7 @@
         "name": "3-Stepped · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 157,
+        "price": 270,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-brad-binder-33-red-bull-ktm-stepped-split-be093d.webp"
         ],
@@ -41454,7 +41454,7 @@
         "name": "5-Stepped · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 400,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-brad-binder-33-red-bull-ktm-stepped-split-be093d.webp"
         ],
@@ -41465,7 +41465,7 @@
         "name": "5-Stepped · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 420,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-3-stepped-brad-binder-33-red-bull-ktm-stepped-split-be093d.webp"
         ],
@@ -41497,14 +41497,14 @@
     "tagline": "5-panel stepped panoramic wall art (44×21 in · 44:21)",
     "description": "Commanding 5-panel graduated crest artwork (44×21 in continuous span) printed on 300 GSM museum-grade stock.",
     "categorySlug": "split-posters",
-    "basePrice": 249,
+    "basePrice": 400,
     "variants": [
       {
         "id": "var_split_5_stepped_tommy_shelby_peaky_blinders_crimson_split_c500f4_stepped-3_matte",
         "name": "3-Stepped · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 137,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-5-stepped-tommy-shelby-peaky-blinders-crimson-split-c500f4.webp"
         ],
@@ -41515,7 +41515,7 @@
         "name": "3-Stepped · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 157,
+        "price": 270,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-5-stepped-tommy-shelby-peaky-blinders-crimson-split-c500f4.webp"
         ],
@@ -41526,7 +41526,7 @@
         "name": "5-Stepped · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 400,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-5-stepped-tommy-shelby-peaky-blinders-crimson-split-c500f4.webp"
         ],
@@ -41537,7 +41537,7 @@
         "name": "5-Stepped · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 420,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-5-stepped-tommy-shelby-peaky-blinders-crimson-split-c500f4.webp"
         ],
@@ -41569,14 +41569,14 @@
     "tagline": "5-panel stepped panoramic wall art (44×21 in · 44:21)",
     "description": "Commanding 5-panel graduated crest artwork (44×21 in continuous span) printed on 300 GSM museum-grade stock.",
     "categorySlug": "split-posters",
-    "basePrice": 249,
+    "basePrice": 400,
     "variants": [
       {
         "id": "var_split_5_stepped_samantha_ruth_prabhu_glamour_neon_split_ef9c29_stepped-3_matte",
         "name": "3-Stepped · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 137,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-5-stepped-samantha-ruth-prabhu-glamour-neon-split-ef9c29.webp"
         ],
@@ -41587,7 +41587,7 @@
         "name": "3-Stepped · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 157,
+        "price": 270,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-5-stepped-samantha-ruth-prabhu-glamour-neon-split-ef9c29.webp"
         ],
@@ -41598,7 +41598,7 @@
         "name": "5-Stepped · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 400,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-5-stepped-samantha-ruth-prabhu-glamour-neon-split-ef9c29.webp"
         ],
@@ -41609,7 +41609,7 @@
         "name": "5-Stepped · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 420,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-5-stepped-samantha-ruth-prabhu-glamour-neon-split-ef9c29.webp"
         ],
@@ -41641,14 +41641,14 @@
     "tagline": "Panoramic continuous side-by-side split wall art (3, 4, or 5 panels)",
     "description": "Engineered for horizontal continuous wall spreads. Choose 3, 4, or 5 side-by-side panels and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_h_spider_man_vs_venom_half_half_symbiote_2097d6_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-spider-man-vs-venom-half-half-symbiote-2097d6.webp"
         ],
@@ -41659,7 +41659,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-spider-man-vs-venom-half-half-symbiote-2097d6.webp"
         ],
@@ -41670,7 +41670,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-spider-man-vs-venom-half-half-symbiote-2097d6.webp"
         ],
@@ -41681,7 +41681,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-spider-man-vs-venom-half-half-symbiote-2097d6.webp"
         ],
@@ -41692,7 +41692,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-spider-man-vs-venom-half-half-symbiote-2097d6.webp"
         ],
@@ -41703,7 +41703,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-spider-man-vs-venom-half-half-symbiote-2097d6.webp"
         ],
@@ -41736,14 +41736,14 @@
     "tagline": "Panoramic continuous side-by-side split wall art (3, 4, or 5 panels)",
     "description": "Engineered for horizontal continuous wall spreads. Choose 3, 4, or 5 side-by-side panels and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_h_venom_crimson_smoke_horizon_32ccfd_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-venom-crimson-smoke-horizon-32ccfd.webp"
         ],
@@ -41754,7 +41754,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-venom-crimson-smoke-horizon-32ccfd.webp"
         ],
@@ -41765,7 +41765,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-venom-crimson-smoke-horizon-32ccfd.webp"
         ],
@@ -41776,7 +41776,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-venom-crimson-smoke-horizon-32ccfd.webp"
         ],
@@ -41787,7 +41787,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-venom-crimson-smoke-horizon-32ccfd.webp"
         ],
@@ -41798,7 +41798,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-venom-crimson-smoke-horizon-32ccfd.webp"
         ],
@@ -41831,14 +41831,14 @@
     "tagline": "Panoramic continuous side-by-side split wall art (3, 4, or 5 panels)",
     "description": "Engineered for horizontal continuous wall spreads. Choose 3, 4, or 5 side-by-side panels and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_h_toyota_supra_smoke_drift_panoramic_3d4535_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-toyota-supra-smoke-drift-panoramic-3d4535.webp"
         ],
@@ -41849,7 +41849,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-toyota-supra-smoke-drift-panoramic-3d4535.webp"
         ],
@@ -41860,7 +41860,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-toyota-supra-smoke-drift-panoramic-3d4535.webp"
         ],
@@ -41871,7 +41871,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-toyota-supra-smoke-drift-panoramic-3d4535.webp"
         ],
@@ -41882,7 +41882,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-toyota-supra-smoke-drift-panoramic-3d4535.webp"
         ],
@@ -41893,7 +41893,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-toyota-supra-smoke-drift-panoramic-3d4535.webp"
         ],
@@ -41927,14 +41927,14 @@
     "tagline": "Panoramic continuous side-by-side split wall art (3, 4, or 5 panels)",
     "description": "Engineered for horizontal continuous wall spreads. Choose 3, 4, or 5 side-by-side panels and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_h_doctor_doom_emerald_sanctum_split_464fc5_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-doctor-doom-emerald-sanctum-split-464fc5.webp"
         ],
@@ -41945,7 +41945,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-doctor-doom-emerald-sanctum-split-464fc5.webp"
         ],
@@ -41956,7 +41956,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-doctor-doom-emerald-sanctum-split-464fc5.webp"
         ],
@@ -41967,7 +41967,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-doctor-doom-emerald-sanctum-split-464fc5.webp"
         ],
@@ -41978,7 +41978,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-doctor-doom-emerald-sanctum-split-464fc5.webp"
         ],
@@ -41989,7 +41989,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-doctor-doom-emerald-sanctum-split-464fc5.webp"
         ],
@@ -42022,14 +42022,14 @@
     "tagline": "Panoramic continuous side-by-side split wall art (3, 4, or 5 panels)",
     "description": "Engineered for horizontal continuous wall spreads. Choose 3, 4, or 5 side-by-side panels and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_h_yamaha_yzf_r1_sunset_highway_panoramic_4e9f90_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-yamaha-yzf-r1-sunset-highway-panoramic-4e9f90.webp"
         ],
@@ -42040,7 +42040,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-yamaha-yzf-r1-sunset-highway-panoramic-4e9f90.webp"
         ],
@@ -42051,7 +42051,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-yamaha-yzf-r1-sunset-highway-panoramic-4e9f90.webp"
         ],
@@ -42062,7 +42062,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-yamaha-yzf-r1-sunset-highway-panoramic-4e9f90.webp"
         ],
@@ -42073,7 +42073,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-yamaha-yzf-r1-sunset-highway-panoramic-4e9f90.webp"
         ],
@@ -42084,7 +42084,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-yamaha-yzf-r1-sunset-highway-panoramic-4e9f90.webp"
         ],
@@ -42117,14 +42117,14 @@
     "tagline": "Panoramic continuous side-by-side split wall art (3, 4, or 5 panels)",
     "description": "Engineered for horizontal continuous wall spreads. Choose 3, 4, or 5 side-by-side panels and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_h_n_w_a_straight_outta_compton_split_555c7e_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-n-w-a-straight-outta-compton-split-555c7e.webp"
         ],
@@ -42135,7 +42135,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-n-w-a-straight-outta-compton-split-555c7e.webp"
         ],
@@ -42146,7 +42146,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-n-w-a-straight-outta-compton-split-555c7e.webp"
         ],
@@ -42157,7 +42157,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-n-w-a-straight-outta-compton-split-555c7e.webp"
         ],
@@ -42168,7 +42168,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-n-w-a-straight-outta-compton-split-555c7e.webp"
         ],
@@ -42179,7 +42179,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-n-w-a-straight-outta-compton-split-555c7e.webp"
         ],
@@ -42212,14 +42212,14 @@
     "tagline": "Panoramic continuous side-by-side split wall art (3, 4, or 5 panels)",
     "description": "Engineered for horizontal continuous wall spreads. Choose 3, 4, or 5 side-by-side panels and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_h_valentino_rossi_46_apex_predator_split_57b3b9_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-valentino-rossi-46-apex-predator-split-57b3b9.webp"
         ],
@@ -42230,7 +42230,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-valentino-rossi-46-apex-predator-split-57b3b9.webp"
         ],
@@ -42241,7 +42241,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-valentino-rossi-46-apex-predator-split-57b3b9.webp"
         ],
@@ -42252,7 +42252,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-valentino-rossi-46-apex-predator-split-57b3b9.webp"
         ],
@@ -42263,7 +42263,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-valentino-rossi-46-apex-predator-split-57b3b9.webp"
         ],
@@ -42274,7 +42274,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-valentino-rossi-46-apex-predator-split-57b3b9.webp"
         ],
@@ -42307,14 +42307,14 @@
     "tagline": "Panoramic continuous side-by-side split wall art (3, 4, or 5 panels)",
     "description": "Engineered for horizontal continuous wall spreads. Choose 3, 4, or 5 side-by-side panels and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_h_miles_morales_neon_spider_hoodie_panoramic_5f3cb9_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-miles-morales-neon-spider-hoodie-panoramic-5f3cb9.webp"
         ],
@@ -42325,7 +42325,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-miles-morales-neon-spider-hoodie-panoramic-5f3cb9.webp"
         ],
@@ -42336,7 +42336,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-miles-morales-neon-spider-hoodie-panoramic-5f3cb9.webp"
         ],
@@ -42347,7 +42347,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-miles-morales-neon-spider-hoodie-panoramic-5f3cb9.webp"
         ],
@@ -42358,7 +42358,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-miles-morales-neon-spider-hoodie-panoramic-5f3cb9.webp"
         ],
@@ -42369,7 +42369,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-miles-morales-neon-spider-hoodie-panoramic-5f3cb9.webp"
         ],
@@ -42402,14 +42402,14 @@
     "tagline": "Panoramic continuous side-by-side split wall art (3, 4, or 5 panels)",
     "description": "Engineered for horizontal continuous wall spreads. Choose 3, 4, or 5 side-by-side panels and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_h_cyberpunk_gunner_neon_red_panoramic_6c09ca_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-cyberpunk-gunner-neon-red-panoramic-6c09ca.webp"
         ],
@@ -42420,7 +42420,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-cyberpunk-gunner-neon-red-panoramic-6c09ca.webp"
         ],
@@ -42431,7 +42431,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-cyberpunk-gunner-neon-red-panoramic-6c09ca.webp"
         ],
@@ -42442,7 +42442,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-cyberpunk-gunner-neon-red-panoramic-6c09ca.webp"
         ],
@@ -42453,7 +42453,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-cyberpunk-gunner-neon-red-panoramic-6c09ca.webp"
         ],
@@ -42464,7 +42464,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-cyberpunk-gunner-neon-red-panoramic-6c09ca.webp"
         ],
@@ -42497,14 +42497,14 @@
     "tagline": "Panoramic continuous side-by-side split wall art (3, 4, or 5 panels)",
     "description": "Engineered for horizontal continuous wall spreads. Choose 3, 4, or 5 side-by-side panels and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_h_the_joker_throne_of_chaos_gotham_arkham_7a96d2_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-the-joker-throne-of-chaos-gotham-arkham-7a96d2.webp"
         ],
@@ -42515,7 +42515,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-the-joker-throne-of-chaos-gotham-arkham-7a96d2.webp"
         ],
@@ -42526,7 +42526,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-the-joker-throne-of-chaos-gotham-arkham-7a96d2.webp"
         ],
@@ -42537,7 +42537,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-the-joker-throne-of-chaos-gotham-arkham-7a96d2.webp"
         ],
@@ -42548,7 +42548,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-the-joker-throne-of-chaos-gotham-arkham-7a96d2.webp"
         ],
@@ -42559,7 +42559,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-the-joker-throne-of-chaos-gotham-arkham-7a96d2.webp"
         ],
@@ -42592,14 +42592,14 @@
     "tagline": "Panoramic continuous side-by-side split wall art (3, 4, or 5 panels)",
     "description": "Engineered for horizontal continuous wall spreads. Choose 3, 4, or 5 side-by-side panels and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_h_spider_man_rooftop_crimson_horizon_a58562_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-spider-man-rooftop-crimson-horizon-a58562.webp"
         ],
@@ -42610,7 +42610,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-spider-man-rooftop-crimson-horizon-a58562.webp"
         ],
@@ -42621,7 +42621,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-spider-man-rooftop-crimson-horizon-a58562.webp"
         ],
@@ -42632,7 +42632,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-spider-man-rooftop-crimson-horizon-a58562.webp"
         ],
@@ -42643,7 +42643,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-spider-man-rooftop-crimson-horizon-a58562.webp"
         ],
@@ -42654,7 +42654,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-spider-man-rooftop-crimson-horizon-a58562.webp"
         ],
@@ -42687,14 +42687,14 @@
     "tagline": "Panoramic continuous side-by-side split wall art (3, 4, or 5 panels)",
     "description": "Engineered for horizontal continuous wall spreads. Choose 3, 4, or 5 side-by-side panels and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_h_son_goku_ultra_instinct_divine_aura_c054f7_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-son-goku-ultra-instinct-divine-aura-c054f7.webp"
         ],
@@ -42705,7 +42705,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-son-goku-ultra-instinct-divine-aura-c054f7.webp"
         ],
@@ -42716,7 +42716,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-son-goku-ultra-instinct-divine-aura-c054f7.webp"
         ],
@@ -42727,7 +42727,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-son-goku-ultra-instinct-divine-aura-c054f7.webp"
         ],
@@ -42738,7 +42738,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-son-goku-ultra-instinct-divine-aura-c054f7.webp"
         ],
@@ -42749,7 +42749,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-son-goku-ultra-instinct-divine-aura-c054f7.webp"
         ],
@@ -42782,14 +42782,14 @@
     "tagline": "Panoramic continuous side-by-side split wall art (3, 4, or 5 panels)",
     "description": "Engineered for horizontal continuous wall spreads. Choose 3, 4, or 5 side-by-side panels and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_h_moon_knight_full_moon_temple_of_khonshu_d341b8_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-moon-knight-full-moon-temple-of-khonshu-d341b8.webp"
         ],
@@ -42800,7 +42800,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-moon-knight-full-moon-temple-of-khonshu-d341b8.webp"
         ],
@@ -42811,7 +42811,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-moon-knight-full-moon-temple-of-khonshu-d341b8.webp"
         ],
@@ -42822,7 +42822,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-moon-knight-full-moon-temple-of-khonshu-d341b8.webp"
         ],
@@ -42833,7 +42833,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-moon-knight-full-moon-temple-of-khonshu-d341b8.webp"
         ],
@@ -42844,7 +42844,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-moon-knight-full-moon-temple-of-khonshu-d341b8.webp"
         ],
@@ -42877,14 +42877,14 @@
     "tagline": "Panoramic continuous side-by-side split wall art (3, 4, or 5 panels)",
     "description": "Engineered for horizontal continuous wall spreads. Choose 3, 4, or 5 side-by-side panels and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_h_call_of_duty_warzone_ghost_tactical_setup_f0134b_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-call-of-duty-warzone-ghost-tactical-setup-f0134b.webp"
         ],
@@ -42895,7 +42895,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-call-of-duty-warzone-ghost-tactical-setup-f0134b.webp"
         ],
@@ -42906,7 +42906,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-call-of-duty-warzone-ghost-tactical-setup-f0134b.webp"
         ],
@@ -42917,7 +42917,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-call-of-duty-warzone-ghost-tactical-setup-f0134b.webp"
         ],
@@ -42928,7 +42928,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-call-of-duty-warzone-ghost-tactical-setup-f0134b.webp"
         ],
@@ -42939,7 +42939,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-call-of-duty-warzone-ghost-tactical-setup-f0134b.webp"
         ],
@@ -42973,14 +42973,14 @@
     "tagline": "Panoramic continuous side-by-side split wall art (3, 4, or 5 panels)",
     "description": "Engineered for horizontal continuous wall spreads. Choose 3, 4, or 5 side-by-side panels and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_h_zenitsu_agatsuma_thunder_breathing_editorial_f0e741_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-zenitsu-agatsuma-thunder-breathing-editorial-f0e741.webp"
         ],
@@ -42991,7 +42991,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-zenitsu-agatsuma-thunder-breathing-editorial-f0e741.webp"
         ],
@@ -43002,7 +43002,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-zenitsu-agatsuma-thunder-breathing-editorial-f0e741.webp"
         ],
@@ -43013,7 +43013,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-zenitsu-agatsuma-thunder-breathing-editorial-f0e741.webp"
         ],
@@ -43024,7 +43024,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-zenitsu-agatsuma-thunder-breathing-editorial-f0e741.webp"
         ],
@@ -43035,7 +43035,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-zenitsu-agatsuma-thunder-breathing-editorial-f0e741.webp"
         ],
@@ -43068,14 +43068,14 @@
     "tagline": "Panoramic continuous side-by-side split wall art (3, 4, or 5 panels)",
     "description": "Engineered for horizontal continuous wall spreads. Choose 3, 4, or 5 side-by-side panels and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_h_justice_league_the_snyder_cut_panoramic_f61f00_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-justice-league-the-snyder-cut-panoramic-f61f00.webp"
         ],
@@ -43086,7 +43086,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-justice-league-the-snyder-cut-panoramic-f61f00.webp"
         ],
@@ -43097,7 +43097,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-justice-league-the-snyder-cut-panoramic-f61f00.webp"
         ],
@@ -43108,7 +43108,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-justice-league-the-snyder-cut-panoramic-f61f00.webp"
         ],
@@ -43119,7 +43119,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-justice-league-the-snyder-cut-panoramic-f61f00.webp"
         ],
@@ -43130,7 +43130,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-justice-league-the-snyder-cut-panoramic-f61f00.webp"
         ],
@@ -43163,14 +43163,14 @@
     "tagline": "Panoramic continuous side-by-side split wall art (3, 4, or 5 panels)",
     "description": "Engineered for horizontal continuous wall spreads. Choose 3, 4, or 5 side-by-side panels and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_h_tommy_shelby_crimson_cigarette_smoke_f6d2b7_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-tommy-shelby-crimson-cigarette-smoke-f6d2b7.webp"
         ],
@@ -43181,7 +43181,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-tommy-shelby-crimson-cigarette-smoke-f6d2b7.webp"
         ],
@@ -43192,7 +43192,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-tommy-shelby-crimson-cigarette-smoke-f6d2b7.webp"
         ],
@@ -43203,7 +43203,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-tommy-shelby-crimson-cigarette-smoke-f6d2b7.webp"
         ],
@@ -43214,7 +43214,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-tommy-shelby-crimson-cigarette-smoke-f6d2b7.webp"
         ],
@@ -43225,7 +43225,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-tommy-shelby-crimson-cigarette-smoke-f6d2b7.webp"
         ],
@@ -43258,14 +43258,14 @@
     "tagline": "Panoramic continuous side-by-side split wall art (3, 4, or 5 panels)",
     "description": "Engineered for horizontal continuous wall spreads. Choose 3, 4, or 5 side-by-side panels and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_h_doctor_doom_iron_man_multiverse_collision_fd4db6_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-doctor-doom-iron-man-multiverse-collision-fd4db6.webp"
         ],
@@ -43276,7 +43276,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-doctor-doom-iron-man-multiverse-collision-fd4db6.webp"
         ],
@@ -43287,7 +43287,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-doctor-doom-iron-man-multiverse-collision-fd4db6.webp"
         ],
@@ -43298,7 +43298,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-doctor-doom-iron-man-multiverse-collision-fd4db6.webp"
         ],
@@ -43309,7 +43309,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-doctor-doom-iron-man-multiverse-collision-fd4db6.webp"
         ],
@@ -43320,7 +43320,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-doctor-doom-iron-man-multiverse-collision-fd4db6.webp"
         ],
@@ -43353,14 +43353,14 @@
     "tagline": "Panoramic continuous side-by-side split wall art (3, 4, or 5 panels)",
     "description": "Engineered for horizontal continuous wall spreads. Choose 3, 4, or 5 side-by-side panels and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_h_miles_morales_brooklyn_rooftop_leap_0b07a6_classic-3-vertical_matte",
         "name": "3-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-miles-morales-brooklyn-rooftop-leap-0b07a6.webp"
         ],
@@ -43371,7 +43371,7 @@
         "name": "3-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-miles-morales-brooklyn-rooftop-leap-0b07a6.webp"
         ],
@@ -43382,7 +43382,7 @@
         "name": "4-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-miles-morales-brooklyn-rooftop-leap-0b07a6.webp"
         ],
@@ -43393,7 +43393,7 @@
         "name": "4-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-miles-morales-brooklyn-rooftop-leap-0b07a6.webp"
         ],
@@ -43404,7 +43404,7 @@
         "name": "5-Panel Horizon · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-miles-morales-brooklyn-rooftop-leap-0b07a6.webp"
         ],
@@ -43415,7 +43415,7 @@
         "name": "5-Panel Horizon · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-h-miles-morales-brooklyn-rooftop-leap-0b07a6.webp"
         ],
@@ -43448,14 +43448,14 @@
     "tagline": "Tall stacked totem split wall art (3, 4, or 5 vertical panels)",
     "description": "Vertical stacked multi-panel composition for tall architectural walls. Configure 3, 4, or 5 panels and finish in the Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_v_thalapathy_vijay_leo_bloody_sweet_totem_0467d3_classic-3-horizontal_matte",
         "name": "3-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-thalapathy-vijay-leo-bloody-sweet-totem-0467d3.webp"
         ],
@@ -43466,7 +43466,7 @@
         "name": "3-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-thalapathy-vijay-leo-bloody-sweet-totem-0467d3.webp"
         ],
@@ -43477,7 +43477,7 @@
         "name": "4-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-thalapathy-vijay-leo-bloody-sweet-totem-0467d3.webp"
         ],
@@ -43488,7 +43488,7 @@
         "name": "4-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-thalapathy-vijay-leo-bloody-sweet-totem-0467d3.webp"
         ],
@@ -43499,7 +43499,7 @@
         "name": "5-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-thalapathy-vijay-leo-bloody-sweet-totem-0467d3.webp"
         ],
@@ -43510,7 +43510,7 @@
         "name": "5-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-thalapathy-vijay-leo-bloody-sweet-totem-0467d3.webp"
         ],
@@ -43543,14 +43543,14 @@
     "tagline": "Tall stacked totem split wall art (3, 4, or 5 vertical panels)",
     "description": "Vertical stacked multi-panel composition for tall architectural walls. Configure 3, 4, or 5 panels and finish in the Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_v_oscar_piastri_81_mclaren_f1_papaya_totem_47766b_classic-3-horizontal_matte",
         "name": "3-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-oscar-piastri-81-mclaren-f1-papaya-totem-47766b.webp"
         ],
@@ -43561,7 +43561,7 @@
         "name": "3-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-oscar-piastri-81-mclaren-f1-papaya-totem-47766b.webp"
         ],
@@ -43572,7 +43572,7 @@
         "name": "4-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-oscar-piastri-81-mclaren-f1-papaya-totem-47766b.webp"
         ],
@@ -43583,7 +43583,7 @@
         "name": "4-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-oscar-piastri-81-mclaren-f1-papaya-totem-47766b.webp"
         ],
@@ -43594,7 +43594,7 @@
         "name": "5-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-oscar-piastri-81-mclaren-f1-papaya-totem-47766b.webp"
         ],
@@ -43605,7 +43605,7 @@
         "name": "5-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-oscar-piastri-81-mclaren-f1-papaya-totem-47766b.webp"
         ],
@@ -43638,14 +43638,14 @@
     "tagline": "Tall stacked totem split wall art (3, 4, or 5 vertical panels)",
     "description": "Vertical stacked multi-panel composition for tall architectural walls. Configure 3, 4, or 5 panels and finish in the Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_v_formula_1_monolith_studio_apex_totem_554cf6_classic-3-horizontal_matte",
         "name": "3-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-formula-1-monolith-studio-apex-totem-554cf6.webp"
         ],
@@ -43656,7 +43656,7 @@
         "name": "3-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-formula-1-monolith-studio-apex-totem-554cf6.webp"
         ],
@@ -43667,7 +43667,7 @@
         "name": "4-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-formula-1-monolith-studio-apex-totem-554cf6.webp"
         ],
@@ -43678,7 +43678,7 @@
         "name": "4-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-formula-1-monolith-studio-apex-totem-554cf6.webp"
         ],
@@ -43689,7 +43689,7 @@
         "name": "5-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-formula-1-monolith-studio-apex-totem-554cf6.webp"
         ],
@@ -43700,7 +43700,7 @@
         "name": "5-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-formula-1-monolith-studio-apex-totem-554cf6.webp"
         ],
@@ -43733,14 +43733,14 @@
     "tagline": "Tall stacked totem split wall art (3, 4, or 5 vertical panels)",
     "description": "Vertical stacked multi-panel composition for tall architectural walls. Configure 3, 4, or 5 panels and finish in the Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_v_moon_knight_khonshu_archway_totem_5fdcd8_classic-3-horizontal_matte",
         "name": "3-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-moon-knight-khonshu-archway-totem-5fdcd8.webp"
         ],
@@ -43751,7 +43751,7 @@
         "name": "3-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-moon-knight-khonshu-archway-totem-5fdcd8.webp"
         ],
@@ -43762,7 +43762,7 @@
         "name": "4-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-moon-knight-khonshu-archway-totem-5fdcd8.webp"
         ],
@@ -43773,7 +43773,7 @@
         "name": "4-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-moon-knight-khonshu-archway-totem-5fdcd8.webp"
         ],
@@ -43784,7 +43784,7 @@
         "name": "5-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-moon-knight-khonshu-archway-totem-5fdcd8.webp"
         ],
@@ -43795,7 +43795,7 @@
         "name": "5-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-moon-knight-khonshu-archway-totem-5fdcd8.webp"
         ],
@@ -43828,14 +43828,14 @@
     "tagline": "Tall stacked totem split wall art (3, 4, or 5 vertical panels)",
     "description": "Vertical stacked multi-panel composition for tall architectural walls. Configure 3, 4, or 5 panels and finish in the Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_v_the_batman_gotham_rain_nocturne_totem_9776c4_classic-3-horizontal_matte",
         "name": "3-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-the-batman-gotham-rain-nocturne-totem-9776c4.webp"
         ],
@@ -43846,7 +43846,7 @@
         "name": "3-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-the-batman-gotham-rain-nocturne-totem-9776c4.webp"
         ],
@@ -43857,7 +43857,7 @@
         "name": "4-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-the-batman-gotham-rain-nocturne-totem-9776c4.webp"
         ],
@@ -43868,7 +43868,7 @@
         "name": "4-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-the-batman-gotham-rain-nocturne-totem-9776c4.webp"
         ],
@@ -43879,7 +43879,7 @@
         "name": "5-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-the-batman-gotham-rain-nocturne-totem-9776c4.webp"
         ],
@@ -43890,7 +43890,7 @@
         "name": "5-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-the-batman-gotham-rain-nocturne-totem-9776c4.webp"
         ],
@@ -43923,14 +43923,14 @@
     "tagline": "Tall stacked totem split wall art (3, 4, or 5 vertical panels)",
     "description": "Vertical stacked multi-panel composition for tall architectural walls. Configure 3, 4, or 5 panels and finish in the Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_v_all_bones_no_ego_dark_manga_totem_f207d3_classic-3-horizontal_matte",
         "name": "3-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-all-bones-no-ego-dark-manga-totem-f207d3.webp"
         ],
@@ -43941,7 +43941,7 @@
         "name": "3-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-all-bones-no-ego-dark-manga-totem-f207d3.webp"
         ],
@@ -43952,7 +43952,7 @@
         "name": "4-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-all-bones-no-ego-dark-manga-totem-f207d3.webp"
         ],
@@ -43963,7 +43963,7 @@
         "name": "4-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-all-bones-no-ego-dark-manga-totem-f207d3.webp"
         ],
@@ -43974,7 +43974,7 @@
         "name": "5-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-all-bones-no-ego-dark-manga-totem-f207d3.webp"
         ],
@@ -43985,7 +43985,7 @@
         "name": "5-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-all-bones-no-ego-dark-manga-totem-f207d3.webp"
         ],
@@ -44018,14 +44018,14 @@
     "tagline": "Tall stacked totem split wall art (3, 4, or 5 vertical panels)",
     "description": "Vertical stacked multi-panel composition for tall architectural walls. Configure 3, 4, or 5 panels and finish in the Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 179,
+    "basePrice": 110,
     "variants": [
       {
         "id": "var_split_classic_v_avengers_sunset_emblem_horizon_totem_fae964_classic-3-horizontal_matte",
         "name": "3-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 179,
+        "price": 110,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-avengers-sunset-emblem-horizon-totem-fae964.webp"
         ],
@@ -44036,7 +44036,7 @@
         "name": "3-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 199,
+        "price": 130,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-avengers-sunset-emblem-horizon-totem-fae964.webp"
         ],
@@ -44047,7 +44047,7 @@
         "name": "4-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-avengers-sunset-emblem-horizon-totem-fae964.webp"
         ],
@@ -44058,7 +44058,7 @@
         "name": "4-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-avengers-sunset-emblem-horizon-totem-fae964.webp"
         ],
@@ -44069,7 +44069,7 @@
         "name": "5-Panel Totem · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 249,
+        "price": 190,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-avengers-sunset-emblem-horizon-totem-fae964.webp"
         ],
@@ -44080,7 +44080,7 @@
         "name": "5-Panel Totem · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 269,
+        "price": 210,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-classic-v-avengers-sunset-emblem-horizon-totem-fae964.webp"
         ],
@@ -44113,14 +44113,14 @@
     "tagline": "Architectural grid mosaic split art (2×2, 3×2, or 3×3 matrix)",
     "description": "Symmetrical multi-panel tile composition. Select 2×2, 3×2, or 3×3 grid layouts and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 214,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_split_grid_doctor_doom_iron_man_multiverse_face_off_0055e0_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-doctor-doom-iron-man-multiverse-face-off-0055e0.webp"
         ],
@@ -44131,7 +44131,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-doctor-doom-iron-man-multiverse-face-off-0055e0.webp"
         ],
@@ -44142,7 +44142,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-doctor-doom-iron-man-multiverse-face-off-0055e0.webp"
         ],
@@ -44153,7 +44153,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-doctor-doom-iron-man-multiverse-face-off-0055e0.webp"
         ],
@@ -44164,7 +44164,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-doctor-doom-iron-man-multiverse-face-off-0055e0.webp"
         ],
@@ -44175,7 +44175,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-doctor-doom-iron-man-multiverse-face-off-0055e0.webp"
         ],
@@ -44208,14 +44208,14 @@
     "tagline": "Architectural grid mosaic split art (2×2, 3×2, or 3×3 matrix)",
     "description": "Symmetrical multi-panel tile composition. Select 2×2, 3×2, or 3×3 grid layouts and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 214,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_split_grid_miles_morales_drip_chain_spider_0bcd7e_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-miles-morales-drip-chain-spider-0bcd7e.webp"
         ],
@@ -44226,7 +44226,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-miles-morales-drip-chain-spider-0bcd7e.webp"
         ],
@@ -44237,7 +44237,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-miles-morales-drip-chain-spider-0bcd7e.webp"
         ],
@@ -44248,7 +44248,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-miles-morales-drip-chain-spider-0bcd7e.webp"
         ],
@@ -44259,7 +44259,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-miles-morales-drip-chain-spider-0bcd7e.webp"
         ],
@@ -44270,7 +44270,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-miles-morales-drip-chain-spider-0bcd7e.webp"
         ],
@@ -44303,14 +44303,14 @@
     "tagline": "Architectural grid mosaic split art (2×2, 3×2, or 3×3 matrix)",
     "description": "Symmetrical multi-panel tile composition. Select 2×2, 3×2, or 3×3 grid layouts and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 214,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_split_grid_zenitsu_agatsuma_thunder_flash_grid_19f343_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-zenitsu-agatsuma-thunder-flash-grid-19f343.webp"
         ],
@@ -44321,7 +44321,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-zenitsu-agatsuma-thunder-flash-grid-19f343.webp"
         ],
@@ -44332,7 +44332,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-zenitsu-agatsuma-thunder-flash-grid-19f343.webp"
         ],
@@ -44343,7 +44343,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-zenitsu-agatsuma-thunder-flash-grid-19f343.webp"
         ],
@@ -44354,7 +44354,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-zenitsu-agatsuma-thunder-flash-grid-19f343.webp"
         ],
@@ -44365,7 +44365,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-zenitsu-agatsuma-thunder-flash-grid-19f343.webp"
         ],
@@ -44397,14 +44397,14 @@
     "tagline": "Architectural grid mosaic split art (2×2, 3×2, or 3×3 matrix)",
     "description": "Symmetrical multi-panel tile composition. Select 2×2, 3×2, or 3×3 grid layouts and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 214,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_split_grid_spider_man_crimson_twilight_rooftop_grid_1e308c_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-spider-man-crimson-twilight-rooftop-grid-1e308c.webp"
         ],
@@ -44415,7 +44415,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-spider-man-crimson-twilight-rooftop-grid-1e308c.webp"
         ],
@@ -44426,7 +44426,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-spider-man-crimson-twilight-rooftop-grid-1e308c.webp"
         ],
@@ -44437,7 +44437,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-spider-man-crimson-twilight-rooftop-grid-1e308c.webp"
         ],
@@ -44448,7 +44448,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-spider-man-crimson-twilight-rooftop-grid-1e308c.webp"
         ],
@@ -44459,7 +44459,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-spider-man-crimson-twilight-rooftop-grid-1e308c.webp"
         ],
@@ -44491,14 +44491,14 @@
     "tagline": "Architectural grid mosaic split art (2×2, 3×2, or 3×3 matrix)",
     "description": "Symmetrical multi-panel tile composition. Select 2×2, 3×2, or 3×3 grid layouts and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 214,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_split_grid_son_goku_ultra_instinct_power_surge_grid_2e4822_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-son-goku-ultra-instinct-power-surge-grid-2e4822.webp"
         ],
@@ -44509,7 +44509,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-son-goku-ultra-instinct-power-surge-grid-2e4822.webp"
         ],
@@ -44520,7 +44520,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-son-goku-ultra-instinct-power-surge-grid-2e4822.webp"
         ],
@@ -44531,7 +44531,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-son-goku-ultra-instinct-power-surge-grid-2e4822.webp"
         ],
@@ -44542,7 +44542,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-son-goku-ultra-instinct-power-surge-grid-2e4822.webp"
         ],
@@ -44553,7 +44553,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-son-goku-ultra-instinct-power-surge-grid-2e4822.webp"
         ],
@@ -44585,14 +44585,14 @@
     "tagline": "Architectural grid mosaic split art (2×2, 3×2, or 3×3 matrix)",
     "description": "Symmetrical multi-panel tile composition. Select 2×2, 3×2, or 3×3 grid layouts and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 214,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_split_grid_yamaha_yzf_r1_sunset_highway_grid_39003d_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-yamaha-yzf-r1-sunset-highway-grid-39003d.webp"
         ],
@@ -44603,7 +44603,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-yamaha-yzf-r1-sunset-highway-grid-39003d.webp"
         ],
@@ -44614,7 +44614,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-yamaha-yzf-r1-sunset-highway-grid-39003d.webp"
         ],
@@ -44625,7 +44625,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-yamaha-yzf-r1-sunset-highway-grid-39003d.webp"
         ],
@@ -44636,7 +44636,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-yamaha-yzf-r1-sunset-highway-grid-39003d.webp"
         ],
@@ -44647,7 +44647,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-yamaha-yzf-r1-sunset-highway-grid-39003d.webp"
         ],
@@ -44679,14 +44679,14 @@
     "tagline": "Architectural grid mosaic split art (2×2, 3×2, or 3×3 matrix)",
     "description": "Symmetrical multi-panel tile composition. Select 2×2, 3×2, or 3×3 grid layouts and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 214,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_split_grid_venom_crimson_fire_grid_matrix_5899a9_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-venom-crimson-fire-grid-matrix-5899a9.webp"
         ],
@@ -44697,7 +44697,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-venom-crimson-fire-grid-matrix-5899a9.webp"
         ],
@@ -44708,7 +44708,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-venom-crimson-fire-grid-matrix-5899a9.webp"
         ],
@@ -44719,7 +44719,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-venom-crimson-fire-grid-matrix-5899a9.webp"
         ],
@@ -44730,7 +44730,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-venom-crimson-fire-grid-matrix-5899a9.webp"
         ],
@@ -44741,7 +44741,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-venom-crimson-fire-grid-matrix-5899a9.webp"
         ],
@@ -44773,14 +44773,14 @@
     "tagline": "Architectural grid mosaic split art (2×2, 3×2, or 3×3 matrix)",
     "description": "Symmetrical multi-panel tile composition. Select 2×2, 3×2, or 3×3 grid layouts and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 214,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_split_grid_tommy_shelby_birmingham_shadows_grid_5ae2ff_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-tommy-shelby-birmingham-shadows-grid-5ae2ff.webp"
         ],
@@ -44791,7 +44791,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-tommy-shelby-birmingham-shadows-grid-5ae2ff.webp"
         ],
@@ -44802,7 +44802,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-tommy-shelby-birmingham-shadows-grid-5ae2ff.webp"
         ],
@@ -44813,7 +44813,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-tommy-shelby-birmingham-shadows-grid-5ae2ff.webp"
         ],
@@ -44824,7 +44824,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-tommy-shelby-birmingham-shadows-grid-5ae2ff.webp"
         ],
@@ -44835,7 +44835,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-tommy-shelby-birmingham-shadows-grid-5ae2ff.webp"
         ],
@@ -44867,14 +44867,14 @@
     "tagline": "Architectural grid mosaic split art (2×2, 3×2, or 3×3 matrix)",
     "description": "Symmetrical multi-panel tile composition. Select 2×2, 3×2, or 3×3 grid layouts and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 214,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_split_grid_doctor_doom_emerald_sanctum_grid_739fcd_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-doctor-doom-emerald-sanctum-grid-739fcd.webp"
         ],
@@ -44885,7 +44885,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-doctor-doom-emerald-sanctum-grid-739fcd.webp"
         ],
@@ -44896,7 +44896,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-doctor-doom-emerald-sanctum-grid-739fcd.webp"
         ],
@@ -44907,7 +44907,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-doctor-doom-emerald-sanctum-grid-739fcd.webp"
         ],
@@ -44918,7 +44918,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-doctor-doom-emerald-sanctum-grid-739fcd.webp"
         ],
@@ -44929,7 +44929,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-doctor-doom-emerald-sanctum-grid-739fcd.webp"
         ],
@@ -44961,14 +44961,14 @@
     "tagline": "Architectural grid mosaic split art (2×2, 3×2, or 3×3 matrix)",
     "description": "Symmetrical multi-panel tile composition. Select 2×2, 3×2, or 3×3 grid layouts and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 214,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_split_grid_spider_man_venom_split_face_grid_matrix_87b422_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-spider-man-venom-split-face-grid-matrix-87b422.webp"
         ],
@@ -44979,7 +44979,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-spider-man-venom-split-face-grid-matrix-87b422.webp"
         ],
@@ -44990,7 +44990,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-spider-man-venom-split-face-grid-matrix-87b422.webp"
         ],
@@ -45001,7 +45001,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-spider-man-venom-split-face-grid-matrix-87b422.webp"
         ],
@@ -45012,7 +45012,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-spider-man-venom-split-face-grid-matrix-87b422.webp"
         ],
@@ -45023,7 +45023,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-spider-man-venom-split-face-grid-matrix-87b422.webp"
         ],
@@ -45055,14 +45055,14 @@
     "tagline": "Architectural grid mosaic split art (2×2, 3×2, or 3×3 matrix)",
     "description": "Symmetrical multi-panel tile composition. Select 2×2, 3×2, or 3×3 grid layouts and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 214,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_split_grid_justice_league_stronger_united_grid_a94469_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-justice-league-stronger-united-grid-a94469.webp"
         ],
@@ -45073,7 +45073,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-justice-league-stronger-united-grid-a94469.webp"
         ],
@@ -45084,7 +45084,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-justice-league-stronger-united-grid-a94469.webp"
         ],
@@ -45095,7 +45095,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-justice-league-stronger-united-grid-a94469.webp"
         ],
@@ -45106,7 +45106,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-justice-league-stronger-united-grid-a94469.webp"
         ],
@@ -45117,7 +45117,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-justice-league-stronger-united-grid-a94469.webp"
         ],
@@ -45149,14 +45149,14 @@
     "tagline": "Architectural grid mosaic split art (2×2, 3×2, or 3×3 matrix)",
     "description": "Symmetrical multi-panel tile composition. Select 2×2, 3×2, or 3×3 grid layouts and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 214,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_split_grid_n_w_a_straight_outta_compton_grid_b21b5b_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-n-w-a-straight-outta-compton-grid-b21b5b.webp"
         ],
@@ -45167,7 +45167,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-n-w-a-straight-outta-compton-grid-b21b5b.webp"
         ],
@@ -45178,7 +45178,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-n-w-a-straight-outta-compton-grid-b21b5b.webp"
         ],
@@ -45189,7 +45189,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-n-w-a-straight-outta-compton-grid-b21b5b.webp"
         ],
@@ -45200,7 +45200,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-n-w-a-straight-outta-compton-grid-b21b5b.webp"
         ],
@@ -45211,7 +45211,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-n-w-a-straight-outta-compton-grid-b21b5b.webp"
         ],
@@ -45243,14 +45243,14 @@
     "tagline": "Architectural grid mosaic split art (2×2, 3×2, or 3×3 matrix)",
     "description": "Symmetrical multi-panel tile composition. Select 2×2, 3×2, or 3×3 grid layouts and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 214,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_split_grid_valentino_rossi_46_motogp_grid_matrix_bc263f_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-valentino-rossi-46-motogp-grid-matrix-bc263f.webp"
         ],
@@ -45261,7 +45261,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-valentino-rossi-46-motogp-grid-matrix-bc263f.webp"
         ],
@@ -45272,7 +45272,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-valentino-rossi-46-motogp-grid-matrix-bc263f.webp"
         ],
@@ -45283,7 +45283,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-valentino-rossi-46-motogp-grid-matrix-bc263f.webp"
         ],
@@ -45294,7 +45294,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-valentino-rossi-46-motogp-grid-matrix-bc263f.webp"
         ],
@@ -45305,7 +45305,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-valentino-rossi-46-motogp-grid-matrix-bc263f.webp"
         ],
@@ -45337,14 +45337,14 @@
     "tagline": "Architectural grid mosaic split art (2×2, 3×2, or 3×3 matrix)",
     "description": "Symmetrical multi-panel tile composition. Select 2×2, 3×2, or 3×3 grid layouts and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 214,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_split_grid_moon_knight_lunar_shrine_grid_c184aa_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-moon-knight-lunar-shrine-grid-c184aa.webp"
         ],
@@ -45355,7 +45355,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-moon-knight-lunar-shrine-grid-c184aa.webp"
         ],
@@ -45366,7 +45366,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-moon-knight-lunar-shrine-grid-c184aa.webp"
         ],
@@ -45377,7 +45377,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-moon-knight-lunar-shrine-grid-c184aa.webp"
         ],
@@ -45388,7 +45388,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-moon-knight-lunar-shrine-grid-c184aa.webp"
         ],
@@ -45399,7 +45399,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-moon-knight-lunar-shrine-grid-c184aa.webp"
         ],
@@ -45431,14 +45431,14 @@
     "tagline": "Architectural grid mosaic split art (2×2, 3×2, or 3×3 matrix)",
     "description": "Symmetrical multi-panel tile composition. Select 2×2, 3×2, or 3×3 grid layouts and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 214,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_split_grid_simon_ghost_riley_warzone_night_vision_grid_d4b9b6_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-simon-ghost-riley-warzone-night-vision-grid-d4b9b6.webp"
         ],
@@ -45449,7 +45449,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-simon-ghost-riley-warzone-night-vision-grid-d4b9b6.webp"
         ],
@@ -45460,7 +45460,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-simon-ghost-riley-warzone-night-vision-grid-d4b9b6.webp"
         ],
@@ -45471,7 +45471,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-simon-ghost-riley-warzone-night-vision-grid-d4b9b6.webp"
         ],
@@ -45482,7 +45482,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-simon-ghost-riley-warzone-night-vision-grid-d4b9b6.webp"
         ],
@@ -45493,7 +45493,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-simon-ghost-riley-warzone-night-vision-grid-d4b9b6.webp"
         ],
@@ -45525,14 +45525,14 @@
     "tagline": "Architectural grid mosaic split art (2×2, 3×2, or 3×3 matrix)",
     "description": "Symmetrical multi-panel tile composition. Select 2×2, 3×2, or 3×3 grid layouts and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 214,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_split_grid_cyberpunk_gunner_neon_red_grid_e3c3d4_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-cyberpunk-gunner-neon-red-grid-e3c3d4.webp"
         ],
@@ -45543,7 +45543,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-cyberpunk-gunner-neon-red-grid-e3c3d4.webp"
         ],
@@ -45554,7 +45554,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-cyberpunk-gunner-neon-red-grid-e3c3d4.webp"
         ],
@@ -45565,7 +45565,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-cyberpunk-gunner-neon-red-grid-e3c3d4.webp"
         ],
@@ -45576,7 +45576,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-cyberpunk-gunner-neon-red-grid-e3c3d4.webp"
         ],
@@ -45587,7 +45587,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-cyberpunk-gunner-neon-red-grid-e3c3d4.webp"
         ],
@@ -45619,14 +45619,14 @@
     "tagline": "Architectural grid mosaic split art (2×2, 3×2, or 3×3 matrix)",
     "description": "Symmetrical multi-panel tile composition. Select 2×2, 3×2, or 3×3 grid layouts and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 214,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_split_grid_miles_morales_web_slinger_grid_matrix_e69997_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-miles-morales-web-slinger-grid-matrix-e69997.webp"
         ],
@@ -45637,7 +45637,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-miles-morales-web-slinger-grid-matrix-e69997.webp"
         ],
@@ -45648,7 +45648,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-miles-morales-web-slinger-grid-matrix-e69997.webp"
         ],
@@ -45659,7 +45659,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-miles-morales-web-slinger-grid-matrix-e69997.webp"
         ],
@@ -45670,7 +45670,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-miles-morales-web-slinger-grid-matrix-e69997.webp"
         ],
@@ -45681,7 +45681,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-miles-morales-web-slinger-grid-matrix-e69997.webp"
         ],
@@ -45713,14 +45713,14 @@
     "tagline": "Architectural grid mosaic split art (2×2, 3×2, or 3×3 matrix)",
     "description": "Symmetrical multi-panel tile composition. Select 2×2, 3×2, or 3×3 grid layouts and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 214,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_split_grid_the_joker_arkham_chaos_grid_matrix_ea843d_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-the-joker-arkham-chaos-grid-matrix-ea843d.webp"
         ],
@@ -45731,7 +45731,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-the-joker-arkham-chaos-grid-matrix-ea843d.webp"
         ],
@@ -45742,7 +45742,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-the-joker-arkham-chaos-grid-matrix-ea843d.webp"
         ],
@@ -45753,7 +45753,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-the-joker-arkham-chaos-grid-matrix-ea843d.webp"
         ],
@@ -45764,7 +45764,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-the-joker-arkham-chaos-grid-matrix-ea843d.webp"
         ],
@@ -45775,7 +45775,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-the-joker-arkham-chaos-grid-matrix-ea843d.webp"
         ],
@@ -45807,14 +45807,14 @@
     "tagline": "Architectural grid mosaic split art (2×2, 3×2, or 3×3 matrix)",
     "description": "Symmetrical multi-panel tile composition. Select 2×2, 3×2, or 3×3 grid layouts and finish in the Split Poster Visualizer.",
     "categorySlug": "split-posters",
-    "basePrice": 214,
+    "basePrice": 150,
     "variants": [
       {
         "id": "var_split_grid_toyota_supra_jdm_drift_master_grid_ecff18_grid-2x2_matte",
         "name": "2×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 214,
+        "price": 150,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-toyota-supra-jdm-drift-master-grid-ecff18.webp"
         ],
@@ -45825,7 +45825,7 @@
         "name": "2×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 234,
+        "price": 170,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-toyota-supra-jdm-drift-master-grid-ecff18.webp"
         ],
@@ -45836,7 +45836,7 @@
         "name": "3×2 Grid · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 284,
+        "price": 230,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-toyota-supra-jdm-drift-master-grid-ecff18.webp"
         ],
@@ -45847,7 +45847,7 @@
         "name": "3×2 Grid · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 304,
+        "price": 250,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-toyota-supra-jdm-drift-master-grid-ecff18.webp"
         ],
@@ -45858,7 +45858,7 @@
         "name": "3×3 Matrix · Matte Finish",
         "color": "Matte Finish",
         "colorHex": "#121214",
-        "price": 389,
+        "price": 350,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-toyota-supra-jdm-drift-master-grid-ecff18.webp"
         ],
@@ -45869,7 +45869,7 @@
         "name": "3×3 Matrix · Gloss Finish",
         "color": "Gloss Finish",
         "colorHex": "#C45D3E",
-        "price": 409,
+        "price": 370,
         "images": [
           "https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev/posters/split/split-grid-toyota-supra-jdm-drift-master-grid-ecff18.webp"
         ],

@@ -7,6 +7,10 @@ export interface SplitTypeOption {
   label: string;
   shortLabel: string;
   description: string;
+  overallSizeIn: string;
+  overallSizeCm: string;
+  panelSizeDetail: string;
+  aspectRatioLabel: string;
   layoutStyle: SplitLayoutStyle;
   orientation: SplitOrientation;
   panelCount: number;
@@ -22,117 +26,209 @@ export const SPLIT_TYPE_OPTIONS: SplitTypeOption[] = [
     id: 'stepped-3',
     label: '3-Stepped Crest',
     shortLabel: '3-Stepped',
-    description: '12×18 · 12×22 · 12×18 in (19:11)',
+    description: '38 × 22 in overall · Left/Right 12×18" · Center 12×22"',
+    overallSizeIn: '38 × 22 in',
+    overallSizeCm: '96.5 × 55.9 cm',
+    panelSizeDetail: 'Left & Right: 12 × 18 in · Center: 12 × 22 in (1" wall gap)',
+    aspectRatioLabel: '19:11',
     layoutStyle: 'stepped',
     orientation: 'vertical',
     panelCount: 3,
-    mattePrice: 137,
+    mattePrice: 250,
   },
   {
     id: 'stepped-5',
     label: '5-Stepped Crest',
     shortLabel: '5-Stepped',
-    description: '8×15 to 8×21 in crest (44:21)',
+    description: '44 × 21 in overall · 8×15" / 8×18" / 8×21" / 8×18" / 8×15"',
+    overallSizeIn: '44 × 21 in',
+    overallSizeCm: '111.8 × 53.3 cm',
+    panelSizeDetail: '8×15" · 8×18" · 8×21" · 8×18" · 8×15 in (1" wall gap)',
+    aspectRatioLabel: '44:21',
     layoutStyle: 'stepped',
     orientation: 'vertical',
     panelCount: 5,
-    mattePrice: 249,
+    mattePrice: 400,
   },
   {
     id: 'classic-3-vertical',
-    label: 'Classic 3-Panel (Side-by-Side)',
+    label: 'Classic 3-Panel (Horizontal)',
     shortLabel: '3-Panel Horizon',
-    description: '3 continuous horizontal panels (17:8)',
+    description: '24.81 × 11.69 in overall · 3 × A4 panels side-by-side',
+    overallSizeIn: '24.81 × 11.69 in',
+    overallSizeCm: '63.0 × 29.7 cm',
+    panelSizeDetail: '3 × A4 panels (8.27 × 11.69 in each)',
+    aspectRatioLabel: '17:8',
     layoutStyle: 'classic',
     orientation: 'vertical',
     panelCount: 3,
-    mattePrice: 179,
+    mattePrice: 110,
   },
   {
     id: 'classic-4-vertical',
-    label: 'Classic 4-Panel (Side-by-Side)',
+    label: 'Classic 4-Panel (Horizontal)',
     shortLabel: '4-Panel Horizon',
-    description: '4 continuous panoramic panels (17:6)',
+    description: '33.08 × 11.69 in overall · 4 × A4 panels side-by-side',
+    overallSizeIn: '33.08 × 11.69 in',
+    overallSizeCm: '84.0 × 29.7 cm',
+    panelSizeDetail: '4 × A4 panels (8.27 × 11.69 in each)',
+    aspectRatioLabel: '17:6',
     layoutStyle: 'classic',
     orientation: 'vertical',
     panelCount: 4,
-    mattePrice: 214,
+    mattePrice: 150,
   },
   {
     id: 'classic-5-vertical',
-    label: 'Classic 5-Panel (Side-by-Side)',
+    label: 'Classic 5-Panel (Horizontal)',
     shortLabel: '5-Panel Horizon',
-    description: '5 wide panoramic panels (7:2)',
+    description: '41.35 × 11.69 in overall · 5 × A4 panels side-by-side',
+    overallSizeIn: '41.35 × 11.69 in',
+    overallSizeCm: '105.0 × 29.7 cm',
+    panelSizeDetail: '5 × A4 panels (8.27 × 11.69 in each)',
+    aspectRatioLabel: '7:2',
     layoutStyle: 'classic',
     orientation: 'vertical',
     panelCount: 5,
-    mattePrice: 249,
+    mattePrice: 190,
   },
   {
     id: 'classic-3-horizontal',
-    label: 'Classic 3-Panel (Top-to-Bottom)',
+    label: 'Classic 3-Panel (Vertical Totem)',
     shortLabel: '3-Panel Totem',
-    description: '3 stacked vertical totem panels',
+    description: '8.27 × 35.07 in overall · 3 × A4 panels stacked',
+    overallSizeIn: '8.27 × 35.07 in',
+    overallSizeCm: '21.0 × 89.1 cm',
+    panelSizeDetail: '3 × A4 panels (8.27 × 11.69 in each, vertical stack)',
+    aspectRatioLabel: '4:17',
     layoutStyle: 'classic',
     orientation: 'horizontal',
     panelCount: 3,
-    mattePrice: 179,
+    mattePrice: 110,
   },
   {
     id: 'classic-4-horizontal',
-    label: 'Classic 4-Panel (Top-to-Bottom)',
+    label: 'Classic 4-Panel (Vertical Totem)',
     shortLabel: '4-Panel Totem',
-    description: '4 stacked vertical totem panels',
+    description: '8.27 × 46.76 in overall · 4 × A4 panels stacked',
+    overallSizeIn: '8.27 × 46.76 in',
+    overallSizeCm: '21.0 × 118.8 cm',
+    panelSizeDetail: '4 × A4 panels (8.27 × 11.69 in each, vertical stack)',
+    aspectRatioLabel: '3:17',
     layoutStyle: 'classic',
     orientation: 'horizontal',
     panelCount: 4,
-    mattePrice: 214,
+    mattePrice: 150,
   },
   {
     id: 'classic-5-horizontal',
-    label: 'Classic 5-Panel (Top-to-Bottom)',
+    label: 'Classic 5-Panel (Vertical Totem)',
     shortLabel: '5-Panel Totem',
-    description: '5 tall vertical totem panels',
+    description: '8.27 × 58.45 in overall · 5 × A4 panels stacked',
+    overallSizeIn: '8.27 × 58.45 in',
+    overallSizeCm: '21.0 × 148.5 cm',
+    panelSizeDetail: '5 × A4 panels (8.27 × 11.69 in each, vertical stack)',
+    aspectRatioLabel: '1:7',
     layoutStyle: 'classic',
     orientation: 'horizontal',
     panelCount: 5,
-    mattePrice: 249,
+    mattePrice: 190,
   },
   {
     id: 'grid-2x2',
-    label: '2×2 Grid Mosaic',
+    label: '2×2 Grid Mosaic (Portrait)',
     shortLabel: '2×2 Grid',
-    description: '4-tile balanced gallery grid',
+    description: '16.54 × 23.38 in overall · 4 × A4 Portrait tiles (5:7)',
+    overallSizeIn: '16.54 × 23.38 in',
+    overallSizeCm: '42.0 × 59.4 cm',
+    panelSizeDetail: '4 × A4 tiles (8.27 × 11.69 in each)',
+    aspectRatioLabel: '5:7',
     layoutStyle: 'grid',
     orientation: 'vertical',
     panelCount: 4,
     cols: 2,
     rows: 2,
-    mattePrice: 214,
+    mattePrice: 150,
   },
   {
     id: 'grid-3x2',
-    label: '3×2 Grid Mosaic',
+    label: '3×2 Grid Mosaic (Portrait)',
     shortLabel: '3×2 Grid',
-    description: '6-tile architectural mosaic (17:16)',
+    description: '24.81 × 23.38 in overall · 6 × A4 Portrait tiles (17:16)',
+    overallSizeIn: '24.81 × 23.38 in',
+    overallSizeCm: '63.0 × 59.4 cm',
+    panelSizeDetail: '6 × A4 tiles (8.27 × 11.69 in each)',
+    aspectRatioLabel: '17:16',
     layoutStyle: 'grid',
     orientation: 'vertical',
     panelCount: 6,
     cols: 3,
     rows: 2,
-    mattePrice: 284,
+    mattePrice: 230,
   },
   {
     id: 'grid-3x3',
-    label: '3×3 Grid Matrix',
+    label: '3×3 Grid Matrix (Portrait)',
     shortLabel: '3×3 Matrix',
-    description: '9-tile full-wall matrix',
+    description: '24.81 × 35.07 in overall · 9 × A4 Portrait tiles (5:7)',
+    overallSizeIn: '24.81 × 35.07 in',
+    overallSizeCm: '63.0 × 89.1 cm',
+    panelSizeDetail: '9 × A4 tiles (8.27 × 11.69 in each)',
+    aspectRatioLabel: '5:7',
     layoutStyle: 'grid',
     orientation: 'vertical',
     panelCount: 9,
     cols: 3,
     rows: 3,
-    mattePrice: 389,
+    mattePrice: 350,
+  },
+  {
+    id: 'grid-2x2-landscape',
+    label: '2×2 Grid Mosaic (Landscape)',
+    shortLabel: '2×2 Grid',
+    description: '23.38 × 16.54 in overall · 4 × A4 Landscape tiles (7:5)',
+    overallSizeIn: '23.38 × 16.54 in',
+    overallSizeCm: '59.4 × 42.0 cm',
+    panelSizeDetail: '4 × A4 tiles (11.69 × 8.27 in each)',
+    aspectRatioLabel: '7:5',
+    layoutStyle: 'grid',
+    orientation: 'horizontal',
+    panelCount: 4,
+    cols: 2,
+    rows: 2,
+    mattePrice: 150,
+  },
+  {
+    id: 'grid-3x2-landscape',
+    label: '3×2 Grid Mosaic (Landscape)',
+    shortLabel: '3×2 Grid',
+    description: '35.07 × 16.54 in overall · 6 × A4 Landscape tiles (17:8)',
+    overallSizeIn: '35.07 × 16.54 in',
+    overallSizeCm: '89.1 × 42.0 cm',
+    panelSizeDetail: '6 × A4 tiles (11.69 × 8.27 in each)',
+    aspectRatioLabel: '17:8',
+    layoutStyle: 'grid',
+    orientation: 'horizontal',
+    panelCount: 6,
+    cols: 3,
+    rows: 2,
+    mattePrice: 230,
+  },
+  {
+    id: 'grid-3x3-landscape',
+    label: '3×3 Grid Matrix (Landscape)',
+    shortLabel: '3×3 Matrix',
+    description: '35.07 × 24.81 in overall · 9 × A4 Landscape tiles (7:5)',
+    overallSizeIn: '35.07 × 24.81 in',
+    overallSizeCm: '89.1 × 63.0 cm',
+    panelSizeDetail: '9 × A4 tiles (11.69 × 8.27 in each)',
+    aspectRatioLabel: '7:5',
+    layoutStyle: 'grid',
+    orientation: 'horizontal',
+    panelCount: 9,
+    cols: 3,
+    rows: 3,
+    mattePrice: 350,
   },
 ];
 
@@ -169,9 +265,8 @@ export function inferSplitTypeId(params: {
   }
   if (style === 'grid') {
     const total = cols * rows || count;
-    if (total >= 9) return 'grid-3x3';
-    if (total >= 6) return 'grid-3x2';
-    return 'grid-2x2';
+    const base = total >= 9 ? 'grid-3x3' : total >= 6 ? 'grid-3x2' : 'grid-2x2';
+    return orient === 'horizontal' ? `${base}-landscape` : base;
   }
   if (style === 'classic') {
     const c = count === 5 ? 5 : count === 4 ? 4 : 3;
@@ -182,7 +277,7 @@ export function inferSplitTypeId(params: {
   if (hay.includes('stepped-5') || hay.includes('5_stepped') || hay.includes('stepped_5')) return 'stepped-5';
   if (hay.includes('stepped-3') || hay.includes('3_stepped') || hay.includes('stepped_3')) return 'stepped-3';
   if (hay.includes('grid')) return 'grid-3x2';
-  if (hay.includes('classic-v') || hay.includes('totem') || hay.includes('vertical')) return 'classic-3-horizontal';
+  if (hay.includes('classic-v') || hay.includes('classic_v') || hay.includes('totem') || hay.includes('vertical')) return 'classic-3-horizontal';
   return 'classic-4-vertical';
 }
 
@@ -202,14 +297,15 @@ export function findMatchingSplitVariantPrice(
   if (!Array.isArray(variants) || variants.length === 0) return undefined;
   const finishKey = String(finish || '').toLowerCase().includes('gloss') ? 'gloss' : 'matte';
   const finishLabel = finishKey === 'gloss' ? 'gloss' : 'matte';
-  const typeOpt = SPLIT_TYPE_MAP[splitTypeId];
-  const shortLower = (typeOpt?.shortLabel || splitTypeId).toLowerCase();
+  const normalizedTypeId = splitTypeId.replace(/-landscape$/, '');
+  const typeOpt = SPLIT_TYPE_MAP[splitTypeId] || SPLIT_TYPE_MAP[normalizedTypeId];
+  const shortLower = (typeOpt?.shortLabel || normalizedTypeId).toLowerCase();
 
   // 1. Exact explicit or deterministic variant ID match (`var_<prodId>_<typeId>_<finish>`)
   const byId = variants.find((v) => {
     const vid = String(v.id || '').toLowerCase();
     if (explicitVariantId && vid === explicitVariantId.toLowerCase()) return true;
-    return vid.endsWith(`_${splitTypeId.toLowerCase()}_${finishKey}`);
+    return vid.endsWith(`_${normalizedTypeId.toLowerCase()}_${finishKey}`);
   });
   if (byId && typeof byId.price === 'number' && byId.price > 0) {
     return Math.round(byId.price);
@@ -293,7 +389,7 @@ export function getDefaultAspectForSplit(params: {
   if (fam === 'grid') return 1.063;
   if (params.layoutStyle === 'classic' && params.orientation === 'horizontal') return 0.236;
   if (params.layoutStyle === 'stepped') return params.panelCount === 5 ? 2.063 : 1.731;
-  if (params.layoutStyle === 'grid') return 1.063;
+  if (params.layoutStyle === 'grid') return params.orientation === 'horizontal' ? 1.414 : 1.063;
   return 2.0;
 }
 
@@ -327,8 +423,18 @@ export function computeCoverSplitPanels(params: {
     const maxW = compact ? 185 : isMobile ? 185 : 260;
     totalW = Math.max(minW, Math.min(maxW, Math.round(totalH * imgAspect)));
   } else if (layoutStyle === 'grid') {
-    totalW = compact ? 300 : isMobile ? 270 : 540;
-    totalH = Math.round((totalW * rows) / cols);
+    // A4 tile aspect: Portrait 8.27x11.69 (0.707) vs Landscape 11.69x8.27 (1.414)
+    const a4TileAspect = orientation === 'horizontal' ? 1.414 : 0.707;
+    const maxGridW = compact ? 310 : isMobile ? 280 : orientation === 'horizontal' ? 620 : 480;
+    const maxGridH = compact ? 360 : isMobile ? 340 : 460;
+    const overallGridAspect = (cols * a4TileAspect) / Math.max(1, rows);
+    if (maxGridW / overallGridAspect <= maxGridH) {
+      totalW = maxGridW;
+      totalH = Math.round(totalW / overallGridAspect);
+    } else {
+      totalH = maxGridH;
+      totalW = Math.round(totalH * overallGridAspect);
+    }
   } else {
     totalW = compact ? 350 : isMobile ? 290 : 740;
     totalH = compact ? 205 : isMobile ? 175 : 420;

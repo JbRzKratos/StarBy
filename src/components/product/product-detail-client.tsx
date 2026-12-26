@@ -990,6 +990,22 @@ export function ProductDetailClient({
               {product.description}
             </p>
 
+            {isSplitPoster && (
+              <div className="border border-smoke/50 bg-[#121215] rounded-xl p-4 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-cobalt font-bold">
+                    Overall Wall Coverage
+                  </span>
+                  <span className="font-mono text-xs font-bold text-bone">
+                    {selectedSplitType.overallSizeIn} ({selectedSplitType.overallSizeCm})
+                  </span>
+                </div>
+                <p className="font-mono text-[11px] text-pearl">
+                  {selectedSplitType.panelSizeDetail} · {selectedSplitType.aspectRatioLabel} Aspect
+                </p>
+              </div>
+            )}
+
             {/* Actions or Coming Soon Notification */}
             {isComingSoon ? (
               <div className="bg-[#121214] border border-[#F5F1EA]/15 rounded-xl p-5 sm:p-6 space-y-4 mt-2 shadow-xl">
