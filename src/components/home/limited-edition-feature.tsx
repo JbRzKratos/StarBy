@@ -12,7 +12,7 @@ export function LimitedEditionFeature({ edition: initialEdition }: { edition: Ed
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`${getRuntimeApiBase()}/api/limited-edition/featured`, { cache: 'no-store' })
+    fetch(`${getRuntimeApiBase()}/api/limited-edition/featured`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled) return;

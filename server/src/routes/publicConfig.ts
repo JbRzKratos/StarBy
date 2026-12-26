@@ -7,11 +7,24 @@ import { getRazorpayCredentials } from '../services/razorpay';
 
 export const publicConfigRouter = new Hono();
 
+const PUBLIC_CONFIG_CACHE_TTL_MS = 120_000;
+let cachedPublicConfig: { expiresAt: number; payload: Record<string, unknown> } | null = null;
+
+export function invalidatePublicConfigCache(): void {
+  cachedPublicConfig = null;
+}
+
 /**
  * Exposes non-secret storefront configuration resolved entirely on the backend
  * so the Astro site and Admin SPA only require the backend API URL.
  */
 publicConfigRouter.get('/public', async (c) => {
+  const bypass = Boolean(c.req.query('_t') || c.req.header('authorization'));
+  const now = Date.now();
+  if (!bypass && cachedPublicConfig && cachedPublicConfig.expiresAt > now) {
+    c.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    return c.json(cachedPublicConfig.payload);
+  }
   const cf = getCashfreeCredentials();
   const omni = getOmniwareCredentials();
   const rzp = getRazorpayCredentials();
@@ -51,7 +64,7 @@ publicConfigRouter.get('/public', async (c) => {
     }
   }
 
-  return c.json({
+  const payload = {
     ok: true,
     siteUrl: appConfig.siteUrl,
     r2PublicUrl: appConfig.r2.publicUrl,
@@ -74,5 +87,11 @@ publicConfigRouter.get('/public', async (c) => {
     googleAuthEnabled: Boolean(appConfig.google.clientId && appConfig.google.clientSecret),
     storeName,
     contactEmail,
-  });
+  };
+  cachedPublicConfig = { expiresAt: Date.now() + PUBLIC_CONFIG_CACHE_TTL_MS, payload };
+  c.header(
+    'Cache-Control',
+    bypass ? 'no-store, max-age=0' : 'public, max-age=60, stale-while-revalidate=300',
+  );
+  return c.json(payload);
 });

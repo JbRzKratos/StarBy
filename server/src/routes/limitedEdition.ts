@@ -38,7 +38,11 @@ function serializeEdition(ed: Record<string, any>) {
 }
 
 limitedEditionRouter.get('/featured', async (c) => {
-  c.header('Cache-Control', 'no-store, max-age=0');
+  const bypass = Boolean(c.req.query('_t') || c.req.header('authorization'));
+  c.header(
+    'Cache-Control',
+    bypass ? 'no-store, max-age=0' : 'public, max-age=30, stale-while-revalidate=120',
+  );
   const active = await getLiveLimitedEditions(false);
   const top = active[0];
   if (!top) {
@@ -48,7 +52,11 @@ limitedEditionRouter.get('/featured', async (c) => {
 });
 
 limitedEditionRouter.get('/:slug', async (c) => {
-  c.header('Cache-Control', 'no-store, max-age=0');
+  const bypass = Boolean(c.req.query('_t') || c.req.header('authorization'));
+  c.header(
+    'Cache-Control',
+    bypass ? 'no-store, max-age=0' : 'public, max-age=30, stale-while-revalidate=120',
+  );
   const slug = c.req.param('slug');
   const found = await getLiveLimitedEditionBySlug(slug);
   if (!found) {
