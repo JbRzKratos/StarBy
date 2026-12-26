@@ -8,14 +8,24 @@ import {
 
 export const productsRouter = new Hono();
 
+const PUBLIC_CATALOG_CACHE_CONTROL = 'public, max-age=60, stale-while-revalidate=300';
+
+function setStorefrontCacheHeaders(c: { req: { query: (k: string) => string | undefined; header: (k: string) => string | undefined }; header: (k: string, v: string) => void }): void {
+  const bypass = Boolean(c.req.query('_t') || c.req.header('authorization'));
+  c.header(
+    'Cache-Control',
+    bypass ? 'no-store, max-age=0' : PUBLIC_CATALOG_CACHE_CONTROL,
+  );
+}
+
 productsRouter.get('/categories', async (c) => {
-  c.header('Cache-Control', 'no-store, max-age=0');
+  setStorefrontCacheHeaders(c);
   const categories = await getLiveCategories();
   return c.json({ ok: true, categories });
 });
 
 productsRouter.get('/products/prices', async (c) => {
-  c.header('Cache-Control', 'no-store, max-age=0');
+  setStorefrontCacheHeaders(c);
   const idParam = c.req.query('id');
   const includeImages = c.req.query('includeImages') === '1';
   const payload = await getLivePricesPayload(idParam, includeImages);
@@ -23,7 +33,7 @@ productsRouter.get('/products/prices', async (c) => {
 });
 
 productsRouter.get('/products', async (c) => {
-  c.header('Cache-Control', 'no-store, max-age=0');
+  setStorefrontCacheHeaders(c);
   const category = c.req.query('category');
   const featuredParam = c.req.query('featured');
   const customizableParam = c.req.query('customizable');
@@ -49,7 +59,7 @@ productsRouter.get('/products', async (c) => {
 });
 
 productsRouter.get('/products/:slug', async (c) => {
-  c.header('Cache-Control', 'no-store, max-age=0');
+  setStorefrontCacheHeaders(c);
   const slug = c.req.param('slug');
   const found = await getLiveProductBySlugOrId(slug);
   if (!found) {

@@ -22,10 +22,20 @@
         var sp = new URLSearchParams(window.location.search);
         var apiBase = (sp.get('apiBase') || '').replace(/\/+$/, '');
         var r2Base = 'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev';
+        function hasAuthToken() {
+          try {
+            return Boolean(window.localStorage.getItem('fregoro_auth_token'));
+          } catch (_e) {
+            return false;
+          }
+        }
         function rewriteUrl(u) {
           if (typeof u !== 'string') return u;
           if (u === '/images/fregoro-logo.png' || u === '/images/fregoro-emblem.png') {
             return '/tools/clothing-mockup' + u;
+          }
+          if (u.startsWith('/3d-assets/') && u.indexOf('v=') === -1) {
+            return u + (u.indexOf('?') === -1 ? '?' : '&') + 'v=opt26';
           }
           var m = u.match(/^\/api\/clothing-designs\/(design-\d+)\/preview(?:\?(.*))?$/);
           if (m) {
@@ -36,6 +46,13 @@
             // while UI card thumbnails can load directly from R2 even on plain static servers.
             var rel = '/clothing-designs/' + m[1] + '/previews/' + type + '_' + artId + '.webp';
             return type === 'studio' ? rel : r2Base + rel;
+          }
+          if (!hasAuthToken() && u.indexOf('/api/clothing-designs/save-placement') !== -1) {
+            u = u.replace(/([?&])_t=\d+(&?)/, function (_all, sep, tail) {
+              if (sep === '?' && tail) return '?';
+              if (sep === '&' && tail) return '&';
+              return '';
+            });
           }
           if (apiBase && u.startsWith('/api/')) return apiBase + u;
           if (apiBase && u.startsWith(window.location.origin + '/api/')) {
@@ -49,7 +66,21 @@
           if (!isApi) return init;
           try {
             var token = window.localStorage.getItem('fregoro_auth_token');
-            if (!token) return init;
+            if (!token) {
+              if (
+                urlStr.indexOf('/api/clothing-designs/save-placement') !== -1 &&
+                (!init || !init.method || init.method.toUpperCase() === 'GET')
+              ) {
+                var cleanHeaders = new Headers((init && init.headers) || undefined);
+                cleanHeaders.delete('Cache-Control');
+                cleanHeaders.delete('Pragma');
+                return Object.assign({}, init || {}, {
+                  cache: 'default',
+                  headers: cleanHeaders,
+                });
+              }
+              return init;
+            }
             var headers = new Headers((init && init.headers) || undefined);
             if (!headers.has('Authorization')) {
               headers.set('Authorization', 'Bearer ' + token);

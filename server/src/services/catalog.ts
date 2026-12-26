@@ -107,10 +107,16 @@ interface CatalogCache {
 
 let cache: CatalogCache = { expiresAt: 0 };
 let inflightSnapshot: Promise<CatalogSnapshot> | null = null;
+let catalogVersion = 0;
+
+export function getCatalogVersion(): number {
+  return catalogVersion;
+}
 
 export function invalidateCatalogCache(): void {
   cache = { expiresAt: 0 };
   inflightSnapshot = null;
+  catalogVersion += 1;
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {

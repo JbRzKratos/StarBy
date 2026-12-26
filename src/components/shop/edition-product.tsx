@@ -140,7 +140,7 @@ export function EditionProduct({
             <iframe
               title={`${name} in 3D`}
               className="h-[clamp(340px,60vh,580px)] w-full border-0"
-              src={`/tools/clothing-mockup/index.html?${studioQuery}`}
+              src={`${import.meta.env.DEV ? '/tools/clothing-mockup/index.html' : '/tools/clothing-mockup/'}?${studioQuery}`}
               loading="lazy"
               referrerPolicy="same-origin"
             />

@@ -66,14 +66,24 @@ export function ClothingMockupIframe({
     }
 
     const qs = sp.toString();
-    const nextSrc = qs ? `/tools/clothing-mockup/index.html?${qs}` : '/tools/clothing-mockup/index.html';
+    const studioBasePath = import.meta.env.DEV
+      ? '/tools/clothing-mockup/index.html'
+      : '/tools/clothing-mockup/';
+    const nextSrc = qs ? `${studioBasePath}?${qs}` : studioBasePath;
 
-    // Pre-fetch server placements for initial design before setting iframeSrc if designId exists
+    // Mount the 3D iframe immediately so JS chunks, HDR environment, and GLB model
+    // download in parallel instead of blocking behind the placement API round-trip.
+    setIframeSrc(nextSrc);
+
+    const isAuthedSession = Boolean(getAuthToken());
     const activeDesignId = sp.get('designId');
     const activeGarmentId = sp.get('garment');
-    const placementUrl = activeDesignId
-      ? `${runtimeApiBase}/api/clothing-designs/save-placement?designId=${encodeURIComponent(activeDesignId)}&_t=${Date.now()}`
-      : `${runtimeApiBase}/api/clothing-designs/save-placement?_t=${Date.now()}`;
+    const basePlacementUrl = activeDesignId
+      ? `${runtimeApiBase}/api/clothing-designs/save-placement?designId=${encodeURIComponent(activeDesignId)}`
+      : `${runtimeApiBase}/api/clothing-designs/save-placement`;
+    const placementUrl = isAuthedSession
+      ? `${basePlacementUrl}${basePlacementUrl.includes('?') ? '&' : '?'}_t=${Date.now()}`
+      : basePlacementUrl;
 
     const savePlacementsToLocal = (placements: Record<string, unknown>) => {
       try {
@@ -118,23 +128,11 @@ export function ClothingMockupIframe({
       } catch {}
     };
 
-    let settled = false;
-    const finish = () => {
-      if (!settled) {
-        settled = true;
-        setIframeSrc(nextSrc);
-      }
-    };
-    const fallbackTimer = window.setTimeout(async () => {
-      if (!settled) {
-        await loadStaticFallback();
-        finish();
-      }
-    }, 2500);
-
-    fetch(placementUrl, { cache: 'no-store' })
+    let active = true;
+    fetch(placementUrl, isAuthedSession ? { cache: 'no-store' } : { cache: 'default' })
       .then((res) => (res.ok ? res.json() : null))
       .then(async (data) => {
+        if (!active) return;
         if (data?.success && data.placements) {
           savePlacementsToLocal(data.placements);
         } else {
@@ -142,12 +140,13 @@ export function ClothingMockupIframe({
         }
       })
       .catch(async () => {
+        if (!active) return;
         await loadStaticFallback();
-      })
-      .finally(() => {
-        window.clearTimeout(fallbackTimer);
-        finish();
       });
+
+    return () => {
+      active = false;
+    };
   }, [productId, productName, basePrice, propDesignId, garmentHint, isPlain]);
 
   // Verify designer authorization from REST auth session

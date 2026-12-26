@@ -94,7 +94,50 @@ function isCoordinatePhysicallyInRegion(
   return true;
 }
 
-async function getMergedPlacements(designId?: string): Promise<Record<string, SavedPlacementItem>> {
+const PLACEMENTS_CACHE_TTL_MS = 120_000;
+const DESIGNS_CACHE_TTL_MS = 120_000;
+
+let placementsVersion = 0;
+const placementsCache = new Map<string, { expiresAt: number; data: Record<string, SavedPlacementItem> }>();
+const inflightPlacements = new Map<string, Promise<Record<string, SavedPlacementItem>>>();
+const designsResponseCache = new Map<string, { expiresAt: number; payload: Record<string, unknown> }>();
+
+export function invalidatePlacementsCache(): void {
+  placementsVersion += 1;
+  placementsCache.clear();
+  inflightPlacements.clear();
+  designsResponseCache.clear();
+}
+
+async function getMergedPlacements(
+  designId?: string,
+  options?: { bypassCache?: boolean },
+): Promise<Record<string, SavedPlacementItem>> {
+  const cacheKey = designId || '__all__';
+  const now = Date.now();
+  if (!options?.bypassCache) {
+    const cached = placementsCache.get(cacheKey);
+    if (cached && cached.expiresAt > now) {
+      return cached.data;
+    }
+    const inflight = inflightPlacements.get(cacheKey);
+    if (inflight) return inflight;
+  }
+
+  const loadPromise = computeMergedPlacements(designId).then((data) => {
+    placementsCache.set(cacheKey, { expiresAt: Date.now() + PLACEMENTS_CACHE_TTL_MS, data });
+    return data;
+  }).finally(() => {
+    inflightPlacements.delete(cacheKey);
+  });
+
+  if (!options?.bypassCache) {
+    inflightPlacements.set(cacheKey, loadPromise);
+  }
+  return loadPromise;
+}
+
+async function computeMergedPlacements(designId?: string): Promise<Record<string, SavedPlacementItem>> {
   const base = initialPlacementsData as unknown as Record<string, SavedPlacementItem>;
   const filteredBase: Record<string, SavedPlacementItem> = {};
   const prefix = designId ? `${designId}__` : '';
@@ -278,8 +321,14 @@ async function upsertPgPlacementsBatch(
 // 1. Saved Placements Read / Persist
 studiosRouter.get('/clothing-designs/save-placement', async (c) => {
   const designId = c.req.query('designId')?.trim() || undefined;
-  const placements = await getMergedPlacements(designId);
-  c.header('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  const bypass = Boolean(c.req.query('_t') || c.req.header('authorization'));
+  const placements = await getMergedPlacements(designId, { bypassCache: bypass });
+  c.header(
+    'Cache-Control',
+    bypass
+      ? 'no-store, no-cache, must-revalidate, proxy-revalidate'
+      : 'public, max-age=60, stale-while-revalidate=300',
+  );
   return c.json({ success: true, placements });
 });
 
@@ -520,6 +569,8 @@ studiosRouter.post('/clothing-designs/save-placement', async (c) => {
     // Non-fatal in read-only environments
   }
 
+  invalidatePlacementsCache();
+
   return c.json({
     success: true,
     savedKeys: Object.keys(updates),
@@ -615,13 +666,24 @@ studiosRouter.get('/clothing-designs', async (c) => {
   const q = c.req.query('q')?.toLowerCase().trim() || null;
   const garmentParam = c.req.query('garment')?.toLowerCase() || null;
   const targetGarment = garmentParam || 'regular-t-shirt';
+  const bypass = Boolean(c.req.query('_t') || c.req.header('authorization'));
+
+  const { getCatalogVersion, getLiveProducts } = await import('../services/catalog');
+  const cacheKey = `${getCatalogVersion()}:${placementsVersion}:${requestedId || ''}:${page}:${limit}:${theme || ''}:${q || ''}:${targetGarment}:${garmentParam ? '1' : '0'}`;
+  const now = Date.now();
+  if (!bypass) {
+    const cached = designsResponseCache.get(cacheKey);
+    if (cached && cached.expiresAt > now) {
+      c.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      return c.json(cached.payload);
+    }
+  }
 
   let designs = (designManifestData.designs as Array<Record<string, any>>).slice();
   if (requestedId) {
     designs = designs.filter((d) => d.id === requestedId);
   }
 
-  const { getLiveProducts } = await import('../services/catalog');
   const { products: liveProducts } = await getLiveProducts({ limit: 5000 });
   const dbMap = new Map<string, { id: string; name: string; basePrice: number }>();
   for (const p of liveProducts) {
@@ -750,7 +812,13 @@ studiosRouter.get('/clothing-designs', async (c) => {
     };
   });
 
-  return c.json({ success: true, ok: true, page, limit, total, totalPages, designs: sanitized });
+  const payload = { success: true, ok: true, page, limit, total, totalPages, designs: sanitized };
+  designsResponseCache.set(cacheKey, { expiresAt: Date.now() + DESIGNS_CACHE_TTL_MS, payload });
+  c.header(
+    'Cache-Control',
+    bypass ? 'no-store, max-age=0' : 'public, max-age=60, stale-while-revalidate=300',
+  );
+  return c.json(payload);
 });
 
 // ── Wall Studio Persistence & Upload ─────────────────────────────────────────

@@ -8,6 +8,7 @@ export interface EdgePagesContext {
     PUBLIC_API_URL?: string;
   };
   params: Record<string, string | string[] | undefined>;
+  waitUntil?: (promise: Promise<unknown>) => void;
 }
 
 export const DEFAULT_R2_PUBLIC_URL = 'https://pub-911817f7f441483a9ef72eecab9dbf49.r2.dev';
@@ -77,11 +78,36 @@ export async function proxyApiToBackend(context: EdgePagesContext): Promise<Resp
   }
 }
 
+const EDGE_ASSET_CACHE_CONTROL = 'public, max-age=604800, stale-while-revalidate=2592000';
+
 export async function proxyR2Prefix(
   context: EdgePagesContext,
   prefix: string,
 ): Promise<Response> {
   const incomingUrl = new URL(context.request.url);
+  const isGet = context.request.method === 'GET';
+  const edgeCache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
+  const cacheKey = isGet ? new Request(incomingUrl.toString(), { method: 'GET' }) : null;
+
+  if (edgeCache && cacheKey) {
+    try {
+      const cached = await edgeCache.match(cacheKey);
+      if (cached) return cached;
+    } catch {
+      // Ignore Edge Cache lookup errors and continue to origin
+    }
+  }
+
+  const writeEdgeCache = (res: Response) => {
+    if (!edgeCache || !cacheKey || res.status !== 200) return;
+    try {
+      const putPromise = edgeCache.put(cacheKey, res.clone());
+      if (context.waitUntil) context.waitUntil(putPromise);
+    } catch {
+      // Ignore non-fatal cache store errors
+    }
+  };
+
   if (context.env.ASSETS) {
     try {
       const assetUrl = new URL(incomingUrl.pathname, incomingUrl.origin);
@@ -92,11 +118,14 @@ export async function proxyR2Prefix(
       if (assetRes.ok) {
         const headers = new Headers(assetRes.headers);
         headers.set('Access-Control-Allow-Origin', '*');
-        return new Response(assetRes.body, {
+        headers.set('Cache-Control', EDGE_ASSET_CACHE_CONTROL);
+        const finalRes = new Response(assetRes.body, {
           status: assetRes.status,
           statusText: assetRes.statusText,
           headers,
         });
+        writeEdgeCache(finalRes);
+        return finalRes;
       }
     } catch {
       // Fallback to R2 below
@@ -124,5 +153,14 @@ export async function proxyR2Prefix(
     });
   }
 
-  return upstream;
+  const headers = new Headers(upstream.headers);
+  headers.set('Access-Control-Allow-Origin', '*');
+  headers.set('Cache-Control', EDGE_ASSET_CACHE_CONTROL);
+  const finalRes = new Response(upstream.body, {
+    status: upstream.status,
+    statusText: upstream.statusText,
+    headers,
+  });
+  writeEdgeCache(finalRes);
+  return finalRes;
 }
