@@ -189,8 +189,10 @@ export function FeaturedProducts({ initialProducts }: { initialProducts: Product
   }, [activeTab]);
 
   const filtered = useMemo(() => {
-    // Filter out test items (basePrice === 1 are test/dummy products)
-    const realProducts = productList.filter((p) => p.basePrice > 1);
+    // Filter out test items (basePrice === 1 are test/dummy products) and legacy split templates
+    const realProducts = productList.filter(
+      (p) => p.basePrice > 1 && !p.id.startsWith('prod_split_'),
+    );
 
     let result: Product[] = [];
     if (activeTab === 'all') {

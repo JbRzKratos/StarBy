@@ -39,7 +39,7 @@ export async function fetchLiveCatalog(): Promise<{ products: any[]; categories?
 export async function fetchLivePrices(): Promise<any | null> {
   if (typeof window === 'undefined') return null;
   const now = Date.now();
-  if (cachedPricesPayload && now - cachedPricesPayload.fetchedAt < 5_000) {
+  if (cachedPricesPayload && now - cachedPricesPayload.fetchedAt < 15_000) {
     return cachedPricesPayload.data;
   }
   if (!inflightPrices) {

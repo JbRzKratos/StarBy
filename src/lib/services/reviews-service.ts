@@ -33,8 +33,8 @@ export function getPositiveHomeReviews(): HomeReviewItem[] {
       title: 'Millimeter-Exact Wall Layout',
       quote:
         'Used the Wall Studio to map my whole bedroom wall first. Every panel aligned down to the millimeter.',
-      product: '5-Panel Stepped Split Poster',
-      productSlug: 'split-poster-5-panel',
+      product: 'Tommy Shelby — Crimson Split',
+      productSlug: 'split-5-stepped-tommy-shelby-peaky-blinders-crimson-split-c500f4',
       categorySlug: 'split-posters',
       rating: 5,
       createdAt: '2026-01-12T10:00:00.000Z',

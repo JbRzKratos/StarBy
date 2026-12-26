@@ -182,7 +182,7 @@ function DesktopProductCard({
                   : 'bg-cobalt text-bone'
             }`}
           >
-            {isComingSoon ? 'Drop Alert' : isPlainApparel ? 'View Fit & Colors' : isSplitPoster ? 'View Split Art' : 'View Product'}
+            {isComingSoon ? 'Drop Alert' : isPlainApparel ? 'View Fit & Colors' : isSplitPoster ? 'Open Split Visualizer' : 'View Product'}
           </span>
         </div>
       </div>
@@ -356,6 +356,7 @@ export function ShopDesktop({
     if (activeTab !== 'all') {
       const filtered = products.filter((p) => {
         if (isProductComingSoon(p)) return false;
+        if (p.id.startsWith('prod_split_')) return false;
         if (activeTab === 'posters') {
           return p.categorySlug === 'posters' || p.categorySlug === 'split-posters';
         }
@@ -371,7 +372,9 @@ export function ShopDesktop({
     // 3. Posters (Single art posters)
     // 4. Split Posters (Multi-panel wall art)
     // 5. Other Active Products
-    const activeSelling = products.filter((p) => !isProductComingSoon(p));
+    const activeSelling = products.filter(
+      (p) => !isProductComingSoon(p) && !p.id.startsWith('prod_split_'),
+    );
     return sortCatalogProducts(activeSelling, sortMethod);
   }, [products, activeTab, sortMethod]);
 

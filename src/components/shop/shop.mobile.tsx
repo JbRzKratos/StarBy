@@ -326,6 +326,7 @@ export function ShopMobile({
     if (activeTab !== 'all') {
       const filtered = products.filter((p) => {
         if (isProductComingSoon(p)) return false;
+        if (p.id.startsWith('prod_split_')) return false;
         if (activeTab === 'posters') {
           return p.categorySlug === 'posters' || p.categorySlug === 'split-posters';
         }
@@ -341,7 +342,9 @@ export function ShopMobile({
     // 3. Posters (Single art posters)
     // 4. Split Posters (Multi-panel wall art)
     // 5. Other Active Products
-    const activeSelling = products.filter((p) => !isProductComingSoon(p));
+    const activeSelling = products.filter(
+      (p) => !isProductComingSoon(p) && !p.id.startsWith('prod_split_'),
+    );
     return sortCatalogProducts(activeSelling, sortMethod);
   }, [products, activeTab, sortMethod]);
 

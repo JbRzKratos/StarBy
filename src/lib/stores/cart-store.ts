@@ -1,13 +1,20 @@
 import { create } from 'zustand';
 import { devtools, persist, createJSONStorage } from 'zustand/middleware';
-import { api, getRuntimeApiBase, openOverlay, resolveMediaUrl } from '@/lib/api';
+import { api, openOverlay, resolveMediaUrl } from '@/lib/api';
 import { isEditionStockId } from '@/lib/limited-edition/shared';
+import { fetchLivePrices } from '@/lib/live-catalog';
 import {
   getArtworkCharge,
   getGarmentSizePrice,
   PLAIN_PRODUCT_TO_GARMENT,
 } from '@/lib/config/garment-pricing';
 import { resolvePosterUnitPrice } from '@/lib/poster-pricing';
+import {
+  findMatchingSplitVariantPrice,
+  getSplitTypeOption,
+  inferSplitTypeId,
+  resolveSplitPosterUnitPrice,
+} from '@/lib/split-poster-pricing';
 import { WALL_CUSTOM_UPLOAD_FEE } from '@/lib/wall-studio/pricing-constants';
 
 export interface CartCustomization {
@@ -40,6 +47,9 @@ export interface CartCustomization {
   fabric?: string;
   isSplitPoster?: boolean;
   isSinglePoster?: boolean;
+  posterSlug?: string | null;
+  posterName?: string | null;
+  splitTypeId?: string | null;
   finish?: string;
   layoutStyle?: string;
   orientation?: string;
@@ -220,24 +230,8 @@ export const useCartStore = create<CartState & CartActions>()(
           const items = get().items;
           if (items.length === 0) return;
 
-          const g = globalThis as Record<string, unknown>;
-          const now = Date.now();
-          const lastSync = typeof g.__fregoroLastPriceSyncAt === 'number' ? g.__fregoroLastPriceSyncAt : 0;
-          if (now - lastSync < 3000 && !g.__fregoroPricesInFlight) return;
-
           try {
-            let inflight = g.__fregoroPricesInFlight as Promise<Record<string, any> | null> | undefined;
-            if (!inflight) {
-              inflight = fetch(`${getRuntimeApiBase()}/api/products/prices`, { cache: 'no-store' })
-                .then(async (res) => (res.ok ? ((await res.json()) as Record<string, any>) : null))
-                .catch(() => null)
-                .finally(() => {
-                  g.__fregoroLastPriceSyncAt = Date.now();
-                  delete g.__fregoroPricesInFlight;
-                });
-              g.__fregoroPricesInFlight = inflight;
-            }
-            const data = await inflight;
+            const data = (await fetchLivePrices()) as Record<string, any> | null;
             if (!data?.products) return;
 
             set((state) => ({
@@ -317,6 +311,62 @@ export const useCartStore = create<CartState & CartActions>()(
                   (typeof data.products[item.productId] === 'number'
                     ? (data.products[item.productId] as number)
                     : undefined);
+
+                if (
+                  item.customization?.isSplitPoster ||
+                  item.productId.startsWith('split_') ||
+                  item.productId.startsWith('prod_split_')
+                ) {
+                  const grid = item.customization?.gridConfig as
+                    | { cols?: number; rows?: number }
+                    | undefined;
+                  const resolvedTypeId = inferSplitTypeId({
+                    splitTypeId: item.customization?.splitTypeId,
+                    layoutStyle: item.customization?.layoutStyle,
+                    orientation: item.customization?.orientation,
+                    panelCount: item.customization?.panelCount,
+                    cols: grid?.cols,
+                    rows: grid?.rows,
+                    productId: item.productId,
+                    productSlug: item.customization?.posterSlug,
+                  });
+                  const finishHint = item.customization?.finish || item.variant;
+                  const splitVariantPrice = findMatchingSplitVariantPrice(
+                    variantList,
+                    resolvedTypeId,
+                    finishHint,
+                    item.variantId,
+                  );
+                  const resolvedSplitPrice = resolveSplitPosterUnitPrice({
+                    splitTypeId: resolvedTypeId,
+                    layoutStyle: item.customization?.layoutStyle,
+                    orientation: item.customization?.orientation,
+                    panelCount: item.customization?.panelCount,
+                    cols: grid?.cols,
+                    rows: grid?.rows,
+                    finish: item.customization?.finish,
+                    variantId: item.variantId,
+                    variantName: item.variant,
+                    productId: item.productId,
+                    variantPrice: splitVariantPrice,
+                    adminBasePrice:
+                      typeof data.products[item.productId] === 'number'
+                        ? (data.products[item.productId] as number)
+                        : undefined,
+                  });
+                  const typeLabel = getSplitTypeOption(resolvedTypeId)?.shortLabel;
+                  const syncedSplitName =
+                    !item.customization?.uploadedImage &&
+                    typeof data.names?.[item.productId] === 'string' &&
+                    typeLabel
+                      ? `${data.names[item.productId]} — ${typeLabel}`
+                      : item.name || liveName;
+                  return {
+                    ...item,
+                    name: syncedSplitName,
+                    price: resolvedSplitPrice,
+                  };
+                }
 
                 if (
                   item.productId.startsWith('poster_') ||

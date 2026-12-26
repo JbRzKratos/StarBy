@@ -171,7 +171,11 @@ export function Testimonials({ initialReviews = [] }: TestimonialsProps) {
                     </div>
                     {t.productSlug && t.categorySlug ? (
                       <Link
-                        href={`/products/${t.categorySlug}/${t.productSlug}`}
+                        href={
+                          t.categorySlug === 'split-posters'
+                            ? `/split-poster/?poster=${encodeURIComponent(t.productSlug)}`
+                            : `/products/${t.categorySlug}/${t.productSlug}`
+                        }
                         className="font-mono text-[11px] text-pearl hover:text-cobalt transition-colors shrink-0 max-w-[120px] truncate"
                         title={t.product}
                       >

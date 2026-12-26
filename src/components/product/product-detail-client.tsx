@@ -28,6 +28,17 @@ import {
   POSTER_GLOSS_SURCHARGE_INR,
   resolvePosterUnitPrice,
 } from '@/lib/poster-pricing';
+import {
+  computeCoverSplitPanels,
+  findMatchingSplitVariantPrice,
+  getAllowedSplitTypesForFamily,
+  getDefaultAspectForSplit,
+  getSplitTypeOption,
+  inferSplitTypeId,
+  resolveSplitPosterUnitPrice,
+  SPLIT_GLOSS_SURCHARGE_INR,
+} from '@/lib/split-poster-pricing';
+import { SplitPosterPanel } from './split-poster-panel';
 import { ClothingProductModalLoading } from '@/components/shop/clothing-product-modal-loading';
 import { prefetchClothingProductModal } from '@/components/shop/clothing-product-modal-prefetch';
 
@@ -195,6 +206,34 @@ export function ProductDetailClient({
     Boolean(product.tags?.includes('split-posters'));
 
   const isSinglePoster = product.categorySlug === 'posters';
+  const isSplitPoster = product.categorySlug === 'split-posters';
+
+  const splitFamily = useMemo(() => {
+    const tags = (product.tags || []).map((t) => t.toLowerCase());
+    if (tags.includes('3-stepped')) return '3-stepped';
+    if (tags.includes('5-stepped')) return '5-stepped';
+    if (tags.includes('classic-v')) return 'classic-v';
+    if (tags.includes('grid')) return 'grid';
+    if (tags.includes('classic-h')) return 'classic-h';
+    if (product.slug?.includes('stepped-5') || product.id.includes('stepped_5')) return '5-stepped';
+    if (product.slug?.includes('stepped-3') || product.id.includes('stepped_3')) return '3-stepped';
+    if (product.slug?.includes('grid')) return 'grid';
+    return 'classic-h';
+  }, [product.tags, product.slug, product.id]);
+
+  const allowedSplitTypes = useMemo(
+    () => (isSplitPoster ? getAllowedSplitTypesForFamily(splitFamily) : []),
+    [isSplitPoster, splitFamily],
+  );
+
+  const [selectedSplitTypeId, setSelectedSplitTypeId] = useState<string>(() =>
+    inferSplitTypeId({ productId: product.id, productSlug: product.slug }),
+  );
+  const [splitFinish, setSplitFinish] = useState<'matte' | 'gloss'>('matte');
+  const selectedSplitType = useMemo(
+    () => getSplitTypeOption(selectedSplitTypeId) || allowedSplitTypes[0] || getSplitTypeOption('classic-4-vertical')!,
+    [selectedSplitTypeId, allowedSplitTypes],
+  );
 
   const [selectedVariant, setSelectedVariant] = useState(0);
   const variant = product.variants[selectedVariant];
@@ -207,6 +246,9 @@ export function ProductDetailClient({
 
   // Available sizes for currently selected garment or poster finish
   const availableSizes = useMemo(() => {
+    if (isSplitPoster) {
+      return [];
+    }
     if (isApparel) {
       return selectedGarment.sizes.map((s) => (s === 'XXL' ? '2XL' : s));
     }
@@ -223,7 +265,7 @@ export function ProductDetailClient({
       ];
     }
     return product.sizes || ['S', 'M', 'L', 'XL', '2XL'];
-  }, [isApparel, isSinglePoster, isAluminium, selectedGarment.sizes, product.sizes]);
+  }, [isSplitPoster, isApparel, isSinglePoster, isAluminium, selectedGarment.sizes, product.sizes]);
 
   const [selectedSize, setSelectedSize] = useState<string>(() => {
     if (product.categorySlug === 'posters') {
@@ -273,8 +315,20 @@ export function ProductDetailClient({
     { scope: containerRef },
   );
 
-  // Effective price for selected size and finish (handles A6/A5/A4/A3/13x19 poster pricing, aluminium sizes, and +₹20 Gloss surcharge)
+  // Effective price for selected size and finish (handles Split Posters, A6/A5/A4/A3/13x19 poster pricing, aluminium sizes, and +₹20 Gloss surcharge)
   const currentNonApparelPrice = useMemo(() => {
+    if (isSplitPoster) {
+      const splitVariants =
+        (livePrices?.variants?.[product.id] as Array<{ id?: string; name?: string; color?: string; price?: number }> | undefined) ??
+        product.variants;
+      const variantPrice = findMatchingSplitVariantPrice(splitVariants, selectedSplitType.id, splitFinish);
+      return resolveSplitPosterUnitPrice({
+        splitTypeId: selectedSplitType.id,
+        finish: splitFinish,
+        variantPrice,
+        adminBasePrice: product.basePrice,
+      });
+    }
     if (!variant) return product.basePrice;
 
     if (isSinglePoster || isAluminium) {
@@ -294,7 +348,7 @@ export function ProductDetailClient({
       return base;
     }
     return variant.price > 0 ? variant.price : base;
-  }, [variant, isAluminium, isSinglePoster, product.basePrice, product.sizePrices, product.variants, selectedSize]);
+  }, [isSplitPoster, selectedSplitType.id, splitFinish, variant, isAluminium, isSinglePoster, product.basePrice, product.sizePrices, product.variants, selectedSize]);
 
   const isComingSoon = isProductComingSoon(product);
 
@@ -422,6 +476,41 @@ export function ProductDetailClient({
       return;
     }
 
+    if (isSplitPoster) {
+      const finishLabel = splitFinish === 'gloss' ? 'Gloss Finish' : 'Matte Finish';
+      const splitImg =
+        product.cdnThumbnailUrl ||
+        variant?.images?.[0] ||
+        product.variants?.[0]?.images?.[0] ||
+        '';
+      addItem({
+        productId: product.id,
+        variantId: `var_${product.id}_${selectedSplitType.id}_${splitFinish}`,
+        name: `${product.name} — ${selectedSplitType.shortLabel}`,
+        variant: `${selectedSplitType.shortLabel} · ${finishLabel}`,
+        image: splitImg,
+        quantity: 1,
+        price: currentNonApparelPrice,
+        customization: {
+          isSplitPoster: true,
+          posterSlug: product.slug,
+          posterName: product.name,
+          splitTypeId: selectedSplitType.id,
+          finish: finishLabel,
+          layoutStyle: selectedSplitType.layoutStyle,
+          orientation: selectedSplitType.orientation,
+          panelCount: selectedSplitType.panelCount,
+          gridConfig:
+            selectedSplitType.cols && selectedSplitType.rows
+              ? { cols: selectedSplitType.cols, rows: selectedSplitType.rows }
+              : undefined,
+          previewFileUrl: splitImg,
+        },
+      });
+      setCartOpen(true);
+      return;
+    }
+
     if (!variant && !isWallStudioLayout) return;
     addItem({
       productId: product.id,
@@ -449,12 +538,60 @@ export function ProductDetailClient({
           ref={containerRef}
           className="section-container grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16"
         >
-          {/* Left: Gallery */}
-          <ImageGallery
-            colorHex={isApparel ? selectedApparelColor.hex : variant?.colorHex ?? '#1A1A1E'}
-            productName={product.name}
-            images={galleryImages}
-          />
+          {/* Left: Live Multi-Panel Split Preview for Split Posters, or Gallery */}
+          {isSplitPoster ? (
+            <div className="bg-graphite border border-smoke/60 rounded-2xl p-6 sm:p-10 flex flex-col items-center justify-center min-h-[420px] sm:min-h-[520px] relative overflow-hidden">
+              {(() => {
+                const artUrl =
+                  product.cdnThumbnailUrl ||
+                  variant?.images?.[0] ||
+                  product.variants?.[0]?.images?.[0] ||
+                  '';
+                const { layoutStyle, orientation: orient, panelCount: pCount, cols = 3, rows = 2 } = selectedSplitType;
+                const panels = computeCoverSplitPanels({
+                  layoutStyle,
+                  orientation: orient,
+                  panelCount: pCount,
+                  cols,
+                  rows,
+                  imageAspect: getDefaultAspectForSplit({ splitFamily, layoutStyle, orientation: orient, panelCount: pCount }),
+                  compact: true,
+                });
+                return (
+                  <div
+                    style={{
+                      display: layoutStyle === 'grid' ? 'grid' : 'flex',
+                      gridTemplateColumns: layoutStyle === 'grid' ? `repeat(${cols}, 1fr)` : undefined,
+                      flexDirection: layoutStyle === 'classic' && orient === 'horizontal' ? 'column' : 'row',
+                      alignItems: 'center',
+                      gap: '6px',
+                    }}
+                  >
+                    {panels.map((p, i) => (
+                      <SplitPosterPanel
+                        key={i}
+                        width={p.width}
+                        height={p.height}
+                        bgPosition={p.bgPosition}
+                        bgSize={p.bgSize}
+                        gradient="linear-gradient(135deg,#1f2937,#0e0e0f)"
+                        imageSrc={artUrl}
+                      />
+                    ))}
+                  </div>
+                );
+              })()}
+              <span className="mt-6 font-mono text-[10px] uppercase tracking-widest text-ash">
+                {selectedSplitType.label} · {splitFinish === 'gloss' ? 'Gloss Finish' : 'Matte Finish'}
+              </span>
+            </div>
+          ) : (
+            <ImageGallery
+              colorHex={isApparel ? selectedApparelColor.hex : variant?.colorHex ?? '#1A1A1E'}
+              productName={product.name}
+              images={galleryImages}
+            />
+          )}
 
           {/* Right: Info */}
           <div className="flex flex-col gap-6 md:pt-8">
@@ -604,6 +741,86 @@ export function ProductDetailClient({
                   </div>
                 </div>
               </div>
+            ) : isSplitPoster ? (
+              /* Clean Split Poster Configuration: ONLY Type + Finish */
+              <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-caption text-ash uppercase tracking-widest font-semibold">
+                      Split Type — <span className="text-bone font-bold">{selectedSplitType.label}</span>
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {allowedSplitTypes.map((opt) => {
+                      const active = selectedSplitType.id === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setSelectedSplitTypeId(opt.id)}
+                          className={`p-3 rounded-xl border text-left flex flex-col gap-1 transition-all ${
+                            active
+                              ? 'bg-cobalt/15 border-cobalt text-white shadow-lg ring-1 ring-cobalt/50'
+                              : 'bg-smoke/10 border-smoke/30 text-pearl hover:bg-smoke/20 hover:border-smoke hover:text-bone'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-mono text-xs font-bold uppercase tracking-wider">
+                              {opt.shortLabel}
+                            </span>
+                            <span className="font-mono text-xs font-bold text-bone">
+                              {formatPrice(opt.mattePrice + (splitFinish === 'gloss' ? SPLIT_GLOSS_SURCHARGE_INR : 0))}
+                            </span>
+                          </div>
+                          <span className="font-mono text-[10px] text-ash">{opt.description}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2.5">
+                  <span className="font-mono text-caption text-ash uppercase tracking-widest font-semibold">
+                    Paper Finish —{' '}
+                    <span className="text-bone font-bold">
+                      {splitFinish === 'gloss' ? 'Gloss Finish' : 'Matte Finish'}
+                    </span>
+                  </span>
+                  <div className="grid grid-cols-2 gap-3">
+                    {(['matte', 'gloss'] as const).map((f) => {
+                      const active = splitFinish === f;
+                      const price =
+                        selectedSplitType.mattePrice + (f === 'gloss' ? SPLIT_GLOSS_SURCHARGE_INR : 0);
+                      return (
+                        <button
+                          key={f}
+                          type="button"
+                          onClick={() => setSplitFinish(f)}
+                          className={`p-3 rounded-xl border text-left flex flex-col gap-1 transition-all ${
+                            active
+                              ? 'bg-cobalt/15 border-cobalt text-white shadow-lg ring-1 ring-cobalt/50'
+                              : 'bg-smoke/10 border-smoke/30 text-pearl hover:bg-smoke/20 hover:border-smoke'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-mono text-xs font-bold uppercase">
+                              {f === 'gloss' ? 'Gloss Finish' : 'Matte Finish'}
+                            </span>
+                            <span className="font-mono text-xs font-semibold text-bone">
+                              {formatPrice(price)}
+                            </span>
+                          </div>
+                          <span className="font-mono text-[10px] text-ash">
+                            {f === 'gloss'
+                              ? `300 GSM Luster (+${formatPrice(SPLIT_GLOSS_SURCHARGE_INR)})`
+                              : '300 GSM Smooth Matte'}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
             ) : isPoster ? (
               /* Dedicated Material & Finish Selector for Posters (Matte, Gloss, Aluminium Sublimation) */
               product.variants.length > 1 && (
@@ -725,8 +942,8 @@ export function ProductDetailClient({
               )
             )}
 
-            {/* Sizes */}
-            {!isComingSoon && (
+            {/* Sizes (skipped for Split Posters which use Split Type & Finish only) */}
+            {!isComingSoon && availableSizes.length > 0 && (
               <div className="flex flex-col gap-2.5">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-caption text-ash uppercase tracking-widest font-semibold flex items-center gap-2">
@@ -825,6 +1042,24 @@ export function ProductDetailClient({
                     Browse Active Drops →
                   </Link>
                 </div>
+              </div>
+            ) : isSplitPoster ? (
+              /* Dedicated Split Poster CTA — Launch directly in Split Poster Visualizer (+ AR Room Preview) */
+              <div className="flex flex-col gap-3 mt-2">
+                <Link
+                  href={`/split-poster/?poster=${encodeURIComponent(product.slug || product.id)}&type=${encodeURIComponent(selectedSplitType.id)}&finish=${splitFinish}`}
+                  className="w-full py-4 bg-cobalt text-bone font-mono text-caption uppercase tracking-widest hover:bg-cobalt/90 transition-colors font-bold shadow-lg shadow-cobalt/25 flex items-center justify-center gap-2 rounded-lg"
+                >
+                  <span>✦</span>
+                  <span>Open &amp; Preview in Split Visualizer →</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  className="w-full py-3.5 border border-smoke/70 text-pearl font-mono text-caption uppercase tracking-widest hover:border-pearl hover:text-bone hover:bg-white/[0.03] transition-colors rounded-lg"
+                >
+                  Add to Cart — {formatPrice(currentNonApparelPrice)}
+                </button>
               </div>
             ) : isPoster ? (
               /* Dedicated Poster & Split Poster CTA — Direct Add to Cart & Wall Studio */

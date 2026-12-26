@@ -107,6 +107,11 @@ interface CatalogCache {
 
 let cache: CatalogCache = { expiresAt: 0 };
 let inflightSnapshot: Promise<CatalogSnapshot> | null = null;
+let limitedEditionsCache: {
+  expiresAt: number;
+  editionsRaw: Array<Record<string, any>>;
+  stockRaw: Array<Record<string, any>>;
+} | null = null;
 let catalogVersion = 0;
 
 export function getCatalogVersion(): number {
@@ -116,6 +121,7 @@ export function getCatalogVersion(): number {
 export function invalidateCatalogCache(): void {
   cache = { expiresAt: 0 };
   inflightSnapshot = null;
+  limitedEditionsCache = null;
   catalogVersion += 1;
 }
 
@@ -672,7 +678,7 @@ export async function getLivePricesPayload(idParam?: string, includeImages = fal
         ? p.variants
         : p.variants.map(({ images: _images, ...rest }) => rest);
       variantsMap[p.id] = compactVariants;
-      if (p.slug) variantsMap[p.slug] = compactVariants;
+      if (idParam && p.slug) variantsMap[p.slug] = compactVariants;
     }
   }
 
@@ -936,34 +942,46 @@ export async function getLiveLimitedEditions(includeDisabled = false) {
   const { products } = await loadCatalogSnapshot();
   const prodMap = new Map(products.map((p) => [p.id, p]));
 
-  const sql = getPostgresSql();
+  const now = Date.now();
   let editionsRaw: Array<Record<string, any>> = [];
   let stockRaw: Array<Record<string, any>> = [];
 
-  if (sql) {
-    try {
-      const [pgEds, pgStk] = await Promise.all([
-        sql`SELECT * FROM public."LimitedEdition" ORDER BY "createdAt" DESC`,
-        sql`SELECT * FROM public."LimitedEditionStock"`.catch(() => []),
-      ]);
-      editionsRaw = pgEds as Array<Record<string, any>>;
-      stockRaw = pgStk as Array<Record<string, any>>;
-    } catch {
-      editionsRaw = [];
+  if (limitedEditionsCache && now < limitedEditionsCache.expiresAt) {
+    editionsRaw = limitedEditionsCache.editionsRaw;
+    stockRaw = limitedEditionsCache.stockRaw;
+  } else {
+    const sql = getPostgresSql();
+    if (sql) {
+      try {
+        const [pgEds, pgStk] = await Promise.all([
+          sql`SELECT * FROM public."LimitedEdition" ORDER BY "createdAt" DESC`,
+          sql`SELECT * FROM public."LimitedEditionStock"`.catch(() => []),
+        ]);
+        editionsRaw = pgEds as Array<Record<string, any>>;
+        stockRaw = pgStk as Array<Record<string, any>>;
+      } catch {
+        editionsRaw = [];
+      }
     }
-  }
 
-  if (editionsRaw.length === 0) {
-    try {
-      const [dbEds, dbStk] = await Promise.all([
-        db.select().from(limitedEditionsTable).orderBy(desc(limitedEditionsTable.createdAt)),
-        db.select().from(limitedEditionStockTable),
-      ]);
-      editionsRaw = dbEds as Array<Record<string, any>>;
-      stockRaw = dbStk as Array<Record<string, any>>;
-    } catch {
-      editionsRaw = [];
+    if (editionsRaw.length === 0) {
+      try {
+        const [dbEds, dbStk] = await Promise.all([
+          db.select().from(limitedEditionsTable).orderBy(desc(limitedEditionsTable.createdAt)),
+          db.select().from(limitedEditionStockTable),
+        ]);
+        editionsRaw = dbEds as Array<Record<string, any>>;
+        stockRaw = dbStk as Array<Record<string, any>>;
+      } catch {
+        editionsRaw = [];
+      }
     }
+
+    limitedEditionsCache = {
+      expiresAt: now + CACHE_TTL_MS,
+      editionsRaw,
+      stockRaw,
+    };
   }
 
   return editionsRaw

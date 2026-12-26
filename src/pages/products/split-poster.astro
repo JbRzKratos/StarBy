@@ -1,0 +1,20 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Redirecting to Split Posters — Fregoro Studios"
+  description="Explore multi-panel Split Posters in the interactive Split Poster Visualizer."
+>
+  <main class="min-h-[60vh] flex items-center justify-center pt-36 pb-20 px-4">
+    <div class="text-center space-y-4">
+      <p class="font-mono text-xs uppercase tracking-widest text-pearl">Opening Split Poster Visualizer...</p>
+      <a href="/split-poster/" class="inline-block px-6 py-3 rounded-lg bg-cobalt text-bone font-mono text-xs uppercase tracking-wider font-bold">
+        Continue to Split Posters →
+      </a>
+    </div>
+  </main>
+  <script is:inline>
+    window.location.replace('/split-poster/' + (window.location.search || ''));
+  </script>
+</BaseLayout>

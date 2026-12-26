@@ -11,7 +11,7 @@ import { WallCanvas } from './wall-canvas';
 import { LayoutRail } from './layout-rail';
 import { PosterPickerDrawer } from './poster-picker-drawer';
 import { WallSummaryBar } from './wall-summary-bar';
-import { getRuntimeApiBase } from '@/lib/api';
+import { fetchLivePrices } from '@/lib/live-catalog';
 
 const CustomImageModal = dynamic(
   () => import('./custom-image-modal').then((m) => m.CustomImageModal),
@@ -50,20 +50,15 @@ export const WallStudioEditor: React.FC = () => {
 
   // Fetch live layout base prices from PostgreSQL in real-time
   useEffect(() => {
-    async function fetchLivePrices() {
-      try {
-        const res = await fetch(`${getRuntimeApiBase()}/api/products/prices`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.wallLayouts) {
-            syncLayoutPrices(data.wallLayouts);
-          }
+    void fetchLivePrices()
+      .then((data) => {
+        if (data?.wallLayouts) {
+          syncLayoutPrices(data.wallLayouts);
         }
-      } catch (err) {
+      })
+      .catch((err) => {
         console.warn('Could not sync wall studio live prices:', err);
-      }
-    }
-    fetchLivePrices();
+      });
   }, [syncLayoutPrices]);
 
   // Handle URL query parameters (e.g. ?layout=stepped-grand or ?prebuilt=batman-archive or ?theme=cars)

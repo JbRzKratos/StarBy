@@ -1,9 +1,54 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import categories from '@/data/categories.json';
-import { products } from '@/data/products';
+import { products, type Product } from '@/data/products';
+import { isProductComingSoon } from '@/data/categories';
 import { getStaticCatalogPage } from '@/lib/clothing-designs/catalog-page';
 import { ShopPage } from '@/components/shop';
+
+function trimProductForShop(product: Product): Product {
+  const firstVariant = product.variants[0];
+  return {
+    id: product.id,
+    slug: product.slug,
+    name: product.name,
+    tagline: product.tagline,
+    description: '',
+    categorySlug: product.categorySlug,
+    basePrice: product.basePrice,
+    variants: firstVariant
+      ? [
+          {
+            id: firstVariant.id,
+            name: firstVariant.name,
+            color: firstVariant.color,
+            colorHex: firstVariant.colorHex,
+            price: firstVariant.price,
+            images: firstVariant.images.slice(0, 1),
+            inStock: firstVariant.inStock,
+          },
+        ]
+      : [],
+    customizable: product.customizable,
+    tags: product.tags,
+    featured: product.featured,
+    sizes: product.sizes,
+    sizePrices: null,
+    comingSoon: product.comingSoon,
+    cdnThumbnailUrl: product.cdnThumbnailUrl,
+  };
+}
+
+function getScopedShopProducts(categorySlug: string): Product[] {
+  const slug = categorySlug.toLowerCase();
+  const scoped = products.filter((p) => {
+    if (p.id.startsWith('prod_split_')) return false;
+    if (slug === 'all') return !isProductComingSoon(p);
+    if (slug === 'posters') return p.categorySlug === 'posters' || p.categorySlug === 'split-posters';
+    return p.categorySlug === slug;
+  });
+  return scoped.map(trimProductForShop);
+}
 
 export function getStaticPaths() {
   const allEntry = {
@@ -56,7 +101,7 @@ const isMagazineCategory = categoryData.slug === 'magazine';
     <ShopPage
       client:load
       category={categoryData.slug}
-      products={products}
+      products={getScopedShopProducts(categoryData.slug)}
       initialDesigns={initialCatalog?.designs}
       initialTotal={initialCatalog?.total}
       initialTotalPages={initialCatalog?.totalPages}

@@ -279,12 +279,23 @@ export async function adminPostgresExtensionsMiddleware(c: Context, next: Next) 
         `;
 
     if (b.syncVariants) {
-      await sql`UPDATE public."ProductVariant" SET price = ${sanitized} WHERE "productId" = ${id}`;
-      await db
-        .update(productVariantsTable)
-        .set({ price: sanitized })
-        .where(eq(productVariantsTable.productId, id))
-        .catch(() => {});
+      const catSlug = String(existing[0].categorySlug || '');
+      const oldBase = Number(existing[0].basePrice || 0);
+      const delta = sanitized - oldBase;
+      if ((catSlug === 'split-posters' || catSlug === 'posters') && oldBase > 0 && delta !== 0) {
+        await sql`
+          UPDATE public."ProductVariant"
+          SET price = GREATEST(1, price + ${delta})
+          WHERE "productId" = ${id}
+        `;
+      } else {
+        await sql`UPDATE public."ProductVariant" SET price = ${sanitized} WHERE "productId" = ${id}`;
+        await db
+          .update(productVariantsTable)
+          .set({ price: sanitized })
+          .where(eq(productVariantsTable.productId, id))
+          .catch(() => {});
+      }
     }
 
     if (existing[0].categorySlug === 'wall-studio' || id.startsWith('wall_')) {

@@ -34,7 +34,7 @@ export function getProductHref(product: Pick<Product, 'id' | 'slug' | 'categoryS
     return '/products/skins';
   }
   if (cat === 'split-posters') {
-    return `/products/split-posters/${product.slug || product.id}`;
+    return `/split-poster/?poster=${encodeURIComponent(product.slug || product.id)}`;
   }
   return `/products/${product.categorySlug}/${product.slug || product.id}`;
 }

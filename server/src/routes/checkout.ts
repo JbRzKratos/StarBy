@@ -11,6 +11,11 @@ import {
   PLAIN_PRODUCT_TO_GARMENT,
 } from '../../../src/lib/garment-pricing';
 import { resolvePosterUnitPrice } from '../../../src/lib/poster-pricing';
+import {
+  findMatchingSplitVariantPrice,
+  inferSplitTypeId,
+  resolveSplitPosterUnitPrice,
+} from '../../../src/lib/split-poster-pricing';
 import { WALL_CUSTOM_UPLOAD_FEE } from '../../../src/lib/wall-studio/pricing-constants';
 import {
   finalizeOmniwareCallback,
@@ -166,6 +171,46 @@ checkoutRouter.post('/checkout', zValidator('json', checkoutSchema), async (c) =
             variantName: item.variantName || matchedVar?.name,
             size: item.size,
             isSinglePoster: true,
+          });
+        } else if (
+          Boolean(cust?.isSplitPoster) ||
+          item.productId.startsWith('split_') ||
+          item.productId.startsWith('prod_split_')
+        ) {
+          const grid = cust?.gridConfig as { cols?: number; rows?: number } | undefined;
+          const variantList = Array.isArray(livePrices.variants?.[item.productId])
+            ? livePrices.variants[item.productId]
+            : [];
+          const splitTypeId = inferSplitTypeId({
+            splitTypeId: typeof cust?.splitTypeId === 'string' ? cust.splitTypeId : undefined,
+            layoutStyle: typeof cust?.layoutStyle === 'string' ? cust.layoutStyle : undefined,
+            orientation: typeof cust?.orientation === 'string' ? cust.orientation : undefined,
+            panelCount: typeof cust?.panelCount === 'number' ? cust.panelCount : undefined,
+            cols: typeof grid?.cols === 'number' ? grid.cols : undefined,
+            rows: typeof grid?.rows === 'number' ? grid.rows : undefined,
+            productId: item.productId,
+            productSlug: item.productSlug,
+          });
+          const splitVariantPrice = findMatchingSplitVariantPrice(
+            variantList,
+            splitTypeId,
+            typeof cust?.finish === 'string' ? cust.finish : item.variantName,
+            item.variantId,
+          );
+          resolvedPrice = resolveSplitPosterUnitPrice({
+            splitTypeId,
+            layoutStyle: typeof cust?.layoutStyle === 'string' ? cust.layoutStyle : undefined,
+            orientation: typeof cust?.orientation === 'string' ? cust.orientation : undefined,
+            panelCount: typeof cust?.panelCount === 'number' ? cust.panelCount : undefined,
+            cols: typeof grid?.cols === 'number' ? grid.cols : undefined,
+            rows: typeof grid?.rows === 'number' ? grid.rows : undefined,
+            finish: typeof cust?.finish === 'string' ? cust.finish : undefined,
+            variantId: item.variantId,
+            variantName: item.variantName,
+            productId: item.productId,
+            productSlug: item.productSlug,
+            variantPrice: splitVariantPrice,
+            adminBasePrice: livePrices.products?.[item.productId],
           });
         } else if (!cust) {
           const nonCustomLivePrice =

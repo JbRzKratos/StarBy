@@ -44,7 +44,7 @@
     { "label": "Tees", "href": "/products/tees" },
     { "label": "Hoodies", "href": "/products/hoodies" },
     { "label": "Posters", "href": "/products/posters" },
-    { "label": "Split Posters", "href": "/products/split-posters" },
+    { "label": "Split Posters", "href": "/split-poster" },
     { "label": "About", "href": "/about" },
     { "label": "FAQ", "href": "/faq" }
   ],
@@ -55,7 +55,7 @@
       { "label": "Oversized Tees", "href": "/products/oversized-tees" },
       { "label": "Hoodies", "href": "/products/hoodies" },
       { "label": "Posters", "href": "/products/posters" },
-      { "label": "Split Posters", "href": "/products/split-posters" },
+      { "label": "Split Posters", "href": "/split-poster" },
       { "label": "Device Skins", "href": "/products/skins", "badge": "Soon" },
       { "label": "Cups & Mugs", "href": "/products/mugs-cups", "badge": "Soon" },
       { "label": "Stationery", "href": "/products/stationery", "badge": "Soon" }
